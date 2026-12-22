@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuyIt - Academic Details</title>
+</head>
+<body>
+
+    <h1>BuyIt</h1>
+    <h2>Academic Details</h2>
+    <p>Please enter your academic information.</p>
+
+    <form id="studentAcademicForm">
+
+        <div>
+            <label for="department">Department:</label>
+            <input
+                type="text"
+                id="department"
+                name="department"
+                placeholder="Enter your department"
+                required
+            >
+        </div>
+
+        <br>
+
+        <div>
+            <label for="class">Class:</label>
+            <input
+                type="text"
+                id="class"
+                name="class"
+                placeholder="Enter your class"
+                required
+            >
+        </div>
+
+        <br>
+
+        <div>
+            <label for="graduation">Expected Graduation Year:</label>
+            <input
+                type="number"
+                id="graduation"
+                name="graduation"
+                placeholder="Example: 2027"
+                min="2026"
+                max="2040"
+                required
+            >
+        </div>
+
+        <br>
+
+        <button type="submit">Next</button>
+
+    </form>
+
+</body>
+</html>

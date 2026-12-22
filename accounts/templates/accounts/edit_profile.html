@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuyIt - Edit Profile</title>
+</head>
+<body>
+
+    <header>
+        <h1>BuyIt</h1>
+        <nav>
+            <a href="user_dashboard.html">Dashboard</a> |
+            <a href="profile.html">My Profile</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <h2>Edit Profile</h2>
+        <p>Update your account information.</p>
+
+        <form id="editProfileForm">
+
+            <div>
+                <label for="fullName">Full Name:</label>
+                <input
+                    type="text"
+                    id="fullName"
+                    name="fullName"
+                    value="User Name"
+                    required
+                >
+            </div>
+
+            <br>
+
+            <div>
+                <label for="contact">Email or Phone Number:</label>
+                <input
+                    type="text"
+                    id="contact"
+                    name="contact"
+                    value="user@example.com"
+                    required
+                >
+            </div>
+
+            <br>
+
+            <div>
+                <label for="dob">Date of Birth:</label>
+                <input
+                    type="date"
+                    id="dob"
+                    name="dob"
+                    required
+                >
+            </div>
+
+            <br>
+
+            <button type="submit">Save Changes</button>
+
+            <a href="profile.html">Cancel</a>
+
+        </form>
+
+    </main>
+
+</body>
+</html>

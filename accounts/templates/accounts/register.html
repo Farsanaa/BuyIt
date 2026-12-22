@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuyIt - Sign Up</title>
+</head>
+<body>
+
+    <h1>BuyIt</h1>
+    <h2>Create Your Account</h2>
+    <p>Join the BuyIt Student Entrepreneurship Marketplace</p>
+
+    <form id="registerForm">
+
+        <div>
+            <label for="fullName">Full Name:</label>
+            <input
+                type="text"
+                id="fullName"
+                name="fullName"
+                placeholder="Enter your full name"
+                required
+            >
+        </div>
+
+        <br>
+
+        <div>
+            <label for="contact">Email or Phone Number:</label>
+            <input
+                type="text"
+                id="contact"
+                name="contact"
+                placeholder="Enter your email or phone number"
+                required
+            >
+        </div>
+
+        <br>
+
+        <div>
+            <label for="category">Select Category:</label>
+
+            <select id="category" name="category" required>
+                <option value="">-- Select Category --</option>
+                <option value="student">Student</option>
+                <option value="teacher">Teacher</option>
+                <option value="staff">Staff</option>
+            </select>
+        </div>
+
+        <br>
+
+        <button type="submit">Next</button>
+
+    </form>
+
+    <p>Already have an account?
+        <a href="login.html">Login</a>
+    </p>
+
+</body>
+</html>
