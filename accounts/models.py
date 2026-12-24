@@ -6,6 +6,7 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 class UserManager(BaseUserManager):
 
     def create_user(self, user_id, contact, full_name, user_type, password=None, **extra_fields):
+
         if not user_id:
             raise ValueError("User ID is required")
 
@@ -28,8 +29,18 @@ class UserManager(BaseUserManager):
 
         return user
 
-    def create_superuser(self, user_id, contact, full_name, user_type="staff",
-                         password=None, **extra_fields):
+    def create_superuser(
+        self,
+        user_id,
+        contact,
+        full_name,
+        user_type="staff",
+        password=None,
+        **extra_fields
+    ):
+
+        if user_type != "staff":
+            raise ValueError("Superuser must have user_type='staff'")
 
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
