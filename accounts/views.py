@@ -2,9 +2,12 @@
 from datetime import date
 
 from django.shortcuts import render, redirect
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import transaction, IntegrityError
+from django.views.decorators.http import require_POST
 
 from .models import (
     User,
@@ -73,6 +76,10 @@ def student_details(request):
 
         try:
             date_of_birth = date.fromisoformat(dob)
+
+            if date_of_birth > date.today():
+                raise ValueError
+
         except ValueError:
             return render(
                 request,
@@ -171,7 +178,11 @@ def teacher_details(request):
             )
 
         try:
-            date.fromisoformat(dob)
+            date_of_birth = date.fromisoformat(dob)
+
+            if date_of_birth > date.today():
+                raise ValueError
+
         except ValueError:
             return render(
                 request,
@@ -218,7 +229,11 @@ def staff_details(request):
             )
 
         try:
-            date.fromisoformat(dob)
+            date_of_birth = date.fromisoformat(dob)
+
+            if date_of_birth > date.today():
+                raise ValueError
+
         except ValueError:
             return render(
                 request,
@@ -256,7 +271,24 @@ def password_setup(request):
     if user_type not in ["student", "teacher", "staff"]:
         return redirect("register")
 
-    if not registration_data.get("user_id"):
+    required_fields = [
+        "full_name",
+        "contact",
+        "user_id",
+        "date_of_birth",
+    ]
+
+    if user_type == "student":
+        required_fields += [
+            "department",
+            "class_name",
+            "expected_graduation_date",
+        ]
+
+    elif user_type == "teacher":
+        required_fields += ["department"]
+
+    if any(not registration_data.get(field) for field in required_fields):
         return redirect("register")
 
     if request.method == "POST":
@@ -280,6 +312,7 @@ def password_setup(request):
 
         try:
             validate_password(password)
+
         except ValidationError as error:
             return render(
                 request,
@@ -341,3 +374,86 @@ def password_setup(request):
             )
 
     return render(request, "accounts/password_setup.html")
+
+
+# 7. User Login
+def user_login(request):
+
+    if request.user.is_authenticated:
+        return redirect("user_dashboard")
+
+    if request.method == "POST":
+
+        user_id = request.POST.get("user_id", "").strip()
+        password = request.POST.get("password", "")
+
+        if not user_id or not password:
+            return render(
+                request,
+                "accounts/login.html",
+                {"error": "Please enter your User ID and password."}
+            )
+
+        user = authenticate(
+            request,
+            username=user_id,
+            password=password
+        )
+
+        if user is not None:
+            login(request, user)
+            return redirect("user_dashboard")
+
+        return render(
+            request,
+            "accounts/login.html",
+            {"error": "Invalid User ID or password."}
+        )
+
+    return render(request, "accounts/login.html")
+
+
+# 8. User Logout
+@login_required
+@require_POST
+def user_logout(request):
+
+    logout(request)
+
+    return redirect("login")
+
+
+# 9. User Dashboard
+@login_required
+def user_dashboard(request):
+
+    return render(
+        request,
+        "accounts/user_dashboard.html"
+    )
+
+
+# 10. User Profile
+@login_required
+def profile(request):
+
+    user = request.user
+
+    context = {
+        "user": user,
+    }
+
+    if user.user_type == "student":
+        context["details"] = user.student_details
+
+    elif user.user_type == "teacher":
+        context["details"] = user.teacher_details
+
+    elif user.user_type == "staff":
+        context["details"] = user.staff_details
+
+    return render(
+        request,
+        "accounts/profile.html",
+        context
+    )
