@@ -1,0 +1,77 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}buyit. · Student marketplace{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'products/home.css' %}">
+  <script defer src="{% static 'products/market.js' %}"></script>
+  <script defer src="{% static 'products/vendor/motion-12.23.24/dist/motion.js' %}"></script>
+  <script defer src="{% static 'products/home.js' %}"></script>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true">
+  <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+  <symbol id="icon-bag" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M12 20.5 4.2 12.8a5 5 0 0 1 7.1-7L12 6.5l.7-.7a5 5 0 0 1 7.1 7Z"/></symbol>
+  <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+  <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="icon-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></symbol>
+  <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="icon-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.8 4.8L19 9.5l-5.2 1.7L12 16l-1.8-4.8L5 9.5l5.2-1.7L12 3Z"/></symbol>
+  <symbol id="icon-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v10Z"/></symbol>
+  <symbol id="icon-chevrons-ud" viewBox="0 0 24 24"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.8 13C-2 6 6 0 12 6.5 18 0 26 6 20.2 13Z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+</svg>
+<div class="announcement">
+  <strong>Made by students. Made for you.</strong>
+  <a href="{% url 'products:categories' %}">Explore campus creations ↗</a>
+</div>
+<div class="surface">
+<header>
+  <a href="{% url 'products:home' %}" class="brand" aria-label="BuyIt home">buyit.</a>
+  <button class="circle" data-panel="updates" aria-label="Notifications">
+    <svg viewBox="0 0 24 24"><path d="M4 17q2-3 2-7a6 6 0 1 1 12 0q0 4 2 7H4Zm6 3q2 3 4 0M12 2v2"/></svg>
+  </button>
+</header>
+<main>{% block content %}{% endblock %}</main>
+</div>
+<nav class="dock" aria-label="Main">
+  <a href="{% url 'products:home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Home</a>
+  <button data-panel="search">Search</button>
+  <button data-open="sell">Sell</button>
+  <button data-panel="cart">Cart<sup hidden></sup></button>
+  <button data-open="profile">Profile</button>
+</nav>
+{{ cart_data|json_script:"cart-data" }}
+{% include "products/dialogs.html" %}
+<dialog id="updates" aria-label="Notifications">
+  <button class="close" aria-label="Close">×</button>
+  <h2>Notifications</h2>
+  <p>Butter &amp; Crumb just added a campus special.</p>
+  <a href="{% url 'products:product_detail' offer.pk %}">See the cookie box for ₹{{ offer.price }} →</a>
+</dialog>
+<dialog id="search" aria-label="Search">
+  <button class="close" aria-label="Close">×</button>
+  <h2>Search the marketplace</h2>
+  <form action="{% url 'products:product_list' %}">
+    <input id="global-search" value="{{ request.GET.q }}" name="q" type="search" autofocus placeholder="Products, categories or sellers" aria-label="Search products">
+    <button class="btn"><svg aria-hidden="true"><use href="#icon-search"/></svg>Search</button>
+  </form>
+  <a href="{% url 'products:categories' %}">Browse all categories</a>
+</dialog>
+<dialog id="cart" aria-label="Cart">
+  <button class="close" aria-label="Close">×</button>
+  <h2>Your cart</h2>
+  <p>Saved on this device. Checkout is unavailable in this preview.</p>
+  <div id="items"></div>
+  <strong id="total"></strong>
+</dialog>
+</body>
+</html>

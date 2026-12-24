@@ -1,0 +1,40 @@
+{% extends "products/base.html" %}
+{% block content %}
+  <section class="hero">
+    <div>
+      <span class="eyebrow">The campus marketplace</span>
+      <h1>Small creators.<br>Big little things.</h1>
+      <a class="btn" href="{% url 'products:product_list' %}">Explore now ↗</a>
+    </div>
+    <div class="editorial" role="img" aria-label="A student crocheting a daisy on campus"></div>
+  </section>
+  <div class="intro">
+    <strong>Curated for you.</strong>
+    <span id="caption">Discover things you'll love from creators on campus.</span>
+  </div>
+  <section aria-label="Shop by category" class="filters">
+    <button data-filter="" aria-pressed="true">All</button>
+    {% for category in categories|slice:":6" %}
+      <button data-filter="{{ category.name }}" aria-pressed="false">{{ category.name }}</button>
+    {% endfor %}
+  </section>
+  <section aria-live="polite">
+    <div class="heading">
+      <h2 id="selection">Featured finds</h2>
+      <a id="all" href="{% url 'products:product_list' %}">View all ↗</a>
+    </div>
+    <div class="grid">
+      {% for item in products %}
+        <article data-category="{{ item.categories.first.name }}" data-id="{{ item.pk }}" {% if forloop.counter > 6 %}hidden{% endif %}>
+          <a href="{% url 'products:product_detail' item.pk %}">
+            <img src="{{ item.images.first.image.url }}" alt="">
+            <h3 class="product-title" title="{{ item.name }}">{{ item.name }}</h3>
+            <strong>₹{{ item.price }}</strong>
+          </a>
+          <button class="circle heart" data-id="{{ item.pk }}" aria-label="Save {{ item.name }}"><svg><use href="#heart"/></svg></button>
+          <button class="circle add" data-add="{{ item.pk }}" aria-label="Add {{ item.name }} to cart"><svg><use href="#plus"/></svg></button>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}
