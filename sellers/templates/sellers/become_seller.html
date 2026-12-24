@@ -1,0 +1,17 @@
+{% extends "products/base.html" %}
+{% block title %}Become a seller | Campus Market{% endblock %}
+{% block content %}
+<div class="form-panel panel">
+  <span class="eyebrow"><span class="eyebrow-dot"></span> Your shop starts here</span>
+  <h1 class="page-title" style="font-size:28px">Become a seller</h1>
+  <p class="page-subtitle" style="margin-bottom:24px">Use your existing marketplace account. Once your seller profile is created, you can list products while continuing to browse and purchase as usual.</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions">
+      <button class="btn" type="submit">Create seller profile</button>
+      <a class="btn btn-outline" href="{% url 'sellers:seller_profile' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

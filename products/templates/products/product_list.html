@@ -1,0 +1,104 @@
+{% extends "products/base.html" %}
+{% block title %}{% if selected_category %}{{ selected_category.name }}{% else %}Explore Products{% endif %} | Campus Market{% endblock %}
+{% block page_heading %}{% if selected_category %}{{ selected_category.name }}{% else %}Explore Products{% endif %}{% endblock %}
+{% block page_subtitle %}Browse handmade goods, art prints &amp; gifts from campus creators{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url 'products:home' %}">Overview</a>
+  <span class="breadcrumb-sep">/</span>
+  {% if selected_category %}
+    <a href="{% url 'products:product_list' %}">Explore</a>
+    <span class="breadcrumb-sep">/</span>
+    <span aria-current="page">{{ selected_category.name }}</span>
+  {% else %}
+    <span aria-current="page">Explore</span>
+  {% endif %}
+</nav>
+
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Catalog Directory</span>
+    <h1 class="page-title">{% if selected_category %}{{ selected_category.name }}{% else %}All listings{% endif %}</h1>
+    {% if request.GET.q %}
+      <div class="search-summary">
+        <span>Results for “<strong>{{ request.GET.q }}</strong>”</span>
+        <a href="{% url 'products:product_list' %}">Clear search</a>
+      </div>
+    {% endif %}
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    {% if demo %}<span class="tag tag-neutral">Sample listings</span>{% endif %}
+    <span class="tag">{{ products|length }} item{{ products|length|pluralize }}</span>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <div class="chip-row" role="navigation" aria-label="Filter by category">
+    <a class="chip {% if not selected_category %}active{% endif %}" href="{% url 'products:product_list' %}{% if request.GET.q %}?q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.sort %}{% if request.GET.q %}&amp;{% else %}?{% endif %}sort={{ request.GET.sort|urlencode }}{% endif %}">
+      All
+    </a>
+    {% for category in categories %}
+      <a class="chip {% if selected_category.id == category.id %}active{% endif %}" href="{% url 'products:product_list' %}?category={{ category.id }}{% if request.GET.q %}&amp;q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.sort %}&amp;sort={{ request.GET.sort|urlencode }}{% endif %}">
+        {{ category.name }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <form method="get" class="sort-controls">
+    <input type="hidden" name="q" value="{{ request.GET.q }}">
+    <input type="hidden" name="category" value="{{ request.GET.category }}">
+    <select name="sort" onchange="this.form.submit()" aria-label="Sort products">
+      <option value="">Sort: Recommended</option>
+      <option value="newest" {% if request.GET.sort == "newest" %}selected{% endif %}>Newest arrivals</option>
+      <option value="price_low" {% if request.GET.sort == "price_low" %}selected{% endif %}>Price: Low to High</option>
+    </select>
+  </form>
+</div>
+
+<div class="product-grid">
+  {% for product in products %}
+    <article class="product-card">
+      <button type="button" class="card-heart heart" data-id="{{ product.pk }}" data-name="{{ product.name }}" aria-label="Save {{ product.name }}" aria-pressed="false">
+        <svg class="icon icon-sm"><use href="#icon-heart"/></svg>
+      </button>
+      <a href="{% url 'products:product_detail' product.pk %}" style="display:flex;flex-direction:column;flex:1">
+        <div class="product-media">
+          {% if product.images.first %}
+            <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}">
+          {% else %}
+            <div class="product-placeholder"><svg class="icon icon-lg"><use href="#icon-bag"/></svg></div>
+          {% endif %}
+          <span class="card-badge">{{ product.categories.first.name|default:"Campus find" }}</span>
+        </div>
+        <div class="product-body">
+          <h3 class="product-title">{{ product.name }}</h3>
+          <div class="product-seller">by {{ product.seller.user.get_full_name|default:product.seller.user.username }}</div>
+          <div class="product-footer">
+            <span class="product-price">₹{{ product.price }}</span>
+            <span class="product-link-cue">Open <svg class="icon icon-sm"><use href="#icon-chevron-right"/></svg></span>
+          </div>
+        </div>
+      </a>
+    </article>
+  {% empty %}
+    <div class="empty-state">
+      <h3>No products match your search yet</h3>
+      <p>Try clearing your filters or searching with a broader keyword.</p>
+      <a class="btn btn-outline btn-sm" href="{% url 'products:product_list' %}">View all products</a>
+    </div>
+  {% endfor %}
+</div>
+
+{% if is_paginated %}
+  <div style="display:flex;justify-content:center;align-items:center;gap:14px;margin-top:28px">
+    {% if page_obj.has_previous %}
+      <a class="btn btn-outline btn-sm" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+    {% endif %}
+    <span class="muted" style="font-size:13px">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a class="btn btn-sm" href="?page={{ page_obj.next_page_number }}">Next</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" stroke="#153e33" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<rect width="400" height="300" stroke="none" fill="#c5ded0"/>
+<ellipse cx="202" cy="256" rx="119" ry="14" stroke="none" fill="#503512" opacity=".12"/>
+<g transform="translate(89 54) rotate(-11)"><defs><pattern id="check" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#ebf0ce"/><path d="M0 10H40M10 0V40" stroke="#469270" stroke-width="20" opacity=".65"/></pattern></defs>
+<rect x="5" y="7" width="178" height="222" rx="9" fill="#fff5d8"/><rect width="180" height="222" rx="9" fill="url(#check)"/>
+<rect x="44" y="47" width="100" height="55" rx="5" fill="#fff8df"/><path d="M65 69h58M71 81h46"/>
+<path stroke-width="6" d="M-8 15h20M-8 34h20M-8 53h20M-8 72h20M-8 91h20M-8 110h20M-8 129h20M-8 148h20M-8 167h20M-8 186h20M-8 205h20"/></g>
+</svg>

@@ -1,0 +1,190 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Campus Market{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'products/market.css' %}">
+</head>
+<body class="{% if request.resolver_match.url_name == 'home' %}app-home{% endif %}">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+  <symbol id="icon-bag" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M12 20.5 4.2 12.8a5 5 0 0 1 7.1-7L12 6.5l.7-.7a5 5 0 0 1 7.1 7Z"/></symbol>
+  <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+  <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="icon-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></symbol>
+  <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="icon-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.8 4.8L19 9.5l-5.2 1.7L12 16l-1.8-4.8L5 9.5l5.2-1.7L12 3Z"/></symbol>
+  <symbol id="icon-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v10Z"/></symbol>
+  <symbol id="icon-chevrons-ud" viewBox="0 0 24 24"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></symbol>
+</svg>
+
+<div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+<div class="app-shell">
+  <!-- Persistent Deep Forest Pine Sidebar -->
+  <aside class="sidebar" aria-label="App navigation">
+    <a class="sidebar-brand" href="{% url 'products:home' %}">
+      <span class="brand-mark" aria-hidden="true">CM</span>
+      <span class="brand-text">Campus <span>Market</span></span>
+    </a>
+
+    <div class="sidebar-group">
+      <div class="sidebar-label">Workspace</div>
+      <nav class="sidebar-nav">
+        <a class="nav-item" href="{% url 'products:home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>
+          <svg class="icon"><use href="#icon-grid"/></svg>
+          Overview
+        </a>
+        <a class="nav-item" href="{% url 'products:product_list' %}" {% if request.resolver_match.url_name == 'product_list' and not request.GET.category %}aria-current="page"{% endif %}>
+          <svg class="icon"><use href="#icon-bag"/></svg>
+          Explore
+        </a>
+        <a class="nav-item" href="{% url 'products:categories' %}" {% if request.resolver_match.url_name == 'categories' %}aria-current="page"{% endif %}>
+          <svg class="icon"><use href="#icon-layers"/></svg>
+          Categories
+        </a>
+      </nav>
+    </div>
+
+    {% if sidebar_categories %}
+    <div class="sidebar-group">
+      <div class="sidebar-label">Collections</div>
+      <nav class="sidebar-nav">
+        {% for cat in sidebar_categories|slice:":5" %}
+        <a class="nav-item {% if request.GET.category == cat.id|stringformat:'s' %}active{% endif %}" href="{% url 'products:product_list' %}?category={{ cat.id }}">
+          <span class="cat-glyph" aria-hidden="true">{{ cat.icon|default:"✦" }}</span>
+          <span>{{ cat.name }}</span>
+        </a>
+        {% endfor %}
+      </nav>
+    </div>
+    {% endif %}
+
+    <div class="sidebar-group">
+      <div class="sidebar-label">Desk</div>
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item" data-open="profile">
+          <svg class="icon"><use href="#icon-heart"/></svg>
+          <span>Saved items</span>
+          <span class="nav-badge" id="saved-count" data-count="0">0</span>
+        </button>
+        <button type="button" class="nav-item" data-open="sell">
+          <svg class="icon"><use href="#icon-plus"/></svg>
+          <span>List a product</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-spacer"></div>
+
+    <button type="button" class="sidebar-profile" data-open="profile" aria-label="Open profile">
+      <span class="profile-chip-avatar" id="sidebar-avatar">CM</span>
+      <span class="profile-chip-text">
+        <strong id="sidebar-user-name">Guest Buyer</strong>
+        <span>Campus desk</span>
+      </span>
+      <svg class="icon icon-sm" style="color:var(--pine-muted)"><use href="#icon-chevrons-ud"/></svg>
+    </button>
+  </aside>
+
+  <!-- Floating Rounded Workspace Canvas -->
+  <div class="workspace">
+    <header class="topbar">
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu">
+        <svg class="icon"><use href="#icon-menu"/></svg>
+      </button>
+
+      <div class="topbar-title-wrap">
+        <div class="topbar-title">{% block page_heading %}Marketplace Overview{% endblock %}</div>
+        <div class="topbar-subtitle">{% block page_subtitle %}Curated student-made finds &amp; independent campus sellers{% endblock %}</div>
+      </div>
+
+      <form class="cmd-search" role="search" action="{% url 'products:product_list' %}">
+        <button type="submit" aria-label="Search">
+          <svg class="icon icon-sm"><use href="#icon-search"/></svg>
+        </button>
+        <input type="search" id="global-search" name="q" value="{{ request.GET.q }}" placeholder="Search products, sellers or categories..." aria-label="Search products or sellers">
+        <span class="kbd-hint" aria-hidden="true">⌘K</span>
+      </form>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn" data-open="sell">
+          <svg class="icon icon-sm"><use href="#icon-plus"/></svg>
+          <span class="btn-label">Sell item</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace-body">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="message">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<!-- Sell Draft Modal -->
+<dialog class="modal-panel" id="sell" aria-labelledby="sell-title">
+  <form>
+    <div class="modal-header">
+      <div>
+        <h2 id="sell-title">List a product</h2>
+        <p>Save a draft on this device. Publishing is unavailable in this preview.</p>
+      </div>
+      <button type="button" class="close" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <p>
+        <label for="product">Product name</label>
+        <input id="product" name="product" maxlength="100" placeholder="e.g. Handwoven cotton pouch" required>
+      </p>
+      <p>
+        <label for="price">Price (₹)</label>
+        <input id="price" name="price" type="number" min="1" placeholder="e.g. 349" required>
+      </p>
+      <button type="submit" class="btn">Save draft</button>
+      <output role="status"></output>
+    </div>
+  </form>
+</dialog>
+
+<!-- Profile & Saved Wishlist Modal -->
+<dialog class="modal-panel" id="profile" aria-labelledby="profile-title">
+  <form>
+    <div class="modal-header">
+      <div>
+        <h2 id="profile-title">Your profile</h2>
+        <p>Your preview profile and saved products are stored locally on this device.</p>
+      </div>
+      <button type="button" class="close" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <p>
+        <label for="display">Display name</label>
+        <input id="display" name="display" maxlength="60" placeholder="Enter your name" required>
+      </p>
+      <button type="submit" class="btn">Save profile</button>
+      <output role="status"></output>
+      <div class="saved-section">
+        <h3>Saved products</h3>
+        <div id="saved"></div>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<script src="{% static 'products/market.js' %}" defer></script>
+</body>
+</html>

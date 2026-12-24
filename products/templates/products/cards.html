@@ -1,0 +1,31 @@
+<div class="product-grid">
+  {% for product in items %}
+    <article class="product-card">
+      <button type="button" class="card-heart heart" data-id="{{ product.pk }}" data-name="{{ product.name }}" aria-label="Save {{ product.name }}" aria-pressed="false">
+        <svg class="icon icon-sm"><use href="#icon-heart"/></svg>
+      </button>
+      <a href="{% url 'products:product_detail' product.pk %}" style="display:flex;flex-direction:column;flex:1">
+        <div class="product-media">
+          {% with photo=product.images.first %}
+            {% if photo %}
+              <img src="{{ photo.image.url }}" alt="{{ product.name }}">
+            {% else %}
+              <div class="product-placeholder"><svg class="icon icon-lg"><use href="#icon-bag"/></svg></div>
+            {% endif %}
+          {% endwith %}
+          {% if product.categories.first.name %}
+            <span class="card-badge">{{ product.categories.first.name }}</span>
+          {% endif %}
+        </div>
+        <div class="product-body">
+          <h3 class="product-title">{{ product.name }}</h3>
+          <div class="product-seller">by {{ product.seller.user.get_full_name|default:product.seller.user.username }}</div>
+          <div class="product-footer">
+            <span class="product-price">₹{{ product.price }}</span>
+            <span class="product-link-cue">Open <svg class="icon icon-sm"><use href="#icon-chevron-right"/></svg></span>
+          </div>
+        </div>
+      </a>
+    </article>
+  {% endfor %}
+</div>

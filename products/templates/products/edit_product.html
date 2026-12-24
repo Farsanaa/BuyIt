@@ -1,0 +1,17 @@
+{% extends "products/base.html" %}
+{% block title %}Edit {{ product.name }} | Campus Market{% endblock %}
+{% block content %}
+<div class="form-panel panel">
+  <span class="eyebrow"><span class="eyebrow-dot"></span> Manage listing</span>
+  <h1 class="page-title" style="font-size:28px">Edit product</h1>
+  <p class="page-subtitle" style="margin-bottom:24px">Update the details, price, categories, or availability of your listing.</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions">
+      <button class="btn" type="submit">Save changes</button>
+      <a class="btn btn-outline" href="{% url 'sellers:my_products' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
