@@ -42,7 +42,7 @@ class ProductForm(forms.ModelForm):
             'stock': forms.NumberInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Enter available quantity',
-                'min': '1'
+                'min': '0'
             }),
         }
 
@@ -59,9 +59,9 @@ class ProductForm(forms.ModelForm):
     def clean_stock(self):
         stock = self.cleaned_data.get('stock')
 
-        if stock < 1:
+        if stock < 0:
             raise forms.ValidationError(
-                "Stock must be at least 1."
+                "Stock cannot be negative."
             )
 
         return stock
