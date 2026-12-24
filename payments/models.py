@@ -1,5 +1,6 @@
 
 from django.db import models
+from django.core.validators import MinValueValidator
 
 
 class Payment(models.Model):
@@ -24,7 +25,8 @@ class Payment(models.Model):
 
     amount = models.DecimalField(
         max_digits=10,
-        decimal_places=2
+        decimal_places=2,
+        validators=[MinValueValidator(0.01)]
     )
 
     payment_method = models.CharField(

@@ -1,9 +1,8 @@
 
 from django.db import models
 from django.conf import settings
-import uuid
 from django.core.validators import MinValueValidator
-
+import uuid
 
 
 class Order(models.Model):
@@ -38,7 +37,8 @@ class Order(models.Model):
 
     total_amount = models.DecimalField(
         max_digits=10,
-        decimal_places=2
+        decimal_places=2,
+        validators=[MinValueValidator(0.01)]
     )
 
     status = models.CharField(
@@ -77,17 +77,19 @@ class OrderItem(models.Model):
 
     price = models.DecimalField(
         max_digits=10,
-        decimal_places=2
+        decimal_places=2,
+        validators=[MinValueValidator(0.01)]
     )
 
     quantity = models.PositiveIntegerField(
         default=1,
-       validators=[MinValueValidator(1)]
+        validators=[MinValueValidator(1)]
     )
 
     subtotal = models.DecimalField(
         max_digits=10,
-        decimal_places=2
+        decimal_places=2,
+        validators=[MinValueValidator(0.01)]
     )
 
     def __str__(self):
