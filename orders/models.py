@@ -1,7 +1,6 @@
 
 from django.db import models
 from django.conf import settings
-from django.utils import timezone
 import uuid
 
 
@@ -79,7 +78,10 @@ class OrderItem(models.Model):
         decimal_places=2
     )
 
-    quantity = models.PositiveIntegerField(default=1)
+    quantity = models.PositiveIntegerField(
+        default=1,
+        validators=[models.MinValueValidator(1)]
+    )
 
     subtotal = models.DecimalField(
         max_digits=10,

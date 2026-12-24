@@ -1,6 +1,6 @@
-
 from django.db import models
 from django.conf import settings
+from django.core.validators import MinValueValidator
 
 
 # 1. Category Model
@@ -147,9 +147,11 @@ class CartItem(models.Model):
         related_name='cart_items'
     )
 
+     
     quantity = models.PositiveIntegerField(
-        default=1
-    )
+    default=1,
+    validators=[MinValueValidator(1)]
+)
 
     added_at = models.DateTimeField(
         auto_now_add=True
@@ -160,4 +162,3 @@ class CartItem(models.Model):
 
     def __str__(self):
         return f"{self.product.name} x {self.quantity}"
-    
