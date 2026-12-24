@@ -11,8 +11,12 @@
     <h1>BuyIt</h1>
     <h2>Academic Details</h2>
     <p>Please enter your academic information.</p>
+    {% if error %}
+    <p>{{ error }}</p>
+  {% endif %}
 
-    <form id="studentAcademicForm">
+    <form method="POST" action="{% url 'student_academic' %}">
+        {% csrf_token %}
 
         <div>
             <label for="department">Department:</label>
@@ -28,11 +32,11 @@
         <br>
 
         <div>
-            <label for="class">Class:</label>
+            <label for="class_name">Class:</label>
             <input
                 type="text"
-                id="class"
-                name="class"
+                id="class_name"
+                name="class_name"
                 placeholder="Enter your class"
                 required
             >
@@ -41,13 +45,14 @@
         <br>
 
         <div>
-            <label for="graduation">Expected Graduation Date:</label>
+            <label for="expected_graduation_date">Expected Graduation Date:</label>
             <input
                 type="date"
-                id="graduation"
-                name="graduation"
+                id="expected_graduation_date"
+                name="expected_graduation_date"
                 required
-        > </div>
+            >
+        </div>
 
         <br>
 

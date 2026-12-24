@@ -3,10 +3,18 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 
 
-# Custom User Manager
+# 1. Custom User Manager
 class UserManager(BaseUserManager):
 
-    def create_user(self, user_id, contact, full_name, user_type, password=None, **extra_fields):
+    def create_user(
+        self,
+        user_id,
+        contact,
+        full_name,
+        user_type,
+        password=None,
+        **extra_fields
+    ):
 
         if not user_id:
             raise ValueError("User ID is required")
@@ -17,10 +25,16 @@ class UserManager(BaseUserManager):
         if not full_name:
             raise ValueError("Full name is required")
 
+        if not password:
+            raise ValueError("Password is required")
+
+        if user_type not in ["student", "teacher", "staff"]:
+            raise ValueError("Invalid user category")
+
         user = self.model(
-            user_id=user_id,
-            contact=contact,
-            full_name=full_name,
+            user_id=user_id.strip(),
+            contact=contact.strip(),
+            full_name=full_name.strip(),
             user_type=user_type,
             **extra_fields
         )
@@ -54,16 +68,16 @@ class UserManager(BaseUserManager):
             raise ValueError("Superuser must have is_superuser=True")
 
         return self.create_user(
-            user_id,
-            contact,
-            full_name,
-            user_type,
-            password,
+            user_id=user_id,
+            contact=contact,
+            full_name=full_name,
+            user_type=user_type,
+            password=password,
             **extra_fields
         )
 
 
-# 1. Custom User Model
+# 2. Custom User Model
 class User(AbstractUser):
 
     USER_TYPE_CHOICES = [
@@ -97,13 +111,17 @@ class User(AbstractUser):
 
     USERNAME_FIELD = "user_id"
 
-    REQUIRED_FIELDS = ["full_name", "contact", "user_type"]
+    REQUIRED_FIELDS = [
+        "full_name",
+        "contact",
+        "user_type"
+    ]
 
     def __str__(self):
         return f"{self.full_name} ({self.user_id})"
 
 
-# 2. Student Details Model
+# 3. Student Details Model
 class StudentDetails(models.Model):
 
     user = models.OneToOneField(
@@ -128,7 +146,7 @@ class StudentDetails(models.Model):
         return f"{self.user.full_name} - Student"
 
 
-# 3. Teacher Details Model
+# 4. Teacher Details Model
 class TeacherDetails(models.Model):
 
     user = models.OneToOneField(
@@ -147,7 +165,7 @@ class TeacherDetails(models.Model):
         return f"{self.user.full_name} - Teacher"
 
 
-# 4. Staff Details Model
+# 5. Staff Details Model
 class StaffDetails(models.Model):
 
     user = models.OneToOneField(
