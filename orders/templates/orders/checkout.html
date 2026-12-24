@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Checkout - BuyIt</title>
+</head>
+<body>
+
+    <h1>Checkout</h1>
+
+    <!-- Seller Information -->
+    <section>
+        <h2>Seller Details</h2>
+        <p>Seller Name: </p>
+    </section>
+
+    <!-- Order Items -->
+    <section>
+        <h2>Order Summary</h2>
+
+        <div>
+            <img src="" alt="Product Image">
+            <h3>Product Name</h3>
+            <p>Price: ₹0</p>
+            <p>Quantity: 1</p>
+            <p>Subtotal: ₹0</p>
+        </div>
+
+        <h3>Total Amount: ₹0</h3>
+    </section>
+
+    <!-- Delivery Method -->
+    <section>
+        <h2>Delivery Method</h2>
+
+        <label>
+            <input type="radio" name="delivery_method" value="college_pickup">
+            College Pickup
+        </label>
+
+        <label>
+            <input type="radio" name="delivery_method" value="seller_delivery">
+            Seller Delivery
+        </label>
+    </section>
+
+    <!-- Delivery Details -->
+    <section>
+        <h2>Delivery Details</h2>
+
+        <label for="address">Delivery Address:</label>
+        <textarea id="address" name="address"></textarea>
+
+        <label for="phone">Contact Number:</label>
+        <input type="tel" id="phone" name="phone">
+    </section>
+
+    <button type="submit">Confirm Order</button>
+
+</body>
+</html>
