@@ -120,4 +120,17 @@ STATIC_URL = 'static/'
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
+<<<<<<< HEAD
+=======
+
+# Media files
+MEDIA_URL = 'media/'
+
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# Custom User Model
+AUTH_USER_MODEL = 'accounts.User'
+
+# Default primary key
+>>>>>>> 70fc03a4e3b5965d4d12912659a641fe0910d0de
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
