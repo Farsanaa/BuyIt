@@ -13,12 +13,21 @@ class CatalogTests(SimpleTestCase):
         self.assertContains(self.client.get("/categories/"), "Art &amp; prints")
         result = self.client.get("/products/", {"q": "INK", "category": 2})
         self.assertContains(result, "Hills at dusk")
-        self.assertNotContains(result, "Sunrise mug")
+        self.assertEqual([item["pk"] for item in result.context["products"]], [2])
         empty = self.client.get("/products/", {"q": "INK", "category": 1})
         self.assertContains(empty, "No products match")
+
+    def test_shared_storefront(self):
+        for url in ("/", "/categories/", "/products/?category=8", "/products/8/"):
+            with self.subTest(url=url):
+                page = self.client.get(url)
+                self.assertContains(page, 'class="surface"')
+                self.assertContains(page, 'class="dock"')
+                self.assertContains(page, 'id="cart-data"')
+                self.assertIn(9, [item["id"] for item in page.context["cart_data"]])
 
     def test_sort(self):
         response = self.client.get("/products/", {"sort": "price_low"})
         self.assertEqual([item["price"] for item in response.context["products"]],
-                         [199, 249, 249, 349, 379, 399, 499])
+                         [199, 199, 249, 249, 299, 349, 349, 379, 399, 449, 499, 699])
 

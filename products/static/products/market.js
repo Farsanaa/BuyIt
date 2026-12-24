@@ -202,3 +202,18 @@ if (slides && slides.childElementCount) {
   show(0, false);
   setPlaying(playing);
 }
+
+function readCart() {
+  return JSON.parse(localStorage.getItem("campus.cart") || "{}");
+}
+
+for (const button of document.querySelectorAll("[data-add]")) {
+  button.addEventListener("click", () => {
+    const cart = readCart();
+    const id = button.dataset.add;
+    cart[id] = (cart[id] || 0) + 1;
+    localStorage.setItem("campus.cart", JSON.stringify(cart));
+    if (!button.querySelector("svg")) button.textContent = "Added (" + cart[id] + ")";
+    document.dispatchEvent(new Event("cartchange"));
+  });
+}

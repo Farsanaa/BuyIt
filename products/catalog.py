@@ -22,48 +22,51 @@ PRODUCTS = [
            "A spiral-bound A5 journal with a green check cover and blank pages."),
     sample(4, "Sunrise mug", "Pottery", 399, "Clay Room", "sunrise.jpg",
            "A rounded ceramic mug with a hand-painted sun and a terracotta handle."),
-    sample(5, "Crochet daisies", "Crafts", 499, "Loop Studio", "flowers.jpg",
+    sample(5, "Crochet daisies", "Crochet", 499, "Loop Studio", "flowers.jpg",
            "A hand-crocheted bouquet of cream daisies wrapped in kraft paper."),
     sample(6, "Double chocolate cookies", "Bakeries", 249, "Butter & Crumb", "cookies.jpg",
            "Four soft chocolate cookies baked with dark chocolate chunks."),
-    sample(7, "Pressed flower coasters", "Resin art", 379, "Petal Works", "resin.jpg",
+    sample(7, "Pressed flower coasters", "Crafts", 379, "Petal Works", "resin.jpg",
            "A pair of clear resin coasters with pressed flowers and flecks of gold."),
+    sample(8, "Floral henna", "Henna", 299, "Mehndi by Noor", "henna.jpg",
+           "A floral henna session on campus with a custom design for one hand."),
+    sample(9, "Cherry bento cake", "Bakeries", 349, "Sugar Studio", "cake.jpg",
+           "A vanilla mini cake with pink buttercream and fresh cherries."),
+    sample(10, "Crochet teddy", "Crochet", 449, "Loop Studio", "bear.jpg",
+           "A hand-stitched cotton teddy in tiny blue overalls."),
+    sample(11, "Self-care hamper", "Hampers", 699, "Little Joys", "hamper.jpg",
+           "A ribbon-wrapped gift box with chocolates, dried flowers and a candle."),
+    sample(12, "Chocolate chip cookies", "Bakeries", 199, "Butter & Crumb", "cookie-banner.jpg",
+           "Four chunky chocolate chip cookies baked by students. Campus offer price included."),
 ]
-FEATURED = [PRODUCTS[4], PRODUCTS[5], PRODUCTS[6], PRODUCTS[3]]
+FEATURED = [PRODUCTS[i-1] for i in (8, 9, 7, 10, 11, 1, 6, 5, 4, 2)]
 CATEGORIES = [
-    {"id": item["pk"], "name": item["categories"]["first"]["name"], "icon": icon}
-    for item, icon in zip(FEATURED + PRODUCTS[:3], ["✿", "♨", "◇", "☕", "♡", "▧", "✎"])
+    {"id": pk, "name": PRODUCTS[pk-1]["categories"]["first"]["name"], "icon": icon}
+    for pk, icon in [(8, "✿"), (6, "♨"), (7, "◇"), (5, "✂"), (11, "♡"),
+                     (3, "✎"), (1, "♧"), (4, "☕"), (2, "▧")]
 ]
 
 
-def _sidebar_categories():
-    return CATEGORIES
+def storefront(request, template, context):
+    context["offer"] = PRODUCTS[-1]
+    context["cart_data"] = [
+        {"id": item["pk"], "price": item["price"], "name": item["name"],
+         "image": item["images"]["first"]["image"]["url"]}
+        for item in PRODUCTS
+    ]
+    return render(request, template, context)
 
 
 def home(request):
-    prices = [item["price"] for item in PRODUCTS]
-    sellers = {item["seller"]["user"]["username"] for item in PRODUCTS}
-    return render(request, "products/home.html", {
+    return storefront(request, "products/home.html", {
         "categories": CATEGORIES,
-        "sidebar_categories": _sidebar_categories()[:5],
-        "featured_products": FEATURED,
-        "products": PRODUCTS,
-        "stats": {
-            "total_products": len(PRODUCTS),
-            "total_categories": len(CATEGORIES),
-            "total_sellers": len(sellers),
-            "min_price": min(prices),
-            "max_price": max(prices),
-            "avg_price": round(sum(prices) / len(prices)),
-        },
-        "demo": True,
+        "products": FEATURED + [item for item in PRODUCTS if item not in FEATURED],
     })
 
 
 def categories(request):
-    return render(request, "products/categories.html", {
+    return storefront(request, "products/categories.html", {
         "categories": CATEGORIES,
-        "sidebar_categories": _sidebar_categories()[:5],
     })
 
 
@@ -84,9 +87,8 @@ def product_list(request):
         results.sort(key=lambda item: item["price"])
     elif sort == "newest":
         results.reverse()
-    return render(request, "products/product_list.html", {
+    return storefront(request, "products/product_list.html", {
         "categories": CATEGORIES,
-        "sidebar_categories": _sidebar_categories()[:5],
         "products": results,
         "selected_category": selected,
         "demo": True,
@@ -98,10 +100,9 @@ def product_detail(request, pk):
     if not product:
         raise Http404
     related = [item for item in PRODUCTS if item["pk"] != pk][:4]
-    return render(request, "products/product_detail.html", {
+    return storefront(request, "products/product_detail.html", {
         "product": product,
         "related_products": related,
-        "sidebar_categories": _sidebar_categories()[:5],
         "demo": True,
     })
 

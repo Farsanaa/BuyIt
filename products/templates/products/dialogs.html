@@ -1,0 +1,50 @@
+<!-- Sell Draft Modal -->
+<dialog class="modal-panel" id="sell" aria-labelledby="sell-title">
+  <form>
+    <div class="modal-header">
+      <div>
+        <h2 id="sell-title">List a product</h2>
+        <p>Save a draft on this device. Publishing is unavailable in this preview.</p>
+      </div>
+      <button type="button" class="close" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <p>
+        <label for="product">Product name</label>
+        <input id="product" name="product" maxlength="100" placeholder="e.g. Handwoven cotton pouch" required>
+      </p>
+      <p>
+        <label for="price">Price (₹)</label>
+        <input id="price" name="price" type="number" min="1" placeholder="e.g. 349" required>
+      </p>
+      <button type="submit" class="btn">Save draft</button>
+      <output role="status"></output>
+    </div>
+  </form>
+</dialog>
+
+<!-- Profile & Saved Wishlist Modal -->
+<dialog class="modal-panel" id="profile" aria-labelledby="profile-title">
+  <form>
+    <div class="modal-header">
+      <div>
+        <h2 id="profile-title">Your profile</h2>
+        <p>Your preview profile and saved products are stored locally on this device.</p>
+      </div>
+      <button type="button" class="close" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <p>
+        <label for="display">Display name</label>
+        <input id="display" name="display" maxlength="60" placeholder="Enter your name" required>
+      </p>
+      <button type="submit" class="btn">Save profile</button>
+      <output role="status"></output>
+      <div class="saved-section">
+        <h3>Saved products</h3>
+        <div id="saved"></div>
+      </div>
+    </div>
+  </form>
+</dialog>
+

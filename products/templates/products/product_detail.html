@@ -1,11 +1,9 @@
 {% extends "products/base.html" %}
-{% block title %}{{ product.name }} | Campus Market{% endblock %}
-{% block page_heading %}{{ product.name }}{% endblock %}
-{% block page_subtitle %}{{ product.categories.first.name|default:"Campus find" }} · By {{ product.seller.user.get_full_name|default:product.seller.user.username }}{% endblock %}
+{% block title %}{{ product.name }} | buyit.{% endblock %}
 
 {% block content %}
 <nav class="breadcrumb" aria-label="Breadcrumb">
-  <a href="{% url 'products:home' %}">Overview</a>
+  <a href="{% url 'products:home' %}">Home</a>
   <span class="breadcrumb-sep">/</span>
   <a href="{% url 'products:product_list' %}">Explore</a>
   {% if product.categories.first.name %}
@@ -52,7 +50,10 @@
     </div>
 
     <div class="detail-actions">
-      {% if product.is_available %}
+      {% if demo %}
+        <button class="btn" data-add="{{ product.pk }}">Add to cart</button>
+        <button class="btn btn-outline" data-panel="cart">View cart</button>
+      {% elif product.is_available %}
         <a class="btn btn-lg" style="flex:1" href="{% url 'orders:checkout' product.pk %}">
           Buy now
           <svg class="icon icon-sm"><use href="#icon-arrow-up-right"/></svg>

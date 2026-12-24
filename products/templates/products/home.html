@@ -1,185 +1,40 @@
 {% extends "products/base.html" %}
-{% block title %}Campus Market | Overview{% endblock %}
-{% block page_heading %}Marketplace Overview{% endblock %}
-{% block page_subtitle %}Live catalog, featured creations &amp; student sellers in one workspace{% endblock %}
-
 {% block content %}
-<div class="bento-dashboard">
-  <!-- Row 1: 3 Compact KPI Sparkline Cards -->
-  <section class="kpi-row" aria-label="Marketplace metrics">
-    <div class="kpi-card">
-      <div>
-        <div class="kpi-label">Active Listings</div>
-        <div class="kpi-value">{{ stats.total_products }} <small>items</small></div>
-        <div class="kpi-meta"><span class="status-dot"></span> {{ stats.total_sellers }} active studios</div>
-      </div>
-      <div class="spark-bars" aria-hidden="true">
-        <i style="height:42%"></i>
-        <i style="height:64%" class="hi"></i>
-        <i style="height:50%"></i>
-        <i style="height:82%" class="hi"></i>
-        <i style="height:68%"></i>
-        <i style="height:100%" class="pine"></i>
-      </div>
+  <section class="hero">
+    <div>
+      <span class="eyebrow">The campus marketplace</span>
+      <h1>Small creators.<br>Big little things.</h1>
+      <a class="btn" href="{% url 'products:product_list' %}">Explore now ↗</a>
     </div>
-
-    <div class="kpi-card">
-      <div>
-        <div class="kpi-label">Price Range</div>
-        <div class="kpi-value">₹{{ stats.min_price }}<small>–₹{{ stats.max_price }}</small></div>
-        <div class="kpi-meta muted-meta">Avg listing ₹{{ stats.avg_price }}</div>
-      </div>
-      <div class="spark-bars" aria-hidden="true">
-        <i style="height:36%"></i>
-        <i style="height:58%"></i>
-        <i style="height:76%" class="pine"></i>
-        <i style="height:92%" class="hi"></i>
-        <i style="height:64%"></i>
-        <i style="height:48%"></i>
-      </div>
-    </div>
-
-    <div class="kpi-card">
-      <div>
-        <div class="kpi-label">Saved Wishlist</div>
-        <div class="kpi-value"><span id="kpi-saved-count">0</span> <small>saved</small></div>
-        <div class="kpi-meta"><span class="status-dot"></span> Synced on device</div>
-      </div>
-      <div class="spark-bars" aria-hidden="true">
-        <i style="height:30%"></i>
-        <i style="height:52%"></i>
-        <i style="height:46%"></i>
-        <i style="height:74%" class="coral"></i>
-        <i style="height:88%" class="hi"></i>
-        <i style="height:62%"></i>
-      </div>
-    </div>
+    <div class="editorial" role="img" aria-label="A student crocheting a daisy on campus"></div>
   </section>
-
-  <!-- Row 2: Main Bento Stage (Non-scrolling!) -->
-  <section class="bento-main">
-    <!-- Left: Featured Spotlight Card (Botanical Sage-to-White aesthetic) -->
-    <div class="spotlight-card" aria-roledescription="carousel" aria-label="Featured products">
-      <div class="spotlight-top">
-        <div class="live-pill">
-          <span class="live-pill-icon"><svg class="icon icon-sm"><use href="#icon-sparkles"/></svg></span>
-          <span>Featured Spotlight</span>
-        </div>
-        <span class="tag"><span class="live-dot"></span> {{ featured_products|length }} curated</span>
-      </div>
-
-      <div class="spotlight-slides slides">
-        {% for item in featured_products %}
-        <article class="spotlight-slide" {% if not forloop.first %}hidden{% endif %}>
-          <div class="spotlight-copy">
-            <h1>{{ item.name }}</h1>
-            <p class="spotlight-desc">{{ item.description }}</p>
-            <div class="spotlight-meta">
-              <span class="spotlight-price">₹{{ item.price }}</span>
-              <span class="spotlight-seller">By <strong>{{ item.seller.user.username }}</strong></span>
-            </div>
-            <div class="spotlight-actions">
-              <a class="btn" href="{% url 'products:product_detail' item.pk %}">
-                View product
-                <svg class="icon icon-sm"><use href="#icon-arrow-up-right"/></svg>
-              </a>
-              <button type="button" class="heart-btn heart" data-id="{{ item.pk }}" data-name="{{ item.name }}" aria-label="Save {{ item.name }}" aria-pressed="false">
-                <svg class="icon icon-sm"><use href="#icon-heart"/></svg>
-                <span>Save</span>
-              </button>
-            </div>
-          </div>
-          <div class="spotlight-media">
-            <a class="spotlight-photo" href="{% url 'products:product_detail' item.pk %}">
-              <img src="{{ item.images.first.image.url }}" alt="{{ item.name }}">
-            </a>
-          </div>
+  <div class="intro">
+    <strong>Curated for you.</strong>
+    <span id="caption">Discover things you'll love from creators on campus.</span>
+  </div>
+  <section aria-label="Shop by category" class="filters">
+    <button data-filter="" aria-pressed="true">All</button>
+    {% for category in categories|slice:":6" %}
+      <button data-filter="{{ category.name }}" aria-pressed="false">{{ category.name }}</button>
+    {% endfor %}
+  </section>
+  <section aria-live="polite">
+    <div class="heading">
+      <h2 id="selection">Featured finds</h2>
+      <a id="all" href="{% url 'products:product_list' %}">View all ↗</a>
+    </div>
+    <div class="grid">
+      {% for item in products %}
+        <article data-category="{{ item.categories.first.name }}" data-id="{{ item.pk }}" {% if forloop.counter > 6 %}hidden{% endif %}>
+          <a href="{% url 'products:product_detail' item.pk %}">
+            <img src="{{ item.images.first.image.url }}" alt="">
+            <h3 class="product-title" title="{{ item.name }}">{{ item.name }}</h3>
+            <strong>₹{{ item.price }}</strong>
+          </a>
+          <button class="circle heart" data-id="{{ item.pk }}" aria-label="Save {{ item.name }}"><svg><use href="#heart"/></svg></button>
+          <button class="circle add" data-add="{{ item.pk }}" aria-label="Add {{ item.name }} to cart"><svg><use href="#plus"/></svg></button>
         </article>
-        {% endfor %}
-      </div>
-
-      <div class="spotlight-bar">
-        <div class="dots" role="tablist" aria-label="Choose featured product">
-          {% for item in featured_products %}
-            <button type="button" aria-label="Show {{ item.name }}" {% if forloop.first %}aria-current="true"{% endif %}>
-              <img src="{{ item.images.first.image.url }}" alt="">
-            </button>
-          {% endfor %}
-        </div>
-        <div class="controls">
-          <button type="button" id="prev" aria-label="Previous product">
-            <svg class="icon icon-sm"><use href="#icon-chevron-right"/></svg>
-          </button>
-          <span class="counter">
-            <span id="position">01</span>
-            <span class="rule"></span>
-            <span>{{ featured_products|length|stringformat:"02d" }}</span>
-          </span>
-          <button type="button" id="next" aria-label="Next product">
-            <svg class="icon icon-sm"><use href="#icon-chevron-right"/></svg>
-          </button>
-          <button type="button" id="play" aria-label="Pause slideshow">
-            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 6v12m6-12v12"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Right: Structured Listings Table Card -->
-    <div class="list-card">
-      <div class="list-card-head">
-        <div>
-          <h2>Marketplace Catalog</h2>
-          <span>{{ products|length }} curated student listings</span>
-        </div>
-        <a class="list-more-link" href="{% url 'products:product_list' %}">
-          View all
-          <svg class="icon icon-sm"><use href="#icon-chevron-right"/></svg>
-        </a>
-      </div>
-      <div class="catalog-rows">
-        {% for item in products %}
-        <div class="catalog-row">
-          <a class="row-thumb" href="{% url 'products:product_detail' item.pk %}">
-            <img src="{{ item.images.first.image.url }}" alt="{{ item.name }}">
-          </a>
-          <a class="row-main" href="{% url 'products:product_detail' item.pk %}">
-            <strong>{{ item.name }}</strong>
-            <span>{{ item.categories.first.name }} · {{ item.seller.user.username }}</span>
-          </a>
-          <span class="row-price">₹{{ item.price }}</span>
-          <button type="button" class="row-heart heart" data-id="{{ item.pk }}" data-name="{{ item.name }}" aria-label="Save {{ item.name }}" aria-pressed="false">
-            <svg class="icon icon-sm"><use href="#icon-heart"/></svg>
-          </button>
-        </div>
-        {% endfor %}
-      </div>
+      {% endfor %}
     </div>
   </section>
-
-  <!-- Row 3: Bottom Layered Bento Pair -->
-  <section class="bento-bottom">
-    <div class="pine-strip-card">
-      <div class="ring-badge" aria-hidden="true"><span>{{ stats.total_categories }}</span></div>
-      <div class="pine-strip-copy">
-        <strong>Browse by collection</strong>
-        <div class="pine-chips">
-          {% for category in categories %}
-            <a class="pine-chip" href="{% url 'products:product_list' %}?category={{ category.id }}">{{ category.name }}</a>
-          {% endfor %}
-        </div>
-      </div>
-    </div>
-
-    <button type="button" class="community-cta-card" data-open="sell">
-      <div>
-        <strong>Join campus sellers</strong>
-        <span>List handmade goods &amp; reach buyers fast</span>
-      </div>
-      <span class="cta-arrow-circle" aria-hidden="true">
-        <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
-      </span>
-    </button>
-  </section>
-</div>
 {% endblock %}

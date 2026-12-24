@@ -1,11 +1,9 @@
 {% extends "products/base.html" %}
-{% block title %}Categories | Campus Market{% endblock %}
-{% block page_heading %}Categories{% endblock %}
-{% block page_subtitle %}Explore curated collections from members of our college community{% endblock %}
+{% block title %}Categories | buyit.{% endblock %}
 
 {% block content %}
 <nav class="breadcrumb" aria-label="Breadcrumb">
-  <a href="{% url 'products:home' %}">Overview</a>
+  <a href="{% url 'products:home' %}">Home</a>
   <span class="breadcrumb-sep">/</span>
   <span aria-current="page">Categories</span>
 </nav>
@@ -21,7 +19,6 @@
 <div class="category-grid">
   {% for category in categories %}
     <a class="category-card" href="{% url 'products:product_list' %}?category={{ category.id }}">
-      <span class="category-icon" aria-hidden="true">{{ category.icon|default:"✦" }}</span>
       <span>
         <strong>{{ category.name }}</strong>
         <small>{% if category.product_count %}{{ category.product_count }} items{% else %}Explore collection{% endif %}</small>

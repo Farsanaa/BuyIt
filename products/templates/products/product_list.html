@@ -1,11 +1,9 @@
 {% extends "products/base.html" %}
-{% block title %}{% if selected_category %}{{ selected_category.name }}{% else %}Explore Products{% endif %} | Campus Market{% endblock %}
-{% block page_heading %}{% if selected_category %}{{ selected_category.name }}{% else %}Explore Products{% endif %}{% endblock %}
-{% block page_subtitle %}Browse handmade goods, art prints &amp; gifts from campus creators{% endblock %}
+{% block title %}{% if selected_category %}{{ selected_category.name }}{% else %}Explore Products{% endif %} | buyit.{% endblock %}
 
 {% block content %}
 <nav class="breadcrumb" aria-label="Breadcrumb">
-  <a href="{% url 'products:home' %}">Overview</a>
+  <a href="{% url 'products:home' %}">Home</a>
   <span class="breadcrumb-sep">/</span>
   {% if selected_category %}
     <a href="{% url 'products:product_list' %}">Explore</a>
