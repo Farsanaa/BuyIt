@@ -1,4 +1,3 @@
-
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from .models import User, StudentDetails, TeacherDetails, StaffDetails
@@ -25,6 +24,12 @@ class CustomUserAdmin(UserAdmin):
         "user_id",
         "full_name",
         "contact",
+    )
+
+    list_filter = (
+        "user_type",
+        "is_active",
+        "is_staff",
     )
 
     fieldsets = (
@@ -75,6 +80,11 @@ class StudentDetailsAdmin(admin.ModelAdmin):
         "expected_graduation_date",
     )
 
+    search_fields = (
+        "user__user_id",
+        "user__full_name",
+    )
+
 
 # Teacher Details Admin
 @admin.register(TeacherDetails)
@@ -86,6 +96,12 @@ class TeacherDetailsAdmin(admin.ModelAdmin):
         "department",
     )
 
+    search_fields = (
+        "user__user_id",
+        "user__full_name",
+        "department",
+    )
+
 
 # Staff Details Admin
 @admin.register(StaffDetails)
@@ -94,4 +110,9 @@ class StaffDetailsAdmin(admin.ModelAdmin):
     list_display = (
         "user",
         "date_of_birth",
+    )
+
+    search_fields = (
+        "user__user_id",
+        "user__full_name",
     )
