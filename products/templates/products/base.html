@@ -1,3 +1,4 @@
+```html
 {% load static %}
 <!doctype html>
 <html lang="en">
@@ -29,10 +30,12 @@
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
   <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
 </svg>
+
 <div class="announcement">
   <strong>Made by students. Made for you.</strong>
   <a href="{% url 'products:categories' %}">Explore campus creations ↗</a>
 </div>
+
 <div class="surface">
 <header>
   <a href="{% url 'products:home' %}" class="brand" aria-label="BuyIt home">buyit.</a>
@@ -40,8 +43,10 @@
     <svg viewBox="0 0 24 24"><path d="M4 17q2-3 2-7a6 6 0 1 1 12 0q0 4 2 7H4Zm6 3q2 3 4 0M12 2v2"/></svg>
   </button>
 </header>
+
 <main>{% block content %}{% endblock %}</main>
 </div>
+
 <nav class="dock" aria-label="Main">
   <a href="{% url 'products:home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Home</a>
   <button data-panel="search">Search</button>
@@ -49,14 +54,24 @@
   <button data-panel="cart">Cart<sup hidden></sup></button>
   <button data-open="profile">Profile</button>
 </nav>
+
 {{ cart_data|json_script:"cart-data" }}
 {% include "products/dialogs.html" %}
+
 <dialog id="updates" aria-label="Notifications">
   <button class="close" aria-label="Close">×</button>
   <h2>Notifications</h2>
   <p>Butter &amp; Crumb just added a campus special.</p>
-  <a href="{% url 'products:product_detail' offer.pk %}">See the cookie box for ₹{{ offer.price }} →</a>
+
+  {% if offer %}
+    <a href="{% url 'products:product_detail' offer.pk %}">
+      See the cookie box for ₹{{ offer.price }} →
+    </a>
+  {% else %}
+    <p>No special offers available right now.</p>
+  {% endif %}
 </dialog>
+
 <dialog id="search" aria-label="Search">
   <button class="close" aria-label="Close">×</button>
   <h2>Search the marketplace</h2>
@@ -66,6 +81,7 @@
   </form>
   <a href="{% url 'products:categories' %}">Browse all categories</a>
 </dialog>
+
 <dialog id="cart" aria-label="Cart">
   <button class="close" aria-label="Close">×</button>
   <h2>Your cart</h2>
@@ -73,5 +89,7 @@
   <div id="items"></div>
   <strong id="total"></strong>
 </dialog>
+
 </body>
 </html>
+```
