@@ -1,11 +1,17 @@
 
+from decimal import Decimal
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
+from django.db import transaction
 
-from .models import Order, Delivery
+from .models import Order, OrderItem, Delivery
 from .forms import DeliveryForm
+
+from products.models import Cart, CartItem, Product
+from sellers.models import SellerProfile
 
 
 # 1. My Orders
@@ -38,7 +44,116 @@ def order_detail(request, pk):
     )
 
 
-# 3. Checkout
+# 3. Create Order from Cart for One Seller
+@login_required
+@require_POST
+def create_order(request, seller_id):
+
+    cart = Cart.objects.filter(
+        user=request.user
+    ).first()
+
+    if not cart:
+        messages.warning(request, "Your cart is empty.")
+        return redirect('products:cart')
+
+    seller = get_object_or_404(
+        SellerProfile,
+        pk=seller_id,
+        is_active=True
+    )
+
+    with transaction.atomic():
+
+        cart_items = list(
+            CartItem.objects.select_for_update().filter(
+                cart=cart,
+                product__seller=seller
+            )
+        )
+
+        if not cart_items:
+            messages.warning(
+                request,
+                "No products from this seller are in your cart."
+            )
+            return redirect('products:cart')
+
+        product_ids = [item.product_id for item in cart_items]
+
+        locked_products = Product.objects.select_for_update().filter(
+            pk__in=product_ids
+        )
+
+        products = {
+            product.pk: product
+            for product in locked_products
+        }
+
+        total_amount = Decimal('0.00')
+
+        # Check product availability and stock
+        for item in cart_items:
+            product = products.get(item.product_id)
+
+            if (
+                not product
+                or product.seller_id != seller.pk
+                or not product.is_active
+                or product.status != 'available'
+            ):
+                messages.error(
+                    request,
+                    f"{item.product.name} is no longer available."
+                )
+                return redirect('products:cart')
+
+            if item.quantity > product.stock:
+                messages.error(
+                    request,
+                    f"Only {product.stock} units of {product.name} are available."
+                )
+                return redirect('products:cart')
+
+            total_amount += product.price * item.quantity
+
+        # Create one order for this seller
+        order = Order.objects.create(
+            buyer=request.user,
+            seller=seller,
+            total_amount=total_amount
+        )
+
+        # Create order items with price snapshots
+        for item in cart_items:
+            product = products[item.product_id]
+
+            OrderItem.objects.create(
+                order=order,
+                product=product,
+                product_name=product.name,
+                price=product.price,
+                quantity=item.quantity,
+                subtotal=product.price * item.quantity
+            )
+
+        # Remove only this seller's items from the cart
+        CartItem.objects.filter(
+            pk__in=[item.pk for item in cart_items]
+        ).delete()
+
+    messages.success(
+        request,
+        f"Order {order.order_number} created successfully!"
+    )
+
+    return redirect(
+        'orders:checkout',
+        order_id=order.pk
+    )
+
+
+# 4. Checkout - Submit Delivery Details
 @login_required
 def checkout(request, order_id):
     order = get_object_or_404(
@@ -49,8 +164,11 @@ def checkout(request, order_id):
     )
 
     if hasattr(order, 'delivery'):
-        messages.info(request, "Delivery details are already submitted.")
-        return redirect('orders:order_detail', pk=order.pk)
+        messages.info(
+            request,
+            "Delivery details are already submitted. Please complete your payment."
+        )
+        return redirect('payments:payment', order_id=order.pk)
 
     if request.method == 'POST':
         form = DeliveryForm(request.POST)
@@ -62,9 +180,13 @@ def checkout(request, order_id):
 
             messages.success(
                 request,
-                "Delivery details saved successfully!"
+                "Delivery details saved successfully! Please complete your payment."
             )
-            return redirect('orders:order_detail', pk=order.pk)
+
+            return redirect(
+                'payments:payment',
+                order_id=order.pk
+            )
 
     else:
         form = DeliveryForm()
@@ -72,11 +194,14 @@ def checkout(request, order_id):
     return render(
         request,
         'orders/checkout.html',
-        {'form': form, 'order': order}
+        {
+            'form': form,
+            'order': order
+        }
     )
 
 
-# 4. Cancel Order
+# 5. Cancel Order
 @login_required
 @require_POST
 def cancel_order(request, pk):
@@ -88,8 +213,12 @@ def cancel_order(request, pk):
 
     if order.status == 'pending':
         order.status = 'cancelled'
-        order.save()
-        messages.success(request, "Order cancelled successfully!")
+        order.save(update_fields=['status', 'updated_at'])
+
+        messages.success(
+            request,
+            "Order cancelled successfully!"
+        )
     else:
         messages.warning(
             request,

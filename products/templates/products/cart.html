@@ -1,0 +1,137 @@
+
+{% extends "products/base.html" %}
+
+{% block title %}My Cart | buyit.{% endblock %}
+
+{% block content %}
+
+<section class="section-sub">
+
+    <div class="section-sub-head">
+        <h1>My Cart</h1>
+
+        <a href="{% url 'products:product_list' %}">
+            Continue Shopping
+        </a>
+    </div>
+
+    {% if seller_groups %}
+
+        {% for group in seller_groups %}
+
+            <div class="seller-card">
+
+                <h2>
+                    Seller:
+                    {{ group.seller.user.get_full_name|default:group.seller.user.username }}
+                </h2>
+
+                {% for item in group.items %}
+
+                    <div class="detail-layout">
+
+                        <div class="detail-photo">
+                            {% with photo=item.product.images.first %}
+                                {% if photo %}
+                                    <img src="{{ photo.image.url }}" alt="{{ item.product.name }}">
+                                {% else %}
+                                    <div class="product-placeholder">
+                                        No image available
+                                    </div>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+
+                        <div class="detail-panel">
+
+                            <h3>{{ item.product.name }}</h3>
+
+                            <p>Price: ₹{{ item.product.price }}</p>
+
+                            <p>Quantity: {{ item.quantity }}</p>
+
+                            <p>
+                                Subtotal:
+                                ₹{% widthratio item.product.price 1 item.quantity %}
+                            </p>
+
+                            <p>
+                                Available stock: {{ item.product.stock }}
+                            </p>
+
+                            <form method="POST"
+                                  action="{% url 'products:update_cart' item.pk %}">
+                                {% csrf_token %}
+
+                                <label for="quantity-{{ item.pk }}">
+                                    Change quantity:
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="quantity-{{ item.pk }}"
+                                    name="quantity"
+                                    value="{{ item.quantity }}"
+                                    min="1"
+                                    max="{{ item.product.stock }}"
+                                    required
+                                >
+
+                                <button type="submit">
+                                    Update Quantity
+                                </button>
+                            </form>
+
+                            <form method="POST"
+                                  action="{% url 'products:remove_from_cart' item.pk %}">
+                                {% csrf_token %}
+
+                                <button type="submit">
+                                    Remove
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                {% endfor %}
+
+                <h3>
+                    Seller Group Total: ₹{{ group.total }}
+                </h3>
+
+                <form method="POST"
+                      action="{% url 'orders:create_order' group.seller.pk %}">
+                    {% csrf_token %}
+
+                    <button type="submit">
+                        Checkout This Seller
+                    </button>
+                </form>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="seller-card">
+            <h2>Your cart is empty</h2>
+
+            <p>
+                Explore products and add something you like!
+            </p>
+
+            <a href="{% url 'products:product_list' %}">
+                Explore Products
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

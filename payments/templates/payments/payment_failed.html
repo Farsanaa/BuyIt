@@ -1,29 +1,36 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Payment Failed - BuyIt</title>
 </head>
 <body>
 
-    <h1>Payment Failed!</h1>
+    <h1>Payment Failed</h1>
 
-    <p>Unfortunately, your payment could not be completed.</p>
+    <p>Your demo payment was unsuccessful. You can try again.</p>
+    <p><strong>Note:</strong> No real money was transferred.</p>
 
     <section>
-        <h2>Payment Information</h2>
+        <h2>Payment Details</h2>
 
-        <p>Payment ID: </p>
-        <p>Order ID: </p>
-        <p>Payment Method: </p>
-        <p>Amount: ₹0</p>
-        <p>Payment Status: Failed</p>
+        <p>Payment ID: {{ payment.pk }}</p>
+        <p>Order ID: {{ order.order_number }}</p>
+        <p>Payment Method: {{ payment.get_payment_method_display }}</p>
+        <p>Amount: ₹{{ payment.amount }}</p>
+        <p>Status: {{ payment.get_status_display }}</p>
     </section>
 
-    <p>Please try again to complete your payment.</p>
+    <a href="{% url 'payments:payment' order.pk %}">
+        Try Payment Again
+    </a>
 
-    <a href="#">Try Again</a>
-    <a href="#">Back to My Orders</a>
+    <br><br>
+
+    <a href="{% url 'orders:my_orders' %}">
+        Back to My Orders
+    </a>
 
 </body>
 </html>

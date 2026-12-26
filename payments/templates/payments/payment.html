@@ -1,52 +1,80 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Payment - BuyIt</title>
 </head>
 <body>
 
     <h1>Complete Your Payment</h1>
 
+    <p><strong>DEMO PAYMENT:</strong> No real money will be transferred.</p>
+
     <!-- Order Summary -->
     <section>
         <h2>Order Summary</h2>
 
-        <p>Order ID: </p>
-        <p>Seller Name: </p>
-        <p>Total Amount: ₹0</p>
+        <p>Order ID: {{ order.order_number }}</p>
+        <p>Seller Name: {{ order.seller.user.full_name }}</p>
+        <p>Total Amount: ₹{{ order.total_amount }}</p>
     </section>
 
-    <!-- Payment Methods -->
-    <section>
-        <h2>Select Payment Method</h2>
+    {% if payment %}
 
-        <label>
-            <input type="radio" name="payment_method" value="upi">
-            UPI
-        </label>
+        <section>
+            <h2>Selected Payment Method</h2>
 
-        <label>
-            <input type="radio" name="payment_method" value="card">
-            Debit / Credit Card
-        </label>
+            <p>{{ payment.get_payment_method_display }}</p>
+            <p>Amount: ₹{{ payment.amount }}</p>
+            <p>Status: {{ payment.get_status_display }}</p>
+        </section>
 
-        <label>
-            <input type="radio" name="payment_method" value="netbanking">
-            Net Banking
-        </label>
-    </section>
+        <!-- Simulate Success -->
+        <form method="POST">
+            {% csrf_token %}
 
-    <!-- Payment Details -->
-    <section>
-        <h2>Payment Details</h2>
+            <input type="hidden" name="payment_id" value="{{ payment.pk }}">
+            <input type="hidden" name="action" value="success">
 
-        <p>Payment will be simulated for project demonstration.</p>
-    </section>
+            <button type="submit">
+                Simulate Successful Payment
+            </button>
+        </form>
 
-    <button type="submit">Pay Now</button>
+        <!-- Simulate Failure -->
+        <form method="POST">
+            {% csrf_token %}
 
-    <a href="#">Back to Order Details</a>
+            <input type="hidden" name="payment_id" value="{{ payment.pk }}">
+            <input type="hidden" name="action" value="failed">
+
+            <button type="submit">
+                Simulate Failed Payment
+            </button>
+        </form>
+
+    {% else %}
+
+        <!-- Payment Method Selection -->
+        <section>
+            <h2>Select Payment Method</h2>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit">Continue to Demo Payment</button>
+            </form>
+        </section>
+
+    {% endif %}
+
+    <a href="{% url 'orders:order_detail' order.pk %}">
+        Back to Order Details
+    </a>
 
 </body>
 </html>

@@ -1,31 +1,38 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Payment Successful - BuyIt</title>
 </head>
 <body>
 
     <h1>Payment Successful!</h1>
 
-    <p>Your payment has been completed successfully.</p>
+    <p>Your demo payment has been completed successfully.</p>
+    <p><strong>Note:</strong> This is a simulated payment. No real money was transferred.</p>
 
     <section>
         <h2>Payment Receipt</h2>
 
-        <p>Payment ID: </p>
-        <p>Order ID: </p>
-        <p>Seller Name: </p>
-        <p>Payment Date: </p>
-        <p>Payment Method: </p>
-        <p>Amount Paid: ₹0</p>
-        <p>Payment Status: Successful</p>
+        <p>Payment ID: {{ payment.pk }}</p>
+        <p>Order ID: {{ order.order_number }}</p>
+        <p>Seller: {{ order.seller }}</p>
+        <p>Payment Date: {{ payment.created_at }}</p>
+        <p>Payment Method: {{ payment.get_payment_method_display }}</p>
+        <p>Amount Paid: ₹{{ payment.amount }}</p>
+        <p>Status: {{ payment.get_status_display }}</p>
     </section>
 
-    <p>Your order has been sent to the seller for processing.</p>
+    <a href="{% url 'orders:order_detail' order.pk %}">
+        View Order Details
+    </a>
 
-    <a href="#">View Order Details</a>
-    <a href="#">My Orders</a>
+    <br><br>
+
+    <a href="{% url 'orders:my_orders' %}">
+        My Orders
+    </a>
 
 </body>
 </html>

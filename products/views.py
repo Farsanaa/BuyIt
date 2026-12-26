@@ -7,7 +7,7 @@ from django.db.models import Q, Count
 from django.db import transaction
 from django.core.paginator import Paginator
 
-from .models import Product, Category, ProductImage
+from .models import Product, Category, ProductImage, Cart, CartItem
 from .forms import ProductForm
 from sellers.models import SellerProfile
 
@@ -311,3 +311,142 @@ def categories(request):
 # 9. Search Products
 def search_results(request):
     return _product_listing(request)
+
+# 10. Add Product to Cart
+@login_required
+@require_POST
+def add_to_cart(request, pk):
+    product = get_object_or_404(
+        Product,
+        pk=pk,
+        is_active=True,
+        status='available'
+    )
+
+    if product.stock < 1:
+        messages.error(request, "This product is out of stock.")
+        return redirect('products:product_detail', pk=pk)
+
+    cart, created = Cart.objects.get_or_create(
+        user=request.user
+    )
+
+    cart_item = CartItem.objects.filter(
+        cart=cart,
+        product=product
+    ).first()
+
+    if cart_item:
+        if cart_item.quantity + 1 > product.stock:
+            messages.warning(
+                request,
+                "You cannot add more than the available stock."
+            )
+        else:
+            cart_item.quantity += 1
+            cart_item.save()
+            messages.success(request, "Cart quantity updated!")
+    else:
+        CartItem.objects.create(
+            cart=cart,
+            product=product,
+            quantity=1
+        )
+        messages.success(request, "Product added to cart!")
+
+    return redirect('products:cart')
+
+
+
+# 11. View Cart
+@login_required
+def cart(request):
+    cart_obj, created = Cart.objects.get_or_create(
+        user=request.user
+    )
+
+    cart_items = list(
+        cart_obj.items.select_related(
+            'product',
+            'product__seller',
+            'product__seller__user'
+        ).prefetch_related(
+            'product__images'
+        ).order_by('product__seller_id')
+    )
+
+    # Group cart items by seller
+    seller_groups = {}
+
+    for item in cart_items:
+        seller = item.product.seller
+
+        if seller.id not in seller_groups:
+            seller_groups[seller.id] = {
+                'seller': seller,
+                'items': [],
+                'total': 0,
+            }
+
+        seller_groups[seller.id]['items'].append(item)
+
+        seller_groups[seller.id]['total'] += (
+            item.product.price * item.quantity
+        )
+
+    return render(request, 'products/cart.html', {
+        'cart': cart_obj,
+        'seller_groups': seller_groups.values(),
+    })
+
+# 12. Update Cart Quantity
+@login_required
+@require_POST
+def update_cart(request, item_id):
+    cart_item = get_object_or_404(
+        CartItem,
+        pk=item_id,
+        cart__user=request.user
+    )
+
+    try:
+        quantity = int(request.POST.get('quantity', 1))
+    except (TypeError, ValueError):
+        messages.error(request, "Invalid quantity.")
+        return redirect('products:cart')
+
+    if quantity < 1:
+        messages.error(request, "Quantity must be at least 1.")
+
+    elif not cart_item.product.is_active or cart_item.product.status != 'available':
+        messages.error(request, "This product is no longer available.")
+
+    elif quantity > cart_item.product.stock:
+        messages.warning(
+            request,
+            f"Only {cart_item.product.stock} items are available."
+        )
+
+    else:
+        cart_item.quantity = quantity
+        cart_item.save()
+        messages.success(request, "Cart updated successfully.")
+
+    return redirect('products:cart')
+
+
+# 13. Remove Product from Cart
+@login_required
+@require_POST
+def remove_from_cart(request, item_id):
+    cart_item = get_object_or_404(
+        CartItem,
+        pk=item_id,
+        cart__user=request.user
+    )
+
+    cart_item.delete()
+
+    messages.success(request, "Product removed from cart.")
+
+    return redirect('products:cart')
