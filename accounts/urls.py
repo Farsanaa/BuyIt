@@ -16,8 +16,10 @@ urlpatterns = [
     path("login/", views.user_login, name="login"),
     path("logout/", views.user_logout, name="logout"),
 
-    # Dashboard URL
+    # Dashboard and Profile URLs
     path("dashboard/", views.user_dashboard, name="user_dashboard"),
     path("profile/", views.profile, name="profile"),
+    path("edit-profile/", views.edit_profile, name="edit_profile"),
+    path("change-password/", views.change_password, name="change_password"),
 
 ]

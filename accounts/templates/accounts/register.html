@@ -9,51 +9,59 @@
 <body>
 
     <h1>BuyIt</h1>
+
     <h2>Create Your Account</h2>
+
     <p>Join the BuyIt Student Entrepreneurship Marketplace</p>
-  {% if form.errors %}
-    <div>
-        {{ form.errors }}
-    </div>
- {% endif %}
+
     <form method="POST" action="{% url 'register' %}">
+
         {% csrf_token %}
 
+        {% if form.non_field_errors %}
+            <div>
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
         <div>
-            <label for="full_name">Full Name:</label>
-            <input
-                type="text"
-                id="full_name"
-                name="full_name"
-                placeholder="Enter your full name"
-                required
-            >
+            <label for="{{ form.full_name.id_for_label }}">
+                Full Name:
+            </label>
+
+            {{ form.full_name }}
+
+            {% for error in form.full_name.errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
         </div>
 
         <br>
 
         <div>
-            <label for="contact">Email or Phone Number:</label>
-            <input
-                type="text"
-                id="contact"
-                name="contact"
-                placeholder="Enter your email or phone number"
-                required
-            >
+            <label for="{{ form.contact.id_for_label }}">
+                Email or Phone Number:
+            </label>
+
+            {{ form.contact }}
+
+            {% for error in form.contact.errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
         </div>
 
         <br>
 
         <div>
-            <label for="user_type">Select Category:</label>
+            <label for="{{ form.user_type.id_for_label }}">
+                Select Category:
+            </label>
 
-            <select id="user_type" name="user_type" required>
-                <option value="">-- Select Category --</option>
-                <option value="student">Student</option>
-                <option value="teacher">Teacher</option>
-                <option value="staff">Staff</option>
-            </select>
+            {{ form.user_type }}
+
+            {% for error in form.user_type.errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
         </div>
 
         <br>
@@ -62,7 +70,8 @@
 
     </form>
 
-    <p>Already have an account?
+    <p>
+        Already have an account?
         <a href="{% url 'login' %}">Login</a>
     </p>
 

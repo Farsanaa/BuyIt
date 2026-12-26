@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,31 +9,33 @@
 <body>
 
     <h1>BuyIt</h1>
+
     <h2>Welcome Back!</h2>
+
     <p>Login to your BuyIt account</p>
 
-    <!-- Success Message -->
     {% if success %}
         <p style="color: green;">{{ success }}</p>
     {% endif %}
 
-    <!-- Error Message -->
     {% if error %}
         <p style="color: red;">{{ error }}</p>
     {% endif %}
 
-    <!-- Login Form -->
     <form method="POST" action="{% url 'login' %}">
 
         {% csrf_token %}
 
         <div>
             <label for="user_id">User ID:</label>
+
             <input
                 type="text"
                 id="user_id"
                 name="user_id"
                 placeholder="Enter your User ID"
+                value="{{ request.POST.user_id|default:'' }}"
+                autocomplete="username"
                 required
             >
         </div>
@@ -42,11 +44,13 @@
 
         <div>
             <label for="password">Password:</label>
+
             <input
                 type="password"
                 id="password"
                 name="password"
                 placeholder="Enter your password"
+                autocomplete="current-password"
                 required
             >
         </div>
@@ -64,4 +68,3 @@
 
 </body>
 </html>
-```

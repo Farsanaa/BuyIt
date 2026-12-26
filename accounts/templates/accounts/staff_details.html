@@ -9,7 +9,9 @@
 <body>
 
     <h1>BuyIt</h1>
+
     <h2>Staff Details</h2>
+
     <p>Please enter your staff information.</p>
 
     {% if error %}
@@ -17,15 +19,18 @@
     {% endif %}
 
     <form method="POST" action="{% url 'staff_details' %}">
+
         {% csrf_token %}
 
         <div>
             <label for="user_id">Staff ID:</label>
+
             <input
                 type="text"
                 id="user_id"
                 name="user_id"
                 placeholder="Enter your staff ID"
+                value="{{ request.POST.user_id|default:'' }}"
                 required
             >
         </div>
@@ -34,10 +39,12 @@
 
         <div>
             <label for="date_of_birth">Date of Birth:</label>
+
             <input
                 type="date"
                 id="date_of_birth"
                 name="date_of_birth"
+                value="{{ request.POST.date_of_birth|default:'' }}"
                 required
             >
         </div>

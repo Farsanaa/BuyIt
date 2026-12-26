@@ -2,11 +2,14 @@
 from datetime import date
 
 from django.shortcuts import render, redirect
+from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth import update_session_auth_hash
 from django.core.exceptions import ValidationError
 from django.db import transaction, IntegrityError
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .models import (
@@ -16,13 +19,50 @@ from .models import (
     StaffDetails,
 )
 
-from .forms import CommonRegistrationForm
+from .forms import (
+    CommonRegistrationForm,
+    EditProfileForm,
+    UserChangePasswordForm,
+)
+
+from .utils import is_user_eligible
+
+
+# Helper: Check the eligibility of the logged-in user
+def check_current_user_eligibility(request):
+
+    user = request.user
+
+    if is_user_eligible(user):
+        return True
+
+    # Deactivate a student if their graduation date has passed.
+    if user.user_type == "student":
+        try:
+            graduation_date = user.student_details.expected_graduation_date
+
+            if graduation_date < timezone.localdate():
+                user.is_active = False
+                user.save(update_fields=["is_active"])
+
+        except StudentDetails.DoesNotExist:
+            pass
+
+    logout(request)
+
+    messages.error(
+        request,
+        "Your account is no longer eligible to use BuyIt."
+    )
+
+    return False
 
 
 # 1. Common Registration
 def register(request):
 
     if request.method == "POST":
+
         form = CommonRegistrationForm(request.POST)
 
         if form.is_valid():
@@ -77,14 +117,14 @@ def student_details(request):
         try:
             date_of_birth = date.fromisoformat(dob)
 
-            if date_of_birth > date.today():
+            if date_of_birth >= timezone.localdate():
                 raise ValueError
 
         except ValueError:
             return render(
                 request,
                 "accounts/student_details.html",
-                {"error": "Please enter a valid date of birth."}
+                {"error": "Date of birth must be earlier than today."}
             )
 
         if User.objects.filter(user_id=user_id).exists():
@@ -131,6 +171,7 @@ def student_academic(request):
 
         try:
             expected_date = date.fromisoformat(graduation_date)
+
         except ValueError:
             return render(
                 request,
@@ -138,7 +179,7 @@ def student_academic(request):
                 {"error": "Please enter a valid graduation date."}
             )
 
-        if expected_date <= date.today():
+        if expected_date <= timezone.localdate():
             return render(
                 request,
                 "accounts/student_academic.html",
@@ -180,14 +221,14 @@ def teacher_details(request):
         try:
             date_of_birth = date.fromisoformat(dob)
 
-            if date_of_birth > date.today():
+            if date_of_birth >= timezone.localdate():
                 raise ValueError
 
         except ValueError:
             return render(
                 request,
                 "accounts/teacher_details.html",
-                {"error": "Please enter a valid date of birth."}
+                {"error": "Date of birth must be earlier than today."}
             )
 
         if User.objects.filter(user_id=user_id).exists():
@@ -231,14 +272,14 @@ def staff_details(request):
         try:
             date_of_birth = date.fromisoformat(dob)
 
-            if date_of_birth > date.today():
+            if date_of_birth >= timezone.localdate():
                 raise ValueError
 
         except ValueError:
             return render(
                 request,
                 "accounts/staff_details.html",
-                {"error": "Please enter a valid date of birth."}
+                {"error": "Date of birth must be earlier than today."}
             )
 
         if User.objects.filter(user_id=user_id).exists():
@@ -380,7 +421,8 @@ def password_setup(request):
 def user_login(request):
 
     if request.user.is_authenticated:
-        return redirect("user_dashboard")
+        if check_current_user_eligibility(request):
+            return redirect("user_dashboard")
 
     if request.method == "POST":
 
@@ -394,20 +436,28 @@ def user_login(request):
                 {"error": "Please enter your User ID and password."}
             )
 
+        # Check graduation eligibility before authentication.
+        candidate = User.objects.filter(user_id=user_id).first()
+
+        if candidate and candidate.is_active:
+            if candidate.user_type == "student" and not is_user_eligible(candidate):
+                candidate.is_active = False
+                candidate.save(update_fields=["is_active"])
+
         user = authenticate(
             request,
             username=user_id,
             password=password
         )
 
-        if user is not None:
+        if user is not None and is_user_eligible(user):
             login(request, user)
             return redirect("user_dashboard")
 
         return render(
             request,
             "accounts/login.html",
-            {"error": "Invalid User ID or password."}
+            {"error": "Invalid User ID or password, or your account is no longer eligible."}
         )
 
     return render(request, "accounts/login.html")
@@ -427,6 +477,9 @@ def user_logout(request):
 @login_required
 def user_dashboard(request):
 
+    if not check_current_user_eligibility(request):
+        return redirect("login")
+
     return render(
         request,
         "accounts/user_dashboard.html"
@@ -437,23 +490,103 @@ def user_dashboard(request):
 @login_required
 def profile(request):
 
+    if not check_current_user_eligibility(request):
+        return redirect("login")
+
     user = request.user
 
     context = {
         "user": user,
+        "student_details": None,
+        "teacher_details": None,
+        "staff_details": None,
     }
 
     if user.user_type == "student":
-        context["details"] = user.student_details
+        context["student_details"] = getattr(user, "student_details", None)
 
     elif user.user_type == "teacher":
-        context["details"] = user.teacher_details
+        context["teacher_details"] = getattr(user, "teacher_details", None)
 
     elif user.user_type == "staff":
-        context["details"] = user.staff_details
+        context["staff_details"] = getattr(user, "staff_details", None)
 
     return render(
         request,
         "accounts/profile.html",
         context
+    )
+
+
+# 11. Edit User Profile
+@login_required
+def edit_profile(request):
+
+    if not check_current_user_eligibility(request):
+        return redirect("login")
+
+    if request.method == "POST":
+
+        form = EditProfileForm(
+            request.POST,
+            instance=request.user
+        )
+
+        if form.is_valid():
+            form.save()
+
+            messages.success(
+                request,
+                "Your profile was updated successfully!"
+            )
+
+            return redirect("profile")
+
+    else:
+        form = EditProfileForm(instance=request.user)
+
+    return render(
+        request,
+        "accounts/edit_profile.html",
+        {
+            "form": form,
+            "user": request.user,
+        }
+    )
+
+
+# 12. Change Password
+@login_required
+def change_password(request):
+
+    if not check_current_user_eligibility(request):
+        return redirect("login")
+
+    if request.method == "POST":
+
+        form = UserChangePasswordForm(
+            user=request.user,
+            data=request.POST
+        )
+
+        if form.is_valid():
+            user = form.save()
+
+            # Keep the user logged in after changing the password.
+            update_session_auth_hash(request, user)
+
+            messages.success(
+                request,
+                "Your password was changed successfully!"
+            )
+
+            return redirect("change_password")
+
+    else:
+        form = UserChangePasswordForm(user=request.user)
+
+    return render(
+        request,
+        "accounts/change_password.html",
+        {"form": form}
     )

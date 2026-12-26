@@ -11,8 +11,8 @@
     <header>
         <h1>BuyIt</h1>
         <nav>
-            <a href="user_dashboard.html">Dashboard</a> |
-            <a href="profile.html">My Profile</a>
+            <a href="{% url 'user_dashboard' %}">Dashboard</a> |
+            <a href="{% url 'profile' %}">My Profile</a>
         </nav>
     </header>
 
@@ -21,15 +21,16 @@
         <h2>Edit Profile</h2>
         <p>Update your account information.</p>
 
-        <form id="editProfileForm">
+        <form method="POST">
+            {% csrf_token %}
 
             <div>
-                <label for="fullName">Full Name:</label>
+                <label for="full_name">Full Name:</label>
                 <input
                     type="text"
-                    id="fullName"
-                    name="fullName"
-                    value="User Name"
+                    id="full_name"
+                    name="full_name"
+                    value="{{ user.full_name }}"
                     required
                 >
             </div>
@@ -42,7 +43,7 @@
                     type="text"
                     id="contact"
                     name="contact"
-                    value="user@example.com"
+                    value="{{ user.contact }}"
                     required
                 >
             </div>
@@ -50,24 +51,30 @@
             <br>
 
             <div>
-                <label for="dob">Date of Birth:</label>
-                <input
-                    type="date"
-                    id="dob"
-                    name="dob"
-                    required
-                >
+                <label>Date of Birth:</label>
+
+                {% if student_details %}
+                    <p>{{ student_details.date_of_birth|date:"d/m/Y" }}</p>
+                {% elif teacher_details %}
+                    <p>{{ teacher_details.date_of_birth|date:"d/m/Y" }}</p>
+                {% elif staff_details %}
+                    <p>{{ staff_details.date_of_birth|date:"d/m/Y" }}</p>
+                {% endif %}
             </div>
 
             <br>
 
             <button type="submit">Save Changes</button>
 
-            <a href="profile.html">Cancel</a>
+            <a href="{% url 'profile' %}">Cancel</a>
 
         </form>
 
     </main>
+
+    <footer>
+        <p>&copy; 2026 BuyIt. All Rights Reserved.</p>
+    </footer>
 
 </body>
 </html>

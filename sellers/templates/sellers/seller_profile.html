@@ -1,68 +1,61 @@
+
 {% extends "products/base.html" %}
-{% block title %}My profile | Campus Market{% endblock %}
-{% block page_heading %}Account Profile{% endblock %}
-{% block page_subtitle %}Manage your buyer account and seller storefront{% endblock %}
+
+{% block title %}{{ seller.shop_name }} | BuyIt{% endblock %}
+
+{% block page_heading %}Seller Profile{% endblock %}
+
+{% block page_subtitle %}
+Discover this campus seller and their shop.
+{% endblock %}
+
 {% block content %}
+
 <div class="panel profile-banner">
-  <div class="profile-avatar" aria-hidden="true">
-    {{ request.user.get_full_name|default:request.user.username|slice:":1"|upper }}
-  </div>
-  <div class="profile-banner-info">
-    <span class="eyebrow"><span class="eyebrow-dot"></span> My account</span>
-    <h1 class="page-title" style="font-size:28px;margin-top:4px">{{ request.user.get_full_name|default:request.user.username }}</h1>
-    <p class="muted" style="font-size:14px;margin-top:4px">{{ request.user.email }}{% if request.user.user_category %} · {{ request.user.user_category }}{% endif %}</p>
-  </div>
-  {% if seller %}
-    <a class="btn" href="{% url 'sellers:my_products' %}">Manage my products</a>
-  {% else %}
-    <a class="btn" href="{% url 'sellers:become_seller' %}">
-      <svg class="icon icon-sm"><use href="#icon-plus"/></svg>
-      Become a seller
-    </a>
-  {% endif %}
+
+    <div class="profile-avatar" aria-hidden="true">
+        {{ seller.shop_name|slice:":1"|upper }}
+    </div>
+
+    <div class="profile-banner-info">
+
+        <span class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            Campus seller
+        </span>
+
+        <h1 class="page-title" style="font-size:28px;margin-top:4px">
+            {{ seller.shop_name }}
+        </h1>
+
+        <p class="muted" style="font-size:14px;margin-top:4px">
+            {{ seller.user.full_name }}
+        </p>
+
+    </div>
+
 </div>
 
-{% if seller %}
-  <section class="section-sub">
-    <div class="section-sub-head">
-      <h2>Seller profile</h2>
-      <a class="list-more-link" href="{% url 'sellers:my_products' %}">
-        Manage listings
-        <svg class="icon icon-sm"><use href="#icon-chevron-right"/></svg>
-      </a>
-    </div>
-    <div class="panel">
-      <h3 style="font-size:18px;margin-bottom:6px">{{ seller.display_name|default:request.user.get_full_name }}</h3>
-      <p class="muted" style="font-size:14.5px">{{ seller.description|default:"Add a short introduction about your shop." }}</p>
-      {% if seller.whatsapp_number %}
-        <p style="font-size:14px;margin-top:12px"><strong>WhatsApp:</strong> {{ seller.whatsapp_number }}</p>
-      {% endif %}
-    </div>
-  </section>
+<section class="section-sub">
 
-  <section class="section-sub">
     <div class="section-sub-head">
-      <h2>My listed products</h2>
+        <h2>About the shop</h2>
     </div>
-    {% if my_products %}
-      {% include "products/cards.html" with items=my_products %}
-    {% else %}
-      <div class="empty-state">
-        <h3>No products listed yet</h3>
-        <p>You haven't listed any products yet.</p>
-      </div>
-    {% endif %}
-  </section>
-{% else %}
-  <section class="section-sub">
+
     <div class="panel">
-      <h2 style="font-size:20px;margin-bottom:8px">Have something to sell?</h2>
-      <p class="muted" style="margin-bottom:18px">Create a seller profile using this same account. You can still shop and buy from other campus sellers.</p>
-      <a class="btn" href="{% url 'sellers:become_seller' %}">
-        <svg class="icon icon-sm"><use href="#icon-plus"/></svg>
-        Become a seller
-      </a>
+
+        <p class="muted" style="font-size:14.5px">
+            {{ seller.description|default:"No shop description available yet." }}
+        </p>
+
+        {% if seller.phone %}
+            <p style="font-size:14px;margin-top:12px">
+                <strong>Contact:</strong> {{ seller.phone }}
+            </p>
+        {% endif %}
+
     </div>
-  </section>
-{% endif %}
+
+</section>
+
 {% endblock %}

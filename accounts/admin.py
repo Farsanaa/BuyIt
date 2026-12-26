@@ -1,6 +1,28 @@
+
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import User, StudentDetails, TeacherDetails, StaffDetails
+from django.contrib.auth.forms import UserCreationForm
+from django import forms
+
+from .models import (
+    User,
+    StudentDetails,
+    TeacherDetails,
+    StaffDetails,
+)
+
+
+# Custom User Creation Form
+class CustomUserCreationForm(UserCreationForm):
+
+    class Meta:
+        model = User
+        fields = (
+            "user_id",
+            "full_name",
+            "contact",
+            "user_type",
+        )
 
 
 # Custom User Admin
@@ -8,6 +30,7 @@ from .models import User, StudentDetails, TeacherDetails, StaffDetails
 class CustomUserAdmin(UserAdmin):
 
     model = User
+    add_form = CustomUserCreationForm
 
     ordering = ("user_id",)
 
@@ -33,10 +56,14 @@ class CustomUserAdmin(UserAdmin):
     )
 
     fieldsets = (
-        (None, {"fields": ("user_id", "password")}),
+        (None, {
+            "fields": ("user_id", "password")
+        }),
+
         ("Personal Information", {
             "fields": ("full_name", "contact", "user_type")
         }),
+
         ("Permissions", {
             "fields": (
                 "is_active",
@@ -46,6 +73,7 @@ class CustomUserAdmin(UserAdmin):
                 "user_permissions",
             )
         }),
+
         ("Important Dates", {
             "fields": ("last_login", "date_joined")
         }),
@@ -65,6 +93,11 @@ class CustomUserAdmin(UserAdmin):
                 "is_superuser",
             ),
         }),
+    )
+
+    filter_horizontal = (
+        "groups",
+        "user_permissions",
     )
 
 

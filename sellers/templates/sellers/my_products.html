@@ -1,53 +1,141 @@
+
 {% extends "products/base.html" %}
+
 {% block title %}My products | Campus Market{% endblock %}
+
 {% block page_heading %}My Products{% endblock %}
-{% block page_subtitle %}Manage listings you have published on Campus Market{% endblock %}
+
+{% block page_subtitle %}
+Manage listings you have published on Campus Market
+{% endblock %}
+
 {% block content %}
+
 <div class="page-head">
-  <div>
-    <span class="eyebrow"><span class="eyebrow-dot"></span> Seller dashboard</span>
-    <h1 class="page-title" style="font-size:30px">My products</h1>
-    <p class="page-subtitle">Manage the products you have listed on Campus Market.</p>
-  </div>
-  <a class="btn" href="{% url 'products:add_product' %}">
-    <svg class="icon icon-sm"><use href="#icon-plus"/></svg>
-    Add product
-  </a>
+
+    <div>
+        <span class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            Seller dashboard
+        </span>
+
+        <h1 class="page-title" style="font-size:30px">
+            My products
+        </h1>
+
+        <p class="page-subtitle">
+            Manage the products you have listed on Campus Market.
+        </p>
+    </div>
+
+    <div class="form-actions">
+
+        <a class="btn btn-outline"
+           href="{% url 'sellers:edit_seller_profile' %}">
+            Edit Shop Profile
+        </a>
+
+        <a class="btn" href="{% url 'products:add_product' %}">
+            <svg class="icon icon-sm">
+                <use href="#icon-plus"/>
+            </svg>
+            Add product
+        </a>
+
+    </div>
+
 </div>
 
 <div class="product-grid">
-  {% for product in products %}
-    <article class="product-card">
-      <a href="{% url 'products:product_detail' product.pk %}" style="display:flex;flex-direction:column;flex:1">
-        <div class="product-media">
-          {% if product.images.first %}
-            <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}">
-          {% else %}
-            <div class="product-placeholder"><svg class="icon icon-lg"><use href="#icon-bag"/></svg></div>
-          {% endif %}
-          <span class="card-badge">{% if product.is_available %}Available{% else %}Unavailable{% endif %}</span>
+
+    {% for product in products %}
+
+        <article class="product-card">
+
+            <a href="{% url 'products:product_detail' product.pk %}"
+               style="display:flex;flex-direction:column;flex:1">
+
+                <div class="product-media">
+
+                    {% if product.images.first %}
+                        <img src="{{ product.images.first.image.url }}"
+                             alt="{{ product.name }}">
+                    {% else %}
+                        <div class="product-placeholder">
+                            <svg class="icon icon-lg">
+                                <use href="#icon-bag"/>
+                            </svg>
+                        </div>
+                    {% endif %}
+
+                    <span class="card-badge">
+                        {% if product.is_available %}
+                            Available
+                        {% else %}
+                            Unavailable
+                        {% endif %}
+                    </span>
+
+                </div>
+
+                <div class="product-body">
+
+                    <h3 class="product-title">
+                        {{ product.name }}
+                    </h3>
+
+                    <div class="product-footer">
+                        <span class="product-price">
+                            ₹{{ product.price }}
+                        </span>
+                    </div>
+
+                </div>
+
+            </a>
+
+            <div class="card-actions-bar">
+
+                <a class="btn btn-outline btn-sm"
+                   style="flex:1"
+                   href="{% url 'products:edit_product' product.pk %}">
+                    Edit
+                </a>
+
+                <form method="post"
+                      action="{% url 'products:delete_product' product.pk %}"
+                      onsubmit="return confirm('Delete this product listing?')">
+
+                    {% csrf_token %}
+
+                    <button class="btn btn-danger btn-sm" type="submit">
+                        Delete
+                    </button>
+
+                </form>
+
+            </div>
+
+        </article>
+
+    {% empty %}
+
+        <div class="empty-state">
+
+            <h3>No products listed yet</h3>
+
+            <p>
+                Add your first product and let people across campus discover it.
+            </p>
+
+            <a class="btn" href="{% url 'products:add_product' %}">
+                Add your first product
+            </a>
+
         </div>
-        <div class="product-body">
-          <h3 class="product-title">{{ product.name }}</h3>
-          <div class="product-footer">
-            <span class="product-price">₹{{ product.price }}</span>
-          </div>
-        </div>
-      </a>
-      <div class="card-actions-bar">
-        <a class="btn btn-outline btn-sm" style="flex:1" href="{% url 'products:edit_product' product.pk %}">Edit</a>
-        <form method="post" action="{% url 'products:delete_product' product.pk %}" onsubmit="return confirm('Delete this product listing?')">
-          {% csrf_token %}
-          <button class="btn btn-danger btn-sm" type="submit">Delete</button>
-        </form>
-      </div>
-    </article>
-  {% empty %}
-    <div class="empty-state">
-      <h3>No products listed yet</h3>
-      <p>Add your first product and let people across campus discover it.</p>
-      <a class="btn" href="{% url 'products:add_product' %}">Add your first product</a>
-    </div>
-  {% endfor %}
+
+    {% endfor %}
+
 </div>
+
 {% endblock %}

@@ -1,0 +1,46 @@
+
+{% extends "products/base.html" %}
+
+{% block title %}Edit Seller Profile | BuyIt{% endblock %}
+
+{% block content %}
+
+<div class="form-panel panel">
+
+    <span class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        Manage your shop
+    </span>
+
+    <h1 class="page-title" style="font-size:28px">
+        Edit Seller Profile
+    </h1>
+
+    <p class="page-subtitle" style="margin-bottom:24px">
+        Update your shop name, description and contact number.
+    </p>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="form-actions">
+
+            <button class="btn" type="submit">
+                Save Changes
+            </button>
+
+            <a class="btn btn-outline"
+               href="{% url 'sellers:my_products' %}">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
