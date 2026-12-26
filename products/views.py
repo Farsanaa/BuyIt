@@ -3,8 +3,9 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
-from django.db.models import Q
+from django.db.models import Q, Count
 from django.db import transaction
+from django.core.paginator import Paginator
 
 from .models import Product, Category, ProductImage
 from .forms import ProductForm
@@ -16,7 +17,9 @@ def home(request):
     products = Product.objects.filter(
         is_active=True,
         status='available'
-    ).select_related('seller').prefetch_related(
+    ).select_related(
+        'seller', 'seller__user'
+    ).prefetch_related(
         'images', 'categories'
     ).order_by('-created_at')[:8]
 
@@ -28,31 +31,96 @@ def home(request):
     })
 
 
-# 2. Product List
-def product_list(request):
+# 2. Common Product Listing and Search Logic
+def _product_listing(request):
+
     products = Product.objects.filter(
         is_active=True
     ).exclude(
         status='inactive'
-    ).select_related(
-        'seller'
+    )
+
+    # Search
+    query = request.GET.get('q', '').strip()
+
+    if query:
+        products = products.filter(
+            Q(name__icontains=query) |
+            Q(description__icontains=query) |
+            Q(categories__name__icontains=query)
+        )
+
+    # Category filter
+    category_id = request.GET.get('category')
+
+    selected_category = None
+
+    if category_id:
+        selected_category = Category.objects.filter(
+            pk=category_id,
+            is_active=True
+        ).first()
+
+        if selected_category:
+            products = products.filter(
+                categories=selected_category
+            )
+
+    # Sorting
+    sort = request.GET.get('sort', '')
+
+    if sort == 'newest':
+        products = products.order_by('-created_at')
+
+    elif sort == 'price_low':
+        products = products.order_by('price')
+
+    else:
+        products = products.order_by('-created_at')
+
+    # Load related data efficiently
+    products = products.select_related(
+        'seller', 'seller__user'
     ).prefetch_related(
         'images', 'categories'
-    ).order_by('-created_at')
+    ).distinct()
+
+    # Pagination: 12 products per page
+    paginator = Paginator(products, 12)
+
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    categories = Category.objects.filter(is_active=True)
 
     return render(request, 'products/product_list.html', {
-        'products': products,
+        'products': page_obj,
+        'categories': categories,
+        'selected_category': selected_category,
+        'query': query,
+        'page_obj': page_obj,
+        'is_paginated': page_obj.has_other_pages(),
     })
 
 
-# 3. Product Details
+# 3. Product List
+def product_list(request):
+    return _product_listing(request)
+
+
+# 4. Product Details
 def product_detail(request, pk):
+
     product = get_object_or_404(
-        Product.objects.select_related('seller').prefetch_related(
+        Product.objects.select_related(
+            'seller', 'seller__user'
+        ).prefetch_related(
             'images', 'categories'
         ).filter(
             is_active=True
-        ).exclude(status='inactive'),
+        ).exclude(
+            status='inactive'
+        ),
         pk=pk
     )
 
@@ -62,7 +130,11 @@ def product_detail(request, pk):
         status='available'
     ).exclude(
         pk=product.pk
-    ).prefetch_related('images')[:4]
+    ).select_related(
+        'seller', 'seller__user'
+    ).prefetch_related(
+        'images', 'categories'
+    )[:4]
 
     return render(request, 'products/product_detail.html', {
         'product': product,
@@ -70,9 +142,10 @@ def product_detail(request, pk):
     })
 
 
-# 4. Add Product
+# 5. Add Product
 @login_required
 def add_product(request):
+
     seller = SellerProfile.objects.filter(
         user=request.user,
         is_active=True
@@ -86,10 +159,13 @@ def add_product(request):
         return redirect('products:home')
 
     if request.method == 'POST':
+
         form = ProductForm(request.POST, request.FILES)
 
         if form.is_valid():
+
             with transaction.atomic():
+
                 product = form.save(commit=False)
                 product.seller = seller
 
@@ -107,7 +183,10 @@ def add_product(request):
                         image=image
                     )
 
-            messages.success(request, "Product added successfully!")
+            messages.success(
+                request,
+                "Product added successfully!"
+            )
 
             return redirect(
                 'products:product_detail',
@@ -122,9 +201,10 @@ def add_product(request):
     })
 
 
-# 5. Edit Product
+# 6. Edit Product
 @login_required
 def edit_product(request, pk):
+
     product = get_object_or_404(
         Product,
         pk=pk,
@@ -133,6 +213,7 @@ def edit_product(request, pk):
     )
 
     if request.method == 'POST':
+
         form = ProductForm(
             request.POST,
             request.FILES,
@@ -140,11 +221,14 @@ def edit_product(request, pk):
         )
 
         if form.is_valid():
+
             with transaction.atomic():
+
                 updated_product = form.save(commit=False)
 
                 if updated_product.stock == 0:
                     updated_product.status = 'out_of_stock'
+
                 elif updated_product.status != 'inactive':
                     updated_product.status = 'available'
 
@@ -157,7 +241,10 @@ def edit_product(request, pk):
                         image=image
                     )
 
-            messages.success(request, "Product updated successfully!")
+            messages.success(
+                request,
+                "Product updated successfully!"
+            )
 
             return redirect(
                 'products:product_detail',
@@ -173,10 +260,11 @@ def edit_product(request, pk):
     })
 
 
-# 6. Delete Product (Soft Delete)
+# 7. Delete Product (Soft Delete)
 @login_required
 @require_POST
 def delete_product(request, pk):
+
     product = get_object_or_404(
         Product,
         pk=pk,
@@ -186,45 +274,40 @@ def delete_product(request, pk):
 
     product.is_active = False
     product.status = 'inactive'
-    product.save(update_fields=['is_active', 'status', 'updated_at'])
 
-    messages.success(request, "Product removed successfully!")
+    product.save(
+        update_fields=['is_active', 'status', 'updated_at']
+    )
+
+    messages.success(
+        request,
+        "Product removed successfully!"
+    )
 
     return redirect('products:product_list')
 
 
-# 7. Categories
+# 8. Categories
 def categories(request):
-    all_categories = Category.objects.filter(is_active=True)
+
+    all_categories = Category.objects.filter(
+        is_active=True
+    ).annotate(
+        product_count=Count(
+            'products',
+            filter=Q(
+                products__is_active=True,
+                products__status='available'
+            ),
+            distinct=True
+        )
+    )
 
     return render(request, 'products/categories.html', {
         'categories': all_categories,
     })
 
 
-# 8. Search Products
+# 9. Search Products
 def search_results(request):
-    query = request.GET.get('q', '').strip()
-
-    products = Product.objects.filter(
-        is_active=True,
-        status='available'
-    )
-
-    if query:
-        products = products.filter(
-            Q(name__icontains=query) |
-            Q(description__icontains=query) |
-            Q(categories__name__icontains=query)
-        ).distinct()
-
-    products = products.select_related(
-        'seller'
-    ).prefetch_related(
-        'images', 'categories'
-    ).order_by('-created_at')
-
-    return render(request, 'products/search_results.html', {
-        'products': products,
-        'query': query,
-    })
+    return _product_listing(request)

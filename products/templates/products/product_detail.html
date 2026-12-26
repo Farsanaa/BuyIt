@@ -1,105 +1,195 @@
+
 {% extends "products/base.html" %}
 {% block title %}{{ product.name }} | buyit.{% endblock %}
 
 {% block content %}
 <nav class="breadcrumb" aria-label="Breadcrumb">
-  <a href="{% url 'products:home' %}">Home</a>
-  <span class="breadcrumb-sep">/</span>
-  <a href="{% url 'products:product_list' %}">Explore</a>
-  {% if product.categories.first.name %}
+    <a href="{% url 'products:home' %}">Home</a>
     <span class="breadcrumb-sep">/</span>
-    <span>{{ product.categories.first.name }}</span>
-  {% endif %}
-  <span class="breadcrumb-sep">/</span>
-  <span aria-current="page">{{ product.name }}</span>
+    <a href="{% url 'products:product_list' %}">Explore</a>
+
+    {% if product.categories.first.name %}
+        <span class="breadcrumb-sep">/</span>
+        <span>{{ product.categories.first.name }}</span>
+    {% endif %}
+
+    <span class="breadcrumb-sep">/</span>
+    <span aria-current="page">{{ product.name }}</span>
 </nav>
 
 <div class="detail-layout">
-  <div>
-    <div class="detail-photo">
-      {% with photo=product.images.first %}
-        {% if photo %}
-          <img src="{{ photo.image.url }}" alt="{{ product.name }}">
-        {% else %}
-          <div class="product-placeholder"><svg class="icon icon-lg"><use href="#icon-bag"/></svg></div>
+
+    <!-- Product Images -->
+    <div>
+        <div class="detail-photo">
+            {% with photo=product.images.first %}
+                {% if photo %}
+                    <img src="{{ photo.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <div class="product-placeholder">
+                        <svg class="icon icon-lg">
+                            <use href="#icon-bag"/>
+                        </svg>
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        {% if product.images.count > 1 %}
+            <p class="muted" style="font-size:12.5px;margin-top:10px">
+                More photos are available for this product.
+            </p>
         {% endif %}
-      {% endwith %}
-    </div>
-    {% if product.images.count > 1 %}
-      <p class="muted" style="font-size:12.5px;margin-top:10px">More photos are available for this product.</p>
-    {% endif %}
-  </div>
-
-  <section class="detail-panel">
-    <div class="detail-tags">
-      <span class="tag">{{ product.categories.first.name|default:"Campus find" }}</span>
-      {% if demo %}
-        <span class="tag tag-neutral">Sample listing · Preview only</span>
-      {% elif product.is_available %}
-        <span class="tag"><span class="status-dot"></span> Available</span>
-      {% else %}
-        <span class="tag tag-danger"><span class="status-dot"></span> Unavailable</span>
-      {% endif %}
     </div>
 
-    <h1>{{ product.name }}</h1>
-    <div class="detail-price">₹{{ product.price }}</div>
+    <!-- Product Details -->
+    <section class="detail-panel">
 
-    <div class="detail-description">
-      {{ product.description|linebreaks }}
-    </div>
+        <div class="detail-tags">
+            <span class="tag">
+                {{ product.categories.first.name|default:"Campus find" }}
+            </span>
 
-    <div class="detail-actions">
-      {% if demo %}
-        <button class="btn" data-add="{{ product.pk }}">Add to cart</button>
-        <button class="btn btn-outline" data-panel="cart">View cart</button>
-      {% elif product.is_available %}
-        <a class="btn btn-lg" style="flex:1" href="{% url 'orders:checkout' product.pk %}">
-          Buy now
-          <svg class="icon icon-sm"><use href="#icon-arrow-up-right"/></svg>
-        </a>
-      {% endif %}
-      <button type="button" class="heart-btn heart" style="height:42px;padding:0 18px" data-id="{{ product.pk }}" data-name="{{ product.name }}" aria-label="Save {{ product.name }}" aria-pressed="false">
-        <svg class="icon icon-sm"><use href="#icon-heart"/></svg>
-        <span>Save to wishlist</span>
-      </button>
-    </div>
+            {% if demo %}
+                <span class="tag tag-neutral">
+                    Sample listing · Preview only
+                </span>
 
-    <div class="seller-card">
-      <div class="seller-card-head">
-        <div class="seller-avatar" aria-hidden="true">
-          {{ product.seller.user.get_full_name|default:product.seller.user.username|slice:":1"|upper }}
+            {% elif product.status == 'available' %}
+                <span class="tag">
+                    <span class="status-dot"></span>
+                    Available
+                </span>
+
+            {% else %}
+                <span class="tag tag-danger">
+                    <span class="status-dot"></span>
+                    Unavailable
+                </span>
+            {% endif %}
         </div>
-        <div>
-          <div class="eyebrow" style="font-size:10px">Independent Seller</div>
-          <h3 style="font-size:15px">{{ product.seller.user.get_full_name|default:product.seller.user.username }}</h3>
+
+        <h1>{{ product.name }}</h1>
+
+        <div class="detail-price">
+            ₹{{ product.price }}
         </div>
-      </div>
-      <p class="seller-card-desc">{{ product.seller.description|default:"A verified creator from our campus marketplace community." }}</p>
-      {% if product.seller.whatsapp_number %}
-        <a class="btn btn-outline" target="_blank" rel="noopener" href="https://wa.me/{{ product.seller.whatsapp_number }}?text=Hi%2C%20I%27m%20interested%20in%20{{ product.name|urlencode }}">
-          <svg class="icon icon-sm"><use href="#icon-message"/></svg>
-          Contact seller on WhatsApp
-        </a>
-      {% endif %}
-    </div>
-  </section>
+
+        <div class="detail-description">
+            {{ product.description|linebreaks }}
+        </div>
+
+        <!-- Product Actions -->
+        <div class="detail-actions">
+
+            {% if demo %}
+                <button class="btn" data-add="{{ product.pk }}">
+                    Add to cart
+                </button>
+
+                <button class="btn btn-outline" data-panel="cart">
+                    View cart
+                </button>
+
+            {% elif product.status == 'available' %}
+                <a class="btn btn-lg" style="flex:1"
+                   href="{% url 'orders:checkout' product.pk %}">
+                    Buy now
+                    <svg class="icon icon-sm">
+                        <use href="#icon-arrow-up-right"/>
+                    </svg>
+                </a>
+            {% endif %}
+
+            <button type="button"
+                    class="heart-btn heart"
+                    style="height:42px;padding:0 18px"
+                    data-id="{{ product.pk }}"
+                    data-name="{{ product.name }}"
+                    aria-label="Save {{ product.name }}"
+                    aria-pressed="false">
+
+                <svg class="icon icon-sm">
+                    <use href="#icon-heart"/>
+                </svg>
+
+                <span>Save to wishlist</span>
+            </button>
+
+        </div>
+
+        <!-- Seller Information -->
+        <div class="seller-card">
+
+            <div class="seller-card-head">
+
+                <div class="seller-avatar" aria-hidden="true">
+                    {{ product.seller.user.get_full_name|default:product.seller.user.username|slice:":1"|upper }}
+                </div>
+
+                <div>
+                    <div class="eyebrow" style="font-size:10px">
+                        Independent Seller
+                    </div>
+
+                    <h3 style="font-size:15px">
+                        {{ product.seller.user.get_full_name|default:product.seller.user.username }}
+                    </h3>
+                </div>
+
+            </div>
+
+            <p class="seller-card-desc">
+                {{ product.seller.description|default:"A verified creator from our campus marketplace community." }}
+            </p>
+
+            {% if product.seller.whatsapp_number %}
+                <a class="btn btn-outline"
+                   target="_blank"
+                   rel="noopener"
+                   href="https://wa.me/{{ product.seller.whatsapp_number }}?text=Hi%2C%20I%27m%20interested%20in%20{{ product.name|urlencode }}">
+
+                    <svg class="icon icon-sm">
+                        <use href="#icon-message"/>
+                    </svg>
+
+                    Contact seller on WhatsApp
+                </a>
+            {% endif %}
+
+        </div>
+
+    </section>
 </div>
 
+<!-- More Products -->
 {% if more_from_seller %}
-<section class="section-sub">
-  <div class="section-sub-head">
-    <h2>More products from this seller</h2>
-  </div>
-  {% include "products/cards.html" with items=more_from_seller %}
-</section>
+
+    <section class="section-sub">
+        <div class="section-sub-head">
+            <h2>More products from this seller</h2>
+        </div>
+
+        {% include "products/cards.html" with items=more_from_seller %}
+    </section>
+
 {% elif related_products %}
-<section class="section-sub">
-  <div class="section-sub-head">
-    <h2>More from the catalog</h2>
-    <a class="list-more-link" href="{% url 'products:product_list' %}">View all <svg class="icon icon-sm"><use href="#icon-chevron-right"/></svg></a>
-  </div>
-  {% include "products/cards.html" with items=related_products %}
-</section>
+
+    <section class="section-sub">
+        <div class="section-sub-head">
+            <h2>More from the catalog</h2>
+
+            <a class="list-more-link" href="{% url 'products:product_list' %}">
+                View all
+                <svg class="icon icon-sm">
+                    <use href="#icon-chevron-right"/>
+                </svg>
+            </a>
+        </div>
+
+        {% include "products/cards.html" with items=related_products %}
+    </section>
+
 {% endif %}
+
 {% endblock %}
