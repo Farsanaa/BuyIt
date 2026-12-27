@@ -6,12 +6,14 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.db import transaction
+from django.db.models import Prefetch
 
 from .models import Order, OrderItem, Delivery
 from .forms import DeliveryForm
 
 from products.models import Cart, CartItem, Product
 from sellers.models import SellerProfile
+from payments.models import Payment
 
 
 # 1. My Orders
@@ -19,6 +21,14 @@ from sellers.models import SellerProfile
 def my_orders(request):
     orders = Order.objects.filter(
         buyer=request.user
+    ).select_related(
+        'seller'
+    ).prefetch_related(
+        Prefetch(
+            'payments',
+            queryset=Payment.objects.order_by('-created_at'),
+            to_attr='ordered_payments'
+        )
     ).order_by('-created_at')
 
     return render(
@@ -28,21 +38,35 @@ def my_orders(request):
     )
 
 
+
 # 2. Order Details
 @login_required
 def order_detail(request, pk):
     order = get_object_or_404(
-        Order,
+        Order.objects.select_related(
+            'seller',
+            'delivery'
+        ).prefetch_related(
+            Prefetch(
+                'payments',
+                queryset=Payment.objects.order_by('-created_at'),
+                to_attr='ordered_payments'
+            )
+        ),
         pk=pk,
         buyer=request.user
     )
 
+    order_items = OrderItem.objects.filter(order=order)
+
     return render(
         request,
         'orders/order_detail.html',
-        {'order': order}
+        {
+            'order': order,
+            'order_items': order_items
+        }
     )
-
 
 # 3. Create Order from Cart for One Seller
 @login_required
@@ -153,7 +177,60 @@ def create_order(request, seller_id):
     )
 
 
-# 4. Checkout - Submit Delivery Details
+# 4. Buy Now - Create Order for a Single Product
+@login_required
+@require_POST
+def buy_now(request, product_id):
+
+    with transaction.atomic():
+
+        product = get_object_or_404(
+            Product.objects.select_for_update().select_related('seller'),
+            pk=product_id,
+            is_active=True,
+            status='available',
+            seller__is_active=True
+        )
+
+        if product.stock < 1:
+            messages.error(
+                request,
+                "This product is out of stock."
+            )
+            return redirect(
+                'products:product_detail',
+                pk=product.pk
+            )
+
+        # Create an order for one unit
+        order = Order.objects.create(
+            buyer=request.user,
+            seller=product.seller,
+            total_amount=product.price
+        )
+
+        # Create the order item
+        OrderItem.objects.create(
+            order=order,
+            product=product,
+            product_name=product.name,
+            price=product.price,
+            quantity=1,
+            subtotal=product.price
+        )
+
+    messages.success(
+        request,
+        f"Order {order.order_number} created successfully!"
+    )
+
+    return redirect(
+        'orders:checkout',
+        order_id=order.pk
+    )
+
+
+# 5. Checkout - Submit Delivery Details
 @login_required
 def checkout(request, order_id):
     order = get_object_or_404(
@@ -168,7 +245,10 @@ def checkout(request, order_id):
             request,
             "Delivery details are already submitted. Please complete your payment."
         )
-        return redirect('payments:payment', order_id=order.pk)
+        return redirect(
+            'payments:payment',
+            order_id=order.pk
+        )
 
     if request.method == 'POST':
         form = DeliveryForm(request.POST)
@@ -201,7 +281,7 @@ def checkout(request, order_id):
     )
 
 
-# 5. Cancel Order
+# 6. Cancel Order
 @login_required
 @require_POST
 def cancel_order(request, pk):
@@ -213,7 +293,9 @@ def cancel_order(request, pk):
 
     if order.status == 'pending':
         order.status = 'cancelled'
-        order.save(update_fields=['status', 'updated_at'])
+        order.save(
+            update_fields=['status', 'updated_at']
+        )
 
         messages.success(
             request,

@@ -99,7 +99,7 @@ class OrderItem(models.Model):
 class Delivery(models.Model):
 
     DELIVERY_METHODS = [
-        ('college_pickup', 'College Pickup'),
+        ('college_pickup', 'College Delivery'),
         ('seller_delivery', 'Seller Delivery'),
     ]
 
@@ -123,8 +123,26 @@ class Delivery(models.Model):
 
     phone = models.CharField(max_length=15)
 
+    # Seller delivery details
     address = models.TextField(blank=True)
 
+    # College delivery details
+    class_name = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    year = models.CharField(
+        max_length=30,
+        blank=True
+    )
+
+    room_number = models.CharField(
+        max_length=50,
+        blank=True
+    )
+
+    # Kept temporarily for compatibility with existing code
     pickup_location = models.CharField(
         max_length=200,
         blank=True

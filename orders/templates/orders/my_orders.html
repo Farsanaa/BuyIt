@@ -8,33 +8,43 @@
 
     <h1>My Orders</h1>
 
-    <section>
-        <h2>Order 1</h2>
+    {% for order in orders %}
 
-        <p>Order ID: </p>
-        <p>Seller Name: </p>
-        <p>Order Date: </p>
-        <p>Total Amount: ₹0</p>
-        <p>Payment Status: Pending</p>
-        <p>Order Status: Pending</p>
+        <section>
+            <h2>Order {{ order.order_number }}</h2>
 
-        <a href="#">View Order Details</a>
-    </section>
+            <p>Order ID: {{ order.pk }}</p>
 
-    <section>
-        <h2>Order 2</h2>
+            <p>Seller Name: {{ order.seller.shop_name }}</p>
 
-        <p>Order ID: </p>
-        <p>Seller Name: </p>
-        <p>Order Date: </p>
-        <p>Total Amount: ₹0</p>
-        <p>Payment Status: Pending</p>
-        <p>Order Status: Pending</p>
+            <p>Order Date: {{ order.created_at|date:"d M Y, h:i A" }}</p>
 
-        <a href="#">View Order Details</a>
-    </section>
+            <p>Total Amount: ₹{{ order.total_amount }}</p>
 
-    <a href="#">Continue Shopping</a>
+            {% with payment=order.ordered_payments.0 %}
+                {% if payment %}
+                    <p>Payment Status: {{ payment.get_status_display }}</p>
+                {% else %}
+                    <p>Payment Status: Pending</p>
+                {% endif %}
+            {% endwith %}
+
+            <p>Order Status: {{ order.get_status_display }}</p>
+
+            <a href="{% url 'orders:order_detail' order.pk %}">
+                View Order Details
+            </a>
+        </section>
+
+        <hr>
+
+    {% empty %}
+
+        <p>You haven't placed any orders yet.</p>
+
+    {% endfor %}
+
+    <a href="{% url 'products:home' %}">Continue Shopping</a>
 
 </body>
 </html>

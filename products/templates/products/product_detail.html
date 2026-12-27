@@ -80,46 +80,54 @@
         </div>
 
         <!-- Product Actions -->
-       
-<!-- Product Actions -->
-<div class="detail-actions">
+        <div class="detail-actions">
 
-    {% if product.status == 'available' and product.stock > 0 %}
+            {% if product.status == 'available' and product.stock > 0 %}
 
-        <form method="POST" action="{% url 'products:add_to_cart' product.pk %}">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-lg">
-                Add to cart
+                <!-- Buy Now -->
+                <form method="POST"
+                      action="{% url 'orders:buy_now' product.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-lg">
+                        Buy Now
+                    </button>
+                </form>
+
+                <!-- Add to Cart -->
+                <form method="POST"
+                      action="{% url 'products:add_to_cart' product.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline btn-lg">
+                        Add to cart
+                    </button>
+                </form>
+
+            {% else %}
+                <button class="btn btn-lg" disabled>
+                    Out of stock
+                </button>
+            {% endif %}
+
+            <a class="btn btn-outline" href="{% url 'products:cart' %}">
+                View cart
+            </a>
+
+            <button type="button"
+                    class="heart-btn heart"
+                    style="height:42px;padding:0 18px"
+                    data-id="{{ product.pk }}"
+                    data-name="{{ product.name }}"
+                    aria-label="Save {{ product.name }}"
+                    aria-pressed="false">
+
+                <svg class="icon icon-sm">
+                    <use href="#icon-heart"/>
+                </svg>
+
+                <span>Save to wishlist</span>
             </button>
-        </form>
 
-    {% else %}
-        <button class="btn btn-lg" disabled>
-            Out of stock
-        </button>
-    {% endif %}
-
-    <a class="btn btn-outline" href="{% url 'products:cart' %}">
-        View cart
-    </a>
-
-    <button type="button"
-            class="heart-btn heart"
-            style="height:42px;padding:0 18px"
-            data-id="{{ product.pk }}"
-            data-name="{{ product.name }}"
-            aria-label="Save {{ product.name }}"
-            aria-pressed="false">
-
-        <svg class="icon icon-sm">
-            <use href="#icon-heart"/>
-        </svg>
-
-        <span>Save to wishlist</span>
-    </button>
-
-</div>
-
+        </div>
 
         <!-- Seller Information -->
         <div class="seller-card">

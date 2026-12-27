@@ -1,7 +1,7 @@
 
 {% extends "products/base.html" %}
 
-{% block title %}Become a seller | Campus Market{% endblock %}
+{% block title %}Become a seller | BuyIt{% endblock %}
 
 {% block content %}
 
@@ -21,6 +21,21 @@
         profile is created, you can list products while continuing
         to browse and purchase as usual.
     </p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if form.errors %}
+        <div class="alert alert-danger">
+            <strong>Please correct the following errors:</strong>
+            {{ form.errors }}
+        </div>
+    {% endif %}
 
     <form method="post" enctype="multipart/form-data">
 

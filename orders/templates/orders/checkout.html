@@ -1,61 +1,253 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Checkout - BuyIt</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | BuyIt</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 30px;
+            background: #f8f8fb;
+            color: #222;
+        }
+
+        .checkout-container {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .checkout-section {
+            background: white;
+            padding: 24px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+
+        .error {
+            color: #c62828;
+            font-size: 14px;
+        }
+
+        .delivery-fields {
+            display: none;
+        }
+
+        .btn {
+            background: #29264b;
+            color: white;
+            border: none;
+            padding: 13px 24px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+    </style>
 </head>
+
 <body>
+
+<div class="checkout-container">
 
     <h1>Checkout</h1>
 
-    <!-- Seller Information -->
-    <section>
-        <h2>Seller Details</h2>
-        <p>Seller Name: </p>
+    <section class="checkout-section">
+        <h2>Order Details</h2>
+
+        <p>Order Number: {{ order.order_number }}</p>
+        <p>Seller: {{ order.seller }}</p>
+
+        <h3>Order Summary</h3>
+
+        {% for item in order.items.all %}
+            <div>
+                <h4>{{ item.product_name }}</h4>
+                <p>Price: ₹{{ item.price }}</p>
+                <p>Quantity: {{ item.quantity }}</p>
+                <p>Subtotal: ₹{{ item.subtotal }}</p>
+            </div>
+            <hr>
+        {% empty %}
+            <p>No items found.</p>
+        {% endfor %}
+
+        <h3>Total Amount: ₹{{ order.total_amount }}</h3>
     </section>
 
-    <!-- Order Items -->
-    <section>
-        <h2>Order Summary</h2>
 
-        <div>
-            <img src="" alt="Product Image">
-            <h3>Product Name</h3>
-            <p>Price: ₹0</p>
-            <p>Quantity: 1</p>
-            <p>Subtotal: ₹0</p>
-        </div>
+    <form method="POST">
 
-        <h3>Total Amount: ₹0</h3>
-    </section>
+        {% csrf_token %}
 
-    <!-- Delivery Method -->
-    <section>
-        <h2>Delivery Method</h2>
+        {% if form.errors %}
+            <section class="checkout-section">
+                <p class="error">Please correct the following errors.</p>
+                {{ form.errors }}
+            </section>
+        {% endif %}
 
-        <label>
-            <input type="radio" name="delivery_method" value="college_pickup">
-            College Pickup
-        </label>
+        <section class="checkout-section">
 
-        <label>
-            <input type="radio" name="delivery_method" value="seller_delivery">
-            Seller Delivery
-        </label>
-    </section>
+            <h2>Delivery Method</h2>
 
-    <!-- Delivery Details -->
-    <section>
-        <h2>Delivery Details</h2>
+            <div class="form-group">
+                <label for="{{ form.delivery_method.id_for_label }}">
+                    Select Delivery Method
+                </label>
 
-        <label for="address">Delivery Address:</label>
-        <textarea id="address" name="address"></textarea>
+                {{ form.delivery_method }}
 
-        <label for="phone">Contact Number:</label>
-        <input type="tel" id="phone" name="phone">
-    </section>
+                {% for error in form.delivery_method.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+            </div>
 
-    <button type="submit">Confirm Order</button>
+        </section>
+
+
+        <section class="checkout-section">
+
+            <h2>Delivery Details</h2>
+
+            <!-- Seller Delivery Fields -->
+            <div id="seller-fields" class="delivery-fields">
+
+                <h3>Seller Delivery Details</h3>
+
+                <div class="form-group">
+                    <label for="{{ form.address.id_for_label }}">
+                        Delivery Address
+                    </label>
+
+                    {{ form.address }}
+
+                    {% for error in form.address.errors %}
+                        <p class="error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+
+            <!-- College Delivery Fields -->
+            <div id="college-fields" class="delivery-fields">
+
+                <h3>College Delivery Details</h3>
+
+                <div class="form-group">
+                    <label for="{{ form.class_name.id_for_label }}">
+                        Class
+                    </label>
+
+                    {{ form.class_name }}
+
+                    {% for error in form.class_name.errors %}
+                        <p class="error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.year.id_for_label }}">
+                        Year
+                    </label>
+
+                    {{ form.year }}
+
+                    {% for error in form.year.errors %}
+                        <p class="error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.room_number.id_for_label }}">
+                        Room Number
+                    </label>
+
+                    {{ form.room_number }}
+
+                    {% for error in form.room_number.errors %}
+                        <p class="error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+
+            <!-- Common Phone Field -->
+            <div class="form-group">
+
+                <label for="{{ form.phone.id_for_label }}">
+                    Phone Number
+                </label>
+
+                {{ form.phone }}
+
+                {% for error in form.phone.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <button type="submit" class="btn">
+            Continue to Payment
+        </button>
+
+    </form>
+
+</div>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const methodField = document.getElementById("delivery-method");
+
+        const sellerFields = document.getElementById("seller-fields");
+        const collegeFields = document.getElementById("college-fields");
+
+        function updateDeliveryFields() {
+
+            const method = methodField.value;
+
+            sellerFields.style.display =
+                method === "seller_delivery" ? "block" : "none";
+
+            collegeFields.style.display =
+                method === "college_pickup" ? "block" : "none";
+        }
+
+        methodField.addEventListener("change", updateDeliveryFields);
+
+        updateDeliveryFields();
+
+    });
+</script>
 
 </body>
 </html>

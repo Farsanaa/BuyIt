@@ -12,52 +12,106 @@
     <section>
         <h2>Order Information</h2>
 
-        <p>Order ID: </p>
-        <p>Order Date: </p>
-        <p>Order Status: Pending</p>
+        <p>Order ID: {{ order.order_number }}</p>
+
+        <p>Order Date: {{ order.created_at|date:"d M Y, h:i A" }}</p>
+
+        <p>Order Status: {{ order.get_status_display }}</p>
     </section>
 
     <!-- Seller Information -->
     <section>
         <h2>Seller Information</h2>
 
-        <p>Seller Name: </p>
-        <p>Contact Number: </p>
+        <p>Seller Name: {{ order.seller.shop_name }}</p>
+
+        <p>Contact Number: {{ order.seller.phone|default:"Not available" }}</p>
     </section>
 
     <!-- Purchased Products -->
     <section>
         <h2>Purchased Products</h2>
 
-        <div>
-            <img src="" alt="Product Image">
-            <h3>Product Name</h3>
-            <p>Price: ₹0</p>
-            <p>Quantity: 1</p>
-            <p>Subtotal: ₹0</p>
-        </div>
+       {% for item in order_items %}
 
+            <div>
+                <h3>{{ item.product_name }}</h3>
+
+                <p>Price: ₹{{ item.price }}</p>
+
+                <p>Quantity: {{ item.quantity }}</p>
+
+                <p>Subtotal: ₹{{ item.subtotal }}</p>
+            </div>
+
+            <hr>
+
+        {% empty %}
+
+            <p>No products found for this order.</p>
+
+        {% endfor %}
     </section>
 
     <!-- Payment Information -->
     <section>
         <h2>Payment Information</h2>
 
-        <p>Total Amount: ₹0</p>
-        <p>Payment Method: </p>
-        <p>Payment Status: Pending</p>
+        <p>Total Amount: ₹{{ order.total_amount }}</p>
+
+        {% with payment=order.ordered_payments.0 %}
+
+            {% if payment %}
+
+                <p>Payment Method: {{ payment.get_payment_method_display }}</p>
+
+                <p>Payment Status: {{ payment.get_status_display }}</p>
+
+                <p>Transaction Reference: {{ payment.transaction_reference|default:"Not available" }}</p>
+
+            {% else %}
+
+                <p>Payment Method: Not selected</p>
+                <p>Payment Status: Pending</p>
+
+            {% endif %}
+
+        {% endwith %}
     </section>
 
     <!-- Delivery Information -->
     <section>
         <h2>Delivery Information</h2>
 
-        <p>Delivery Method: </p>
-        <p>Delivery Address: </p>
-        <p>Delivery Status: Pending</p>
+        {% if order.delivery %}
+
+            <p>Delivery Method: {{ order.delivery.get_delivery_method_display }}</p>
+
+            <p>Phone: {{ order.delivery.phone }}</p>
+
+            {% if order.delivery.delivery_method == 'college_pickup' %}
+
+                <p>Class: {{ order.delivery.class_name }}</p>
+                <p>Year: {{ order.delivery.year }}</p>
+                <p>Room Number: {{ order.delivery.room_number }}</p>
+
+            {% else %}
+
+                <p>Delivery Address: {{ order.delivery.address }}</p>
+
+            {% endif %}
+
+            <p>Delivery Status: {{ order.delivery.get_status_display }}</p>
+
+        {% else %}
+
+            <p>Delivery details have not been submitted yet.</p>
+
+        {% endif %}
+
     </section>
 
-    <a href="#">Back to My Orders</a>
+    <a href="{% url 'orders:my_orders' %}">Back to My Orders</a>
 
 </body>
 </html>
