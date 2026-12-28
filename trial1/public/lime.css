@@ -1,0 +1,24 @@
+.limeSky::before, #veil::before, main > .art::before {
+  content: "";
+  position: absolute;
+  inset: -24%;
+  background:
+    radial-gradient(ellipse 35% 43% at 32% 33%, #eaff78, transparent),
+    radial-gradient(ellipse 39% 48% at 70% 62%, #69e936, transparent),
+    radial-gradient(ellipse 34% 39% at 35% 75%, #8aed24, transparent),
+    linear-gradient(120deg, #94ed38, #b2f639 48%, #d6ff56);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Offset the two axes so the gradient keeps moving through each turn. */
+  .limeSky::before, #veil::before, main > .art::before {
+    animation: limeX 13s ease-in-out infinite -3.25s, limeY 13s ease-in-out infinite;
+  }
+}
+@keyframes limeX {
+  0%, 100% { transform: translate3d(-15%, 0, 0) }
+  50% { transform: translate3d(15%, 0, 0) }
+}
+@keyframes limeY {
+  0%, 100% { translate: 0 -13% }
+  50% { translate: 0 13% }
+}

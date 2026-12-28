@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Category hover preview · Stockout!</title>
+<style>
+@font-face{font-family:Jakarta;src:url(font.woff2);font-weight:200 800}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f8f2;color:#161914;font:500 15px Jakarta,sans-serif}
+main{width:min(1120px,94%);margin:32px auto}
+header,nav,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between}
+a{color:inherit;font-weight:800;text-decoration:none}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;color:inherit;background:white;border-radius:32px;padding:11px 18px}
+button:focus-visible{outline:3px solid #689700;outline-offset:2px}
+#play{background:#171914;color:white}
+#play span{color:#b2f639;margin-right:8px}
+h1{font-size:clamp(32px,4vw,52px);letter-spacing:-.06em;margin:24px 0 6px;line-height:1.12}
+p{margin:0;color:#56594e}
+.tools{justify-content:space-between;margin:24px 0 16px}
+nav{gap:6px}
+nav button{font-size:13px;padding:10px 14px}
+nav button[aria-pressed=true]{background:#b2f639}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{position:relative;display:flex;align-items:center;flex-direction:column;gap:12px;min-width:0;border-radius:20px;padding:16px 4px 28px;perspective:480px}
+.tile b{font-size:clamp(14px,1.5vw,18px);letter-spacing:-.04em}
+.tile small{font-size:11px;color:#70756a;vertical-align:middle;margin-right:8px}
+.stage{position:relative;display:grid;place-items:center;width:100%;height:clamp(108px,16vh,155px);transform-style:preserve-3d}
+img{width:85%;height:100%;position:absolute;object-fit:contain;pointer-events:none;filter:drop-shadow(0 5px 3px #46210018);transition:transform .38s cubic-bezier(.2,.75,.24,1),filter .35s}
+.label{position:relative;font-size:14px}
+.on[data-i="0"] img{transform:translateY(-9px) rotate(-8deg);filter:drop-shadow(2px 14px 6px #50221238)}
+.on[data-i="1"] img{transform:translate(var(--x),var(--y));transition-duration:.16s}
+.on[data-i="2"] img{animation:pop .66s both}
+@keyframes pop{0%{transform:scale(1)}38%{transform:scale(1.19)}62%{transform:scale(1.025)}82%{transform:scale(1.11)}100%{transform:scale(1.08)}}
+[data-i="3"] .stage:before{content:"";position:absolute;width:92%;height:135%;background:radial-gradient(ellipse closest-side,#b2f639 15%,#c2ff5480 55%,transparent);opacity:0;transition:opacity .38s}
+.on[data-i="3"] .stage:before{opacity:1}
+.on[data-i="4"] img{transform:rotateX(var(--rx)) rotateY(var(--ry)) scale(1.06);transition-duration:.18s}
+[data-i="5"] .label:after{content:"Explore ↗";position:absolute;top:110%;left:50%;width:max-content;color:#557e00;font-size:12px;opacity:0;transform:translate(-50%,7px);transition:.3s}
+.on[data-i="5"] .label:after{opacity:1;transform:translate(-50%,0)}
+.on[data-i="5"] .label{translate:0 -5px}
+.label{transition:translate .3s}
+.label svg{position:absolute;left:-8%;top:100%;width:116%;height:10px;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .48s}
+.on .label svg{stroke-dashoffset:0}
+.on[data-i="6"] img{transform:translateY(-7px)}
+.on[data-i="7"] img{animation:wiggle .68s;transform-origin:50% 75%}
+@keyframes wiggle{20%{transform:rotate(-10deg)}40%{transform:rotate(9deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(3deg)}}
+@media(max-width:760px){#grid{grid-template-columns:repeat(2,1fr);gap:8px}main{margin:16px auto}.tile{padding-top:12px;gap:8px}.tile small{margin-right:4px}.stage{height:100px}nav button{padding:8px 10px}p{font-size:13px}}
+@media(max-width:370px){.tile small{display:none}}
+</style>
+<main>
+<header><a href="/?shop">← Stockout!</a><button id="play"><span>▶</span>Replay all</button></header>
+<h1>Category hover effects</h1>
+<p>Hover or tap a tile to try it. Move across the image to test magnetic movement and 3D tilt.</p>
+<div class="tools"><nav aria-label="Choose a category"></nav></div>
+<div id="grid"></div>
+</main>
+<script>
+const cats=['Mehndi','Bakery','Crafts','Crochet','Accessories','Dresses']
+const names=['Float & tilt','Magnetic movement','Elastic pop','Lime glow','3D tilt','Text reveal','Drawn underline','Gentle wiggle']
+const grid=document.querySelector('#grid'),nav=document.querySelector('nav')
+const line='<svg viewBox="0 0 90 10" preserveAspectRatio="none" aria-hidden="true"><path d="M3 7 Q37 0 87 4 L30 8" pathLength="1" fill="none" stroke="#97e119" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+function move(el,x,y){
+  el.style.setProperty('--x',x*22+'px')
+  el.style.setProperty('--y',y*16+'px')
+  el.style.setProperty('--rx',-y*30+'deg')
+  el.style.setProperty('--ry',x*36+'deg')
+}
+let frame
+function stop(){
+  if(!frame)return
+  cancelAnimationFrame(frame)
+  frame=0
+  tiles.forEach(t=>t.classList.remove('on'))
+}
+function play(list){
+  stop()
+  list.forEach(t=>t.classList.remove('on'))
+  const start=performance.now()
+  function run(now){
+    const time=now-start
+    if(time>2350){stop();return}
+    if(time>250)for(const t of list){
+      move(t,.95*Math.cos(time/370),.9*Math.sin(time/310))
+      t.classList.add('on')
+    }
+    frame=requestAnimationFrame(run)
+  }
+  frame=requestAnimationFrame(run)
+}
+const tiles=names.map((name,i)=>{
+  const t=document.createElement('button')
+  t.className='tile'
+  t.dataset.i=i
+  t.innerHTML='<b><small>0'+(i+1)+'</small>'+name+'</b><span class="stage"><img alt="" draggable="false"></span><span class="label"><span></span>'+(i===6?line:'')+'</span>'
+  t.onpointerenter=e=>{
+    if(e.pointerType==='touch')return
+    stop()
+    move(t,.6,-.5)
+    t.classList.add('on')
+  }
+  t.onpointermove=e=>{
+    if(e.pointerType==='touch'||frame||!(i===1||i===4))return
+    const r=t.getBoundingClientRect()
+    move(t,(e.clientX-r.left)*2/r.width-1,(e.clientY-r.top)*2/r.height-1)
+  }
+  t.onpointerleave=()=>{if(!frame)t.classList.remove('on')}
+  t.onclick=()=>play([t])
+  grid.append(t)
+  return t
+})
+function choose(i){
+  stop()
+  Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+  tiles.forEach(t=>{
+    t.querySelector('img').src=i+'.webp'
+    t.querySelector('.label span').textContent=cats[i]
+  })
+}
+cats.forEach((name,i)=>{
+  const b=document.createElement('button')
+  b.textContent=name
+  b.onclick=()=>choose(i)
+  nav.append(b)
+})
+choose(3)
+document.querySelector('#play').onclick=()=>play(tiles)
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)window.addEventListener('load',()=>play(tiles))
+</script>
+</html>

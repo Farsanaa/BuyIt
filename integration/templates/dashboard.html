@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin dashboard · Stockout</title>
+{% include "dashboard_style.html" %}
+<link rel="stylesheet" href="/static/stockout/insights.css">
+<link rel="stylesheet" href="/static/stockout/header.css?v=vertical">
+</head>
+<body>
+{% include "admin/stock_header.html" with overview=True %}
+<main class="wrap">
+<div class="title"><h1>Admin dashboard</h1><time>{% now "l, j F Y" %}</time></div>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+{% if totals %}
+<section class="metrics" aria-label="Marketplace totals">
+{% for label,count,url,icon in totals %}
+<a href="{{ url }}"><span><svg class="icon" aria-hidden="true"><use href="#{{ icon }}"/></svg>{{ label }}</span>
+<strong>{{ count }}</strong><span class="open" aria-hidden="true">↗</span></a>
+{% endfor %}
+</section>
+{% endif %}
+{% include "admin/insights.html" %}
+<section class="recent"><h2>My recent activity</h2>
+{% for entry in actions %}
+<div class="event"><span>{% if entry.is_addition %}Added{% elif entry.is_deletion %}Deleted{% else %}Changed{% endif %} {{ entry.content_type.name }}</span>
+{% if entry.is_deletion %}<strong>{{ entry.object_repr }}</strong>{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}
+<time>{{ entry.action_time|date:"j M, g:i a" }}</time></div>
+{% empty %}<p>No recent admin actions.</p>{% endfor %}
+</section>
+</main>
+</body></html>

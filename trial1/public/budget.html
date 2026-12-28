@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Under ₹200 · Stockout! design preview</title>
+<style>
+@font-face{font-family:Jakarta;src:url(font.woff2);font-weight:200 800}
+*{box-sizing:border-box}
+:root{--lime:#b2f639;--ink:#171a13;scroll-padding-top:85px;scroll-behavior:smooth}
+body{margin:0;background:#f6f6ef;color:var(--ink);font:500 15px Jakarta,sans-serif}
+header,main,nav div{width:min(1160px,92%);margin:auto}
+header{padding:32px 0 18px}
+a{color:inherit;text-decoration:none;font-weight:750}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,4vw,52px);letter-spacing:-.065em;margin:18px 0 6px}
+header p{color:#5d6158}
+nav{position:sticky;top:0;z-index:10;background:#f6f6eff5;padding:12px 0;backdrop-filter:blur(10px)}
+nav div{display:flex;gap:7px;overflow:auto;scrollbar-width:none}
+nav a,button{background:white;border:0;border-radius:40px;padding:11px 17px;white-space:nowrap;font:700 14px Jakarta,sans-serif;color:inherit;cursor:pointer}
+nav a:hover,nav [aria-current]{background:var(--ink);color:white}
+section{margin:20px 0 58px}
+h3{font-size:16px;letter-spacing:-.03em;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+h3 span{font-size:12px;padding:5px 9px;border-radius:7px;background:var(--lime)}
+.panel{border-radius:26px;overflow:hidden;position:relative;container-type:inline-size}
+h2{font-size:clamp(30px,4cqw,56px);line-height:1.03;letter-spacing:-.065em;font-weight:800}
+.item{position:relative;background:none;white-space:normal;display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px;min-width:0;border-radius:14px}
+.item img{width:100%;height:clamp(88px,12cqw,155px);object-fit:contain;filter:drop-shadow(0 8px 6px #34221121);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.item:is(:hover,:focus-visible,.active) img{transform:translateY(-6px) rotate(-5deg) scale(1.09)}
+.item b{font-size:clamp(13px,1.35cqw,17px);overflow-wrap:anywhere}
+.item strong{font-size:17px;font-weight:800}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.receipt{background:#dfeac9;padding:32px 6%;display:flex;align-items:center;justify-content:space-around;gap:6%;background-image:radial-gradient(#163c1114 1px,transparent 1px);background-size:9px 9px}
+.receipt h2{font-size:clamp(38px,6.3cqw,80px)}
+.receipt em{font:italic 1.06em Georgia;letter-spacing:-.07em}
+.slip{background:white;width:49%;padding:24px 3%;transform:rotate(2deg);font:700 14px monospace;filter:drop-shadow(3px 7px 7px #33422221);text-align:center}
+.slip:before,.slip:after{content:"";position:absolute;inset:-7px 0 auto;height:8px;background:linear-gradient(135deg,transparent 50%,white 50%) 0 0/14px 14px,linear-gradient(-135deg,transparent 50%,white 50%) 0 0/14px 14px}
+.slip:after{top:auto;bottom:-7px;transform:rotate(180deg)}
+.slip p{letter-spacing:2px;border-bottom:2px dashed #888;padding-bottom:12px}
+.slip .item{font:inherit;width:100%;flex-direction:row;gap:12px;text-align:left}
+.slip .item img{width:52px;height:52px}
+.slip strong{margin-left:auto}
+.barcode{border-top:2px dashed #888;padding-top:12px}
+.barcode:after{content:"";display:block;margin:auto;width:150px;height:28px;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 9px,#111 9px 13px,transparent 13px 14px)}
+.type{background:#fffef9;padding:6% 3%;display:grid;grid-template-columns:32% 1fr;align-items:center;gap:2%}
+.type h2{font-size:3.6cqw}
+.type h2 span{display:block;color:#a2ed27;letter-spacing:-.095em;font-size:13cqw;margin-left:-.04em;line-height:1.15}
+.type .item strong{font-size:15px;color:#507406}
+.basket{background:linear-gradient(115deg,#ffebd6,#ffc3a7);display:flex;align-items:center;padding:3% 6%;gap:3%}
+.basket h2{font-size:clamp(36px,6cqw,68px)}
+.basket p{margin-top:17px;font-weight:700}
+.basket aside{width:38%}
+.scene{position:relative;width:59%;aspect-ratio:1.42}
+.scene svg{position:absolute;width:100%;bottom:0;pointer-events:none;filter:drop-shadow(0 14px 10px #69211430)}
+.scene .item{width:30%;position:absolute;top:20%;left:0;transform:rotate(-18deg);padding:0}
+.scene .item:nth-child(2){left:22%;top:6%;transform:rotate(-6deg)}
+.scene .item:nth-child(3){left:45%;top:3%;transform:rotate(8deg)}
+.scene .item:nth-child(4){left:69%;top:18%;transform:rotate(18deg)}
+.scene img{height:auto;aspect-ratio:1}
+.scene .item:is(:hover,:focus-visible,.active){z-index:2}
+.scene .item:is(:hover,:focus-visible,.active) img{transform:translateY(-15%) scale(1.15)}
+.scene b,.scene strong{display:none}
+.belt{background:#e6ddff;padding:4% 0}
+.belt header{display:flex;align-items:center;justify-content:space-between;padding:0 0 24px}
+.belt header button{width:42px;height:42px;padding:0;flex:none;margin-left:10px}
+.track{display:flex;width:max-content;animation:travel 26s linear infinite}
+.track:hover,.track:focus-within,.track.paused{animation-play-state:paused}
+.track .item{width:25cqw}
+.track strong{background:var(--ink);color:white;font-size:14px;padding:5px 12px;border-radius:20px}
+@keyframes travel{to{transform:translateX(-50%)}}
+.notebook{padding:4% 5%;background:#cedfbc}
+.paper{background:linear-gradient(90deg,transparent 6%,#ff9995 6%,#ff9995 calc(6% + 1px),transparent calc(6% + 1px)),repeating-linear-gradient(#fffcf1 0 30px,#b9d7eb 30px 31px);box-shadow:3px 7px 16px #293b1a25;transform:rotate(-1.5deg);padding:3% 4% 4% 9%;position:relative;color:#1e3671}
+.paper:before{content:"";position:absolute;inset:0 auto 0 1.5%;width:16px;background:radial-gradient(circle,#a8bc99 4px,transparent 5px) center/16px 31px}
+.paper:after{content:"";position:absolute;right:6%;top:-7px;transform:rotate(9deg);background:#ffdd7ead;width:16%;height:30px}
+.paper h2,.paper strong{font:700 clamp(28px,4.3cqw,50px)/1.2 "Segoe Print","Comic Sans MS",cursive;letter-spacing:-.055em}
+.paper h2{margin-bottom:22px}
+.paper strong{font-size:21px;position:relative;padding:2px 13px}
+.paper strong:after{content:"";position:absolute;inset:1px -3px;border:2px solid #ed5855;border-radius:50%;transform:rotate(-10deg);box-shadow:0 2px #ed5855}
+@media(max-width:760px){
+nav a{padding:10px 12px;font-size:12px}
+section{margin-bottom:36px}
+.receipt,.basket{flex-direction:column;gap:26px;padding:28px 6%}
+.receipt h2 br,.basket br{display:none}
+.receipt h2,.basket h2{font-size:32px}
+.slip{width:96%;padding:16px 5%}
+.slip .item img{width:38px;height:38px}
+.slip .item{gap:6px}
+.type{display:block;padding:26px 5%}
+.type h2{font-size:27px;text-align:center;margin-bottom:20px}
+.type h2 span{font-size:74px}
+.row{grid-template-columns:1fr 1fr;gap:18px 6px}
+.basket aside{text-align:center;width:100%}
+.basket p{margin-top:10px;font-size:13px}
+.scene{width:94%}
+.belt{padding:26px 0}
+.track .item{width:43cqw}
+.track{animation-duration:19s}
+.notebook{padding:7% 4%}
+.paper{padding:7% 3% 7% 9%}
+.paper:before{left:0}
+.paper h2{font-size:25px}
+.paper strong{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.item img{transition:none}}
+</style>
+</head>
+<body>
+<header><a href="/?shop">← Stockout!</a><h1>Five takes on ₹200</h1><p>Choose a style to jump to it, or scroll to compare. Hover or tap a product to try the effects.</p></header>
+<nav><div><a href="#receipt">01 Receipt</a><a href="#type">02 Big type</a><a href="#basket">03 Basket</a><a href="#belt">04 Conveyor</a><a href="#notebook">05 Notebook</a></div></nav>
+<main>
+<section id="receipt"><h3><span>01</span> Shopping receipt</h3>
+<div class="panel receipt"><h2>Small bills. <br><em>Big thrills.</em></h2><div class="slip"><p>STOCKOUT! · UNDER ₹200</p><div class="list"></div><div class="barcode"></div></div></div></section>
+<section id="type"><h3><span>02</span> Oversized typography</h3>
+<div class="panel type"><h2>All this, under <span>₹200</span></h2><div class="row list"></div></div></section>
+<section id="basket"><h3><span>03</span> Shopping basket</h3>
+<div class="panel basket"><aside><h2>Pocket <br>money <br>picks.</h2><p aria-live="polite">Under ₹200 · Pick an item</p></aside>
+<div class="scene">
+<svg viewBox="0 0 500 350" aria-hidden="true"><path d="M44 186L66 135Q70 127 85 127H415Q430 127 434 135L456 186Z" fill="#488014" stroke="#7fbc14" stroke-width="10"/></svg>
+<div class="list"></div>
+<svg viewBox="0 0 500 350" aria-hidden="true">
+<defs>
+<linearGradient id="plastic"><stop stop-color="#74ac0c"/><stop offset=".09" stop-color="#b3f829"/><stop offset=".58" stop-color="#c8ff4f"/><stop offset=".94" stop-color="#96db12"/><stop offset="1" stop-color="#609906"/></linearGradient>
+<linearGradient id="lip" x2="0" y2="1"><stop stop-color="#eeffac"/><stop offset=".2" stop-color="#c1ff39"/><stop offset="1" stop-color="#77b60a"/></linearGradient>
+<pattern id="slots" width="28" height="47" patternUnits="userSpaceOnUse"><rect x="7" y="4" width="14" height="38" rx="7" fill="#ecff85"/><rect x="7" y="3" width="14" height="37" rx="7" fill="#477813"/></pattern>
+</defs>
+<path d="M45 181H455L423 309Q420 323 402 323H98Q80 323 77 309Z" fill="url(#plastic)"/>
+<path d="M72 203H428L404 302H96Z" fill="url(#slots)"/>
+<rect x="32" y="166" width="436" height="29" rx="10" fill="url(#lip)"/>
+<path d="M95 181L142 258Q148 267 164 267H336Q352 267 358 258L405 181" stroke="#242724" stroke-width="14" stroke-linecap="round" fill="none"/>
+<rect x="181" y="255" width="138" height="24" rx="11" fill="#181a16"/>
+<text x="250" y="272" font-family="Jakarta,sans-serif" font-weight="800" fill="white" text-anchor="middle">Stockout!</text>
+</svg></div></div></section>
+<section id="belt"><h3><span>04</span> Product conveyor</h3>
+<div class="panel belt"><header><h2>Little spends, big smiles.</h2><button id="pause" aria-label="Pause conveyor">Ⅱ</button></header><div class="track list"></div></div></section>
+<section id="notebook"><h3><span>05</span> Notebook paper</h3>
+<div class="panel notebook"><div class="paper"><h2>Student budget approved!</h2><div class="row list"></div></div></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const demo=[['Cherry cupcake',90,7],['Chocolate chip cookies',120,1],['Floral mehndi',150,0],['Pearl jhumkas',199,4]]
+async function render(){
+let items=demo
+try{
+const r=await fetch('/state',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+const data=await r.json()
+const picks=data.products.filter(p=>p.price<200&&(!localStorage.campus||!p.campus||p.campus===localStorage.campus)).sort((a,b)=>a.price-b.price).slice(0,4)
+if(picks.length===4)items=picks.map(p=>[p.title.split(' • ')[0],p.price,p.category])
+}catch{}
+document.querySelectorAll('.list').forEach(list=>{
+const belt=list.matches('.track')
+;(belt?items.concat(items):items).forEach(([name,price,cat],i)=>{
+const el=document.createElement('button')
+el.className='item'
+const label=name+' · ₹'+price
+el.setAttribute('aria-label',label)
+el.innerHTML='<img alt="" draggable="false"><b></b><strong></strong>'
+el.firstChild.src=cat+'.webp'
+el.children[1].textContent=name
+el.lastChild.textContent='₹'+price
+if(i>=4){el.tabIndex=-1;el.setAttribute('aria-hidden','true')}
+if(list.closest('.scene')){
+el.onpointerenter=el.onfocus=()=>$('.basket p').textContent=label
+}
+el.onclick=()=>{
+list.querySelectorAll('.active').forEach(other=>{if(other!==el)other.classList.remove('active')})
+el.classList.toggle('active')
+if(list.closest('.scene'))$('.basket p').textContent=label
+}
+list.append(el)
+})
+})
+}
+render()
+const track=$('.track'),pause=$('#pause')
+function setPause(value){
+track.classList.toggle('paused',value)
+pause.textContent=value?'▶':'Ⅱ'
+pause.setAttribute('aria-label',value?'Play conveyor':'Pause conveyor')
+}
+setPause(matchMedia('(prefers-reduced-motion:reduce)').matches)
+pause.onclick=()=>setPause(!track.classList.contains('paused'))
+const links=[...document.querySelectorAll('nav a')]
+function current(){
+const atEnd=scrollY+innerHeight>=document.documentElement.scrollHeight-2
+const active=atEnd?links.at(-1):links.filter(a=>$(a.hash).getBoundingClientRect().top<innerHeight*.45).pop()||links[0]
+if(active.hasAttribute('aria-current'))return
+links.forEach(a=>a.toggleAttribute('aria-current',a===active))
+active.parentNode.scrollLeft=active.offsetLeft-active.parentNode.clientWidth/2
+}
+addEventListener('scroll',current,{passive:true})
+current()
+</script>
+</body></html>

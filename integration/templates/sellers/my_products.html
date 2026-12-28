@@ -1,0 +1,22 @@
+{% extends "campus/base.html" %}
+{% block title %}My shop{% endblock %}
+{% block content %}
+<section class="shop-heading">
+  <div class="identity"><div class="shop-mark"><svg aria-hidden="true"><use href="#shop"/></svg></div>
+    <div><a href="{% url 'sellers:seller_profile' seller.pk %}">View storefront ↗</a><h1>{{ seller.shop_name }}</h1></div>
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="{% url 'sellers:edit_seller_profile' %}">Edit shop</a>
+    <a class="btn" href="{% url 'products:add_product' %}">+ Add product</a>
+  </div>
+</section>
+{% if products %}
+  <h2>My products <span class="shop-count">{{ products|length }}</span></h2>
+  {% include 'campus/cards.html' with items=products managing=True %}
+{% else %}
+  <section class="shop-empty"><h2>Your shop is ready</h2>
+    <p>Add your first product to start selling on campus.</p>
+    <a class="btn lime" href="{% url 'products:add_product' %}">Add your first product <svg><use href="#arrow"/></svg></a>
+  </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "campus/base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'products:product_list' %}">← Browse products</a>
+<div class="split">
+  <div>
+    <div class="photo feature">
+      <svg><use href="#shop"/></svg>
+      {% with photo=product.images.all.0 %}{% if photo.image %}<img id="feature" src="{{ photo.image.url }}" alt="{{ product.name }}">{% endif %}{% endwith %}
+      {% if product.stock and product.status == 'available' %}{% include 'campus/save.html' %}{% endif %}
+    </div>
+    {% if product.images.all|length > 1 %}<div class="thumbs">{% for photo in product.images.all %}<button aria-label="View photo {{ forloop.counter }}"><img src="{{ photo.image.url }}" alt=""></button>{% endfor %}</div>{% endif %}
+  </div>
+  <section class="detail">
+    <p class="muted">{{ product.categories.all|join:" · " }}</p>
+    <h1>{{ product.name }}</h1><h2>₹{{ product.price|floatformat:"-2" }}</h2>
+    <div class="copy">{{ product.description|linebreaks }}</div>
+    {% if product.status == 'available' and product.stock %}
+    <div class="actions">
+      <form method="post" action="{% url 'orders:buy_now' product.pk %}">{% csrf_token %}<button class="btn lime">Buy now</button></form>
+      <form method="post" data-add-cart action="{% url 'products:add_to_cart' product.pk %}">{% csrf_token %}<button class="btn">Add to cart <svg><use href="#cart"/></svg></button></form>
+    </div>
+    {% else %}<p>Out of stock</p>{% endif %}
+    <a class="line" href="{% url 'sellers:seller_profile' product.seller.pk %}"><div><small>Sold by</small><strong>{{ product.seller.shop_name }}</strong></div><svg><use href="#arrow"/></svg></a>
+    {% if product.seller.user == user %}<a class="btn secondary" href="{% url 'products:edit_product' product.pk %}">Edit listing</a>{% endif %}
+  </section>
+</div>
+{% if related_products %}<h2>More from {{ product.seller.shop_name }}</h2>{% include 'campus/cards.html' with items=related_products %}{% endif %}
+{% endblock %}

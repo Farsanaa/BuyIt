@@ -24,3 +24,6 @@ media/
 # IDE files
 .vscode/
 .idea/
+
+integration/runtime/
+trial1/buyit.sqlite

@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+history.scrollRestoration='manual'
+if(['?resume','?shop'].includes(location.search)){document.documentElement.classList.add('returning')}
+else if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  document.documentElement.classList.add('intro')
+}
+</script>
+<title>Stockout! • Student Marketplace</title>
+<link rel="stylesheet" href="style.css"><link rel="preload" href="font.woff2" as="font" crossorigin>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header>
+<div class="limeSky" aria-hidden="true"></div>
+<div id="veil"></div>
+<nav>
+<a id="brand" href="/" aria-label="Stockout! Home">
+<svg viewBox="-2 -3 300 77" aria-hidden="true">
+<defs>
+<linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="-14" x2="0" y1="0" y2="0">
+  <stop offset="0" stop-color="black"/>
+  <stop offset="1" stop-color="white"/>
+  <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="300 0"
+    begin="3.22s" dur=".68s" calcMode="spline" keySplines=".35 0 .3 1" fill="freeze"/>
+</linearGradient>
+<mask id="pen-s" maskUnits="userSpaceOnUse" x="-2" y="-3" width="270" height="77" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round">
+<path pathLength="1" stroke-width="14" style="animation-duration:462ms;animation-delay:90ms" d="M41 18 C58 -10 5 12 15 28 C20 38 46 37 40 52 C34 69 -9 63 9 47 Q22 36 54 39"/>
+</mask>
+<mask id="pen-t" maskUnits="userSpaceOnUse" x="-2" y="-3" width="270" height="77" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round">
+<path pathLength="1" stroke-width="14" style="animation-duration:236ms;animation-delay:552ms" d="M58 4 C50 60 60 91 76 43"/>
+<path pathLength="1" stroke-width="6" style="animation-duration:106ms;animation-delay:788ms" d="M48 13 L83 11"/>
+</mask>
+<mask id="pen-o" maskUnits="userSpaceOnUse" x="-2" y="-3" width="270" height="77" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round">
+<path pathLength="1" stroke-width="14" style="animation-duration:260ms;animation-delay:894ms" d="M85 30 C76 24 71 57 81 58 C92 59 94 33 85 30 Q98 42 107 37"/>
+</mask>
+<mask id="pen-c" maskUnits="userSpaceOnUse" x="-2" y="-3" width="270" height="77" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round">
+<path pathLength="1" stroke-width="14" style="animation-duration:251ms;animation-delay:1154ms" d="M125 28 C124 9 103 18 109 46 Q117 83 136 36"/>
+</mask>
+<mask id="pen-k" maskUnits="userSpaceOnUse" x="-2" y="-3" width="270" height="77" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round">
+<path pathLength="1" stroke-width="11" style="animation-duration:159ms;animation-delay:1405ms" d="M139 5 Q135 31 137 61"/>
+<path pathLength="1" stroke-width="14" style="animation-duration:280ms;animation-delay:1564ms" d="M139 39 C157 -3 172 32 141 41 Q159 72 171 37"/>
+</mask>
+<mask id="pen-o2" maskUnits="userSpaceOnUse" x="-2" y="-3" width="270" height="77" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round">
+<path pathLength="1" stroke-width="14" style="animation-duration:260ms;animation-delay:1844ms" d="M178 30 C169 24 164 57 174 58 C185 59 187 33 178 30 Q191 42 200 37"/>
+</mask>
+<mask id="pen-u" maskUnits="userSpaceOnUse" x="-2" y="-3" width="270" height="77" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round">
+<path pathLength="1" stroke-width="14" style="animation-duration:319ms;animation-delay:2104ms" d="M201 22 C196 74 210 58 222 24 Q220 99 236 42"/>
+</mask>
+<mask id="pen-t2" maskUnits="userSpaceOnUse" x="-2" y="-3" width="270" height="77" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round">
+<path pathLength="1" stroke-width="14" style="animation-duration:235ms;animation-delay:2423ms" d="M238 4 C230 60 240 91 256 43"/>
+<path pathLength="1" stroke-width="6" style="animation-duration:111ms;animation-delay:2658ms" d="M228 13 L263 11"/>
+</mask>
+<path id="letter-t" d="M54 4Q55 2 62 3L61 10 81 9Q85 9 83 13L61 14C58 39 57 64 63 63Q68 64 75 42L78 43C72 68 65 70 58 66Q48 61 51 15L48 15Q46 14 48 12L52 11Z"/>
+<path id="letter-o" fill-rule="evenodd" d="M84 27C72 23 67 60 81 60Q96 60 93 37Q99 41 108 38L108 35Q99 39 89 29Q87 27 84 27ZM84 33C88 36 92 52 83 57Q78 56 84 33Z"/>
+<linearGradient id="ink93" gradientUnits="userSpaceOnUse" x1="-107" x2="-93" y1="0" y2="0">
+  <stop offset="0" stop-color="black"/>
+  <stop offset="1" stop-color="white"/>
+  <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="300 0"
+    begin="3.22s" dur=".68s" calcMode="spline" keySplines=".35 0 .3 1" fill="freeze"/>
+</linearGradient>
+<linearGradient id="ink180" gradientUnits="userSpaceOnUse" x1="-194" x2="-180" y1="0" y2="0">
+  <stop offset="0" stop-color="black"/>
+  <stop offset="1" stop-color="white"/>
+  <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="300 0"
+    begin="3.22s" dur=".68s" calcMode="spline" keySplines=".35 0 .3 1" fill="freeze"/>
+</linearGradient>
+</defs>
+<g fill="url(#ink)">
+<g mask="url(#pen-s)"><path d="M38 19C52 -2 17 11 19 24C21 34 53 36 44 54C37 69 1 69 3 54C5 41 38 35 55 37L55 40C32 39 9 46 8 54C6 66 36 61 36 51C37 42 10 39 10 27C10 8 53 -9 46 14Q43 24 38 19Z"/></g>
+<g mask="url(#pen-t)"><use href="#letter-t"/></g>
+<g mask="url(#pen-o)"><use href="#letter-o"/></g>
+<g mask="url(#pen-c)"><path d="M127 29Q125 31 123 29C119 5 107 31 115 55Q121 71 135 34L138 36C131 56 125 68 113 61C97 52 101 16 118 17Q127 16 127 29Z"/></g>
+<g mask="url(#pen-k)"><path d="M135 5L143 4L141 30C161 1 175 33 144 43Q161 66 170 36L173 38C165 66 151 60 141 49L141 62L133 62Q131 27 135 5ZM141 39C158 34 161 11 149 26Q144 31 141 39Z" fill-rule="evenodd"/></g>
+<g mask="url(#pen-o2)"><use href="#letter-o" x="93" fill="url(#ink93)"/></g>
+<g mask="url(#pen-u)"><path d="M197 21L205 20Q200 86 219 24L226 23Q224 101 235 40L239 41C234 74 215 91 218 39C205 72 192 58 197 21Z"/></g>
+<g mask="url(#pen-t2)"><use href="#letter-t" x="180" fill="url(#ink180)"/></g>
+</g>
+<g class="exclamation" fill="url(#ink)">
+<path d="M271 6Q271 2 278 2Q284 2 283 7L274 45Q273 49 268 47Q266 46 267 42Z"/>
+<circle cx="269" cy="59" r="5.3"/>
+</g>
+</svg></a>
+<button class="sellLink" onclick="sell()"><i data-icon="store"></i><span>Sell on Stockout</span></button>
+<span class="divider"></span>
+<button id="viewCart" hidden onclick="cartView()" aria-label="View shopping cart"><i data-icon="bag"></i><span id="count"></span></button>
+<div class="accountSlot"><button id="account" onclick="profile()"><i data-icon="user" aria-hidden="true"></i><span>Sign in</span></button></div>
+</nav>
+<div class="handoff" role="img" aria-label="A student seller passes a lime-green Stockout shopping bag to a buyer at campus pickup.">
+  <div class="exchange">
+  <img class="giver" src="handoff.webp" alt="" width="2172" height="724" fetchpriority="high">
+  <img class="receiver" src="handoff.webp" alt="" width="2172" height="724" fetchpriority="high">
+  <svg class="handoffLines" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="5" aria-hidden="true">
+    <path d="M8 26 15 6M20 37 43 16M30 50 54 46"/>
+  </svg>
+  </div>
+</div>
+<div class="art" aria-hidden="true">
+<img class="tote" src="6.webp" alt=""><img class="cake" src="7.webp" alt="">
+<svg class="rays" viewBox="0 0 72 70"><path d="M8 32L13 6M25 42L49 15M36 60L64 53"/></svg>
+<svg class="stars" viewBox="0 0 94 100"><path d="M31 16Q33 49 57 52Q36 54 31 85Q28 55 6 52Q29 48 31 16ZM71 5Q72 22 86 25Q72 27 70 44Q69 27 56 25Q69 22 71 5Z"/></svg>
+<svg class="loop" viewBox="0 0 140 100"><path d="M135 90C121 44 62 28 69 62S131 21 10 19M29 5L8 19L26 36"/></svg>
+</div>
+<div class="center">
+<div class="mascot">
+<button class="marketBag" aria-label="Play Stockout!" title="Play Stockout!" onclick="campusCatch()">
+<svg viewBox="0 0 92 64" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<g class="littleCake" stroke-width="1.7">
+  <path fill="#fff3d7" d="M9 17h19l-3 11H12Z"/>
+  <path fill="#ffa3be" d="M8 18Q5 14 11 12Q9 8 15 7Q19 6 18 2Q26 5 25 10Q31 11 28 14Q34 20 23 19Q17 21 14 19Q10 20 8 18Z"/>
+  <path fill="none" d="M11 12q6 2 11-1M16 22l.5 3m4-3-.5 3"/>
+</g>
+<g class="littleFlower" stroke-width="1.7">
+  <path fill="#fff" d="M67 9C65-1 79-1 77 9C87 4 91 18 80 18C89 25 76 33 72 23C67 33 56 24 64 18C53 17 57 4 67 9Z"/>
+  <circle cx="72" cy="15" r="5" fill="#ffc43c"/>
+</g>
+<g class="bagBody">
+  <path fill="none" stroke-width="4" d="M35 31V20a11 11 0 0 1 22 0v11"/>
+  <path d="M24 25Q24 22 28 22H64Q68 22 68 25L71 56Q71 61 66 61H26Q21 61 21 56Z"/>
+  <g fill="white" stroke="none"><circle cx="38" cy="37" r="2.4"/><circle cx="54" cy="37" r="2.4"/></g>
+  <path fill="none" stroke="white" stroke-width="3" d="M36 45Q46 56 56 45"/>
+</g>
+</svg>
+</button>
+</div>
+<h1><span class="heroLine">Shop with</span> <span class="heroLine">your <span>Campus<svg viewBox="0 0 365 31" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 21Q141 -4 359 10Q211 6 108 26"/></svg></span></span></h1>
+<p>Shop unique products and services from your campus.</p>
+<div class="search">
+<div class="campusPicker">
+<button id="locationBtn" aria-expanded="false" aria-controls="campusOptions"><i data-icon="pin"></i><span id="place">Select campus</span><i data-icon="down"></i></button>
+<div id="campusOptions" role="group" aria-label="Select campus" hidden></div>
+</div>
+<form id="searchForm" role="search">
+<div class="queryField">
+<input id="query" type="search" aria-label="Search marketplace" placeholder="Products, services or sellers" autocomplete="off">
+<span class="hint" aria-hidden="true">Search for <span class="examples"><span>crochet<br>cupcake<br>mehndi<br>jhumkas<br>crochet</span></span></span>
+</div>
+<button class="submitSearch" aria-label="Search"><i data-icon="search"></i></button>
+<div id="matches" hidden></div>
+</form>
+</div>
+</div>
+<button id="scrollCue" aria-label="Scroll to categories">
+<svg viewBox="0 0 24 40" width="22" height="37" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3" y="1" width="18" height="27" rx="9"/>
+<path class="wheel" d="M12 7v5"/>
+<path d="M7 34l5 4 5-4"/>
+</svg>
+</button>
+</header>
+<main id="marketplace">
+<button id="sheetHandle" aria-label="Bring marketplace into view"></button>
+<section id="browse"><h2>What's your vibe?</h2><div id="categories"></div></section>
+<section id="shop" aria-labelledby="title">
+<div class="line">
+<h2 id="title"><span>Campus is obsessed</span></h2>
+<button id="reset" hidden onclick="filterBy()">Clear filters ×</button>
+<button id="playback" hidden aria-label="Pause slideshow"></button>
+</div>
+<div id="showcase">
+<div id="products"></div>
+<button class="slideNav prev" aria-label="Previous product" hidden></button>
+<button class="slideNav next" aria-label="Next product" hidden></button>
+</div>
+</section>
+<section id="makers">
+<div class="line"><h2>Behind the hustle<svg class="sketch" viewBox="0 0 58 44" aria-hidden="true"><path d="M3 12C21 3 40 17 29 22C17 28 24 1 42 15Q51 22 49 37M39 31L49 38L55 26"/></svg></h2><button id="allMakers" hidden>View all</button></div>
+<div id="shops"></div>
+</section>
+<section id="budget" hidden>
+<div class="budgetBand">
+<h2>Broke but bougie <em>Under ₹200</em></h2>
+<div id="finds"></div>
+</div>
+</section>
+
+<section id="drops" hidden>
+<h2>Just dropped!</h2>
+<div id="latest"></div>
+</section>
+</main>
+<footer>
+<div class="pickup" id="pickup">
+<h2>How campus pickup works</h2>
+<ol>
+<li><strong>Find your favourite</strong>Choose your campus and add a student-made find to your cart.</li>
+<li><strong>Pick a time and place</strong>Suggest a spot on campus and a time that fits your class schedule.</li>
+<li><strong>Meet and pay</strong>Once the seller confirms by email, meet on campus and pay at pickup.</li>
+</ol>
+</div>
+<div class="footerBase">
+<div class="footerInner">
+<div class="footerIntro">
+<strong>Stockout!</strong>
+<p>Out of syllabus. In stock.</p>
+<button class="sellLink" onclick="sell()"><span>Sell on Stockout</span> ↗</button>
+</div>
+<div><h3>Explore</h3>
+<a href="#browse">Shop by category</a>
+<a href="#makers">Meet the makers</a>
+<a href="#budget" id="budgetLink">Finds under ₹200</a>
+</div>
+<div><h3>Shopping</h3>
+<button onclick="cartView()">Your cart</button>
+<button onclick="profile()">Account & orders</button>
+<a href="#pickup">Campus pickup</a>
+</div>
+<div class="footerEnd"><small>© Stockout! <span id="year"></span></small><button id="backTop">Back to top ↑</button></div>
+</div>
+</div>
+</footer>
+<dialog><button aria-label="Close" class="close" onclick="modal.close()">×</button><div id="body"></div><p role="alert" id="error"></p></dialog>
+<script>
+window.scrollTo(0,0)
+if(document.documentElement.classList.contains('intro')){
+document.body.inert=true
+function finishIntro(){
+  document.querySelector('#veil').remove()
+  document.body.inert=false
+  document.documentElement.classList.remove('intro')
+  window.scrollTo(0,0)
+}
+const reveal=document.querySelector('.handoff').getAnimations()[0]
+if(reveal)reveal.finished.then(finishIntro,finishIntro)
+else finishIntro()
+const brand=document.querySelector('#brand'),rect=brand.getBoundingClientRect()
+brand.animate([{transform:'translate('+ (innerWidth/2-rect.x-rect.width/2)+'px,'+(innerHeight/2-rect.y-rect.height/2)+'px) scale('+Math.min(3.6,innerWidth*.7/rect.width)+')'},{transform:'none'}],{delay:4040,duration:960,easing:'cubic-bezier(.45,0,.25,1)',fill:'backwards'})
+const bar=document.querySelector('.search'),button=bar.querySelector('.submitSearch')
+const glide='cubic-bezier(.18,.78,.2,1)'
+document.querySelectorAll('.heroLine').forEach((line,i)=>{
+  line.animate([
+    {transform:'translateY(110%)',clipPath:'inset(0 0 100%)'},
+    {transform:'translateY(0)',clipPath:'inset(0 0 -35%)'}
+  ],{duration:1100,delay:7200+i*130,easing:glide,fill:'backwards'})
+})
+document.querySelectorAll('.mascot,.center>p').forEach((el,i)=>{
+  el.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],
+    {duration:900,delay:7220+i*340,easing:glide,fill:'backwards'})
+})
+document.querySelector('.heroLine path').animate(
+  [{strokeDashoffset:1,opacity:0},{opacity:1,offset:.08},{strokeDashoffset:0}],
+  {delay:7880,duration:620,fill:'backwards',easing:glide})
+function glideFrames(){
+const box=bar.getBoundingClientRect(),icon=button.getBoundingClientRect()
+const dx=box.left+box.width/2-icon.left-icon.width/2
+const dy=box.top+box.height/2-icon.top-icon.height/2
+return [{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}]
+}
+const timing={delay:7530,duration:760,easing:'cubic-bezier(.65,0,.2,1)',fill:'backwards'}
+const entrance=[
+  bar.animate([
+    {clipPath:'inset(calc(50% - 28px) calc(50% - 28px) round 28px)'},
+    {clipPath:'inset(0px 0px round 28px)'}
+  ],timing),
+  button.animate(glideFrames(),timing),
+  ...Array.from(bar.querySelectorAll('#locationBtn,.queryField'),field=>
+    field.animate([{opacity:0,transform:'translateX(10px)'},{opacity:1,transform:'none'}],
+      {delay:7990,duration:310,easing:'ease-out',fill:'backwards'}))
+]
+function openSearch(){
+  entrance.forEach(animation=>{if(animation.playState!=='finished')animation.finish()})
+  bar.removeEventListener('focusin',openSearch)
+  bar.removeEventListener('pointerdown',startSearch)
+  window.removeEventListener('resize',resizeSearch)
+}
+function startSearch(event){
+  if(event.target.closest('#locationBtn'))return openSearch()
+  event.preventDefault()
+  openSearch()
+  document.querySelector('#query').focus()
+}
+bar.addEventListener('pointerdown',startSearch)
+bar.addEventListener('focusin',openSearch)
+function resizeSearch(){
+  if(!document.documentElement.classList.contains('intro'))return openSearch()
+  const effect=entrance[1].effect
+  effect.setKeyframes([])
+  effect.setKeyframes(glideFrames())
+}
+window.addEventListener('resize',resizeSearch)
+Promise.allSettled(entrance.map(animation=>animation.finished)).then(openSearch)
+}
+</script>
+</body></html>
+
+

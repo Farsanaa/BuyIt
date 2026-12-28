@@ -1,0 +1,59 @@
+  <!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Stockout!</title>
+<link rel="stylesheet" href="signin.css">
+<script src="signin.js" defer></script>
+</head>
+<body class="signin">
+<header>
+  <a href="/?shop" class="brand" aria-label="Stockout! home"><svg viewBox="0 0 287 72" aria-hidden="true"><defs><path id="letter-t" d="M54 4Q55 2 62 3L61 10 81 9Q85 9 83 13L61 14C58 39 57 64 63 63Q68 64 75 42L78 43C72 68 65 70 58 66Q48 61 51 15L48 15Q46 14 48 12L52 11Z"/><path id="letter-o" fill-rule="evenodd" d="M84 27C72 23 67 60 81 60Q96 60 93 37Q99 41 108 38L108 35Q99 39 89 29Q87 27 84 27ZM84 33C88 36 92 52 83 57Q78 56 84 33Z"/></defs><g>
+<g><path d="M38 19C52 -2 17 11 19 24C21 34 53 36 44 54C37 69 1 69 3 54C5 41 38 35 55 37L55 40C32 39 9 46 8 54C6 66 36 61 36 51C37 42 10 39 10 27C10 8 53 -9 46 14Q43 24 38 19Z"/></g>
+<g><use href="#letter-t"/></g>
+<g><use href="#letter-o"/></g>
+<g><path d="M127 29Q125 31 123 29C119 5 107 31 115 55Q121 71 135 34L138 36C131 56 125 68 113 61C97 52 101 16 118 17Q127 16 127 29Z"/></g>
+<g><path d="M135 5L143 4L141 30C161 1 175 33 144 43Q161 66 170 36L173 38C165 66 151 60 141 49L141 62L133 62Q131 27 135 5ZM141 39C158 34 161 11 149 26Q144 31 141 39Z" fill-rule="evenodd"/></g>
+<g><use href="#letter-o" x="93"/></g>
+<g><path d="M197 21L205 20Q200 86 219 24L226 23Q224 101 235 40L239 41C234 74 215 91 218 39C205 72 192 58 197 21Z"/></g>
+<g><use href="#letter-t" x="180"/></g>
+</g>
+<g class="exclamation">
+<path d="M271 6Q271 2 278 2Q284 2 283 7L274 45Q273 49 268 47Q266 46 267 42Z"/>
+<circle cx="269" cy="59" r="5.3"/>
+</g>
+</svg></a>
+  <a href="/?shop" class="back">← Back to shopping</a>
+</header>
+<main>
+  <div class="art" aria-hidden="true"></div>
+  <div class="hello" role="status"><span aria-hidden="true">Hey there!</span><span aria-hidden="true">Namaskaram!</span><span>Welcome back!</span></div>
+  <div class="panel">
+    <div class="switch" role="group" aria-label="Account options">
+      <button type="button" id="loginMode" aria-pressed="true">Log in</button>
+      <button type="button" id="toggle" aria-pressed="false">Sign up</button>
+    </div>
+    <h1>Sign in</h1>
+    <p id="reason">Welcome back to Stockout!</p>
+    <form>
+      <label for="email">College email</label>
+      <input id="email" name="email" type="email" placeholder="you@college.edu" autocomplete="username" required>
+      <label for="password">Password</label>
+      <div class="password">
+        <input id="password" name="password" type="password" minlength="8" placeholder="Enter your password" autocomplete="current-password" required>
+        <button id="visibility" type="button" aria-label="Show password">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>
+            <path class="slash" d="M3 3L21 21"/>
+          </svg>
+        </button>
+      </div>
+      <p id="error" role="alert"></p>
+      <button id="submit">Sign in</button>
+    </form>
+  </div>
+</main>
+
+</body>
+</html>
