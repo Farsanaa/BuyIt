@@ -1,0 +1,13 @@
+<div class="groups" aria-label="Categories">
+  {% for group, children in menus.items %}
+  <div class="group">
+    <a class="tab" href="?group={{ group|urlencode }}#picks" {% if group == current %}aria-current="true"{% endif %} {% if children %}aria-controls="group-{{ forloop.counter }}" aria-expanded="false"{% endif %}>{{ group }}</a>
+    {% if children %}
+    <div class="submenu" id="group-{{ forloop.counter }}" hidden>
+      <a href="?group={{ group|urlencode }}#picks">All {{ group|lower }}</a>
+      {% for child in children %}<a href="?group={{ group|urlencode }}&amp;sub={{ child|urlencode }}#picks" {% if child == sub %}aria-current="true"{% endif %}>{{ child }}</a>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>

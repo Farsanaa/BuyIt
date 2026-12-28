@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-in animation studio · Stockout!</title>
+<link rel="stylesheet" href="signin.css">
+<style>
+body{background:#f6f6f1;display:grid;grid-template-columns:260px 1fr;gap:20px;padding:20px;min-height:100dvh}
+aside{padding:10px;display:flex;flex-direction:column;gap:18px;min-width:0}
+aside a{font-size:14px}
+h2{margin:10px 0 0;font-size:29px;letter-spacing:-.06em}
+nav{display:grid;gap:5px}
+nav button{display:flex;align-items:center;gap:14px;padding:13px;border-radius:14px;font-size:14px;text-align:left}
+nav button span{font-size:12px;opacity:.62}
+nav button:hover{background:#e9eadf}
+nav [aria-pressed=true],nav [aria-pressed=true]:hover{color:#fff;background:#151711}
+nav [aria-pressed=true] span{color:#b2f639;opacity:1}
+.controls{display:flex;gap:7px}
+.controls button{background:white;padding:12px;border-radius:30px;flex:1;font-size:14px}
+.controls button:first-child{background:#b2f639}
+#stage{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;min-width:0;background:#b2f639;min-height:520px;container-type:size}
+main{position:absolute;inset:0;min-height:0;padding:72px 0 24px}
+header{--bar:clamp(56px,12cqh,96px)}
+.brand,.panel,.back{animation:none}
+.brand:after{display:none}
+.brand svg{width:clamp(86px,13cqw,140px)}
+.panel{width:min(390px,84cqw)}
+h1{font-size:min(10cqw,48px)}
+#reason{margin:12px 0 22px}
+#fx{position:absolute;inset:0;z-index:3;pointer-events:none;display:grid;place-items:center}
+#fx>*{position:absolute}
+#fx svg{overflow:visible}
+.symbol{width:min(32cqw,150px);fill:none;stroke:#151711;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
+.symbol *{transform-box:fill-box;transform-origin:center}
+.face{width:min(32cqw,132px)}
+#fx .word{width:min(68cqw,390px)}
+.word g{transform-box:fill-box;transform-origin:center}
+.flap{width:100%;height:50.2%;background:#b2f639}
+.top{top:0;border-bottom:1px dashed #28301660}
+.bottom{bottom:0;background:#a9ee32}
+.seal{border-radius:50%;background:#151711;color:#b2f639;padding:22px;font-size:25px;font-weight:800;letter-spacing:-.06em;rotate:-10deg}
+#fx .wave{width:100%;height:120%;top:0}
+#fx .cart{width:min(24cqw,108px)}
+#fx img{width:min(11cqw,50px);object-fit:contain;aspect-ratio:1}
+.greeting{font-size:min(10cqw,48px);font-weight:800;letter-spacing:-.065em;white-space:nowrap}
+@container (height < 630px){
+ header{--bar:58px}
+ #reason{margin:8px 0 14px;font-size:14px}
+ label{margin:12px 0 6px}
+ input,#submit{height:44px}
+ .switch,#submit{margin-top:16px}
+ h1{font-size:min(10cqw,38px)}
+}
+@media(max-width:800px){
+ body{display:flex;flex-direction:column;padding:10px;gap:10px}
+ aside{display:grid;grid-template-columns:1fr auto;padding:4px;gap:10px;align-items:center}
+ aside a{display:none}
+ h2{font-size:21px;margin:0}
+ nav{display:flex;overflow:auto;grid-column:1/-1;grid-row:2;scrollbar-width:none}
+ nav button{white-space:nowrap;gap:7px;padding:10px 12px;background:white;font-size:13px}
+ .controls button{font-size:12px;padding:10px;white-space:nowrap}
+ #stage{flex:1;min-height:460px;border-radius:20px}
+ .back{font-size:12px}
+}
+</style>
+</head>
+<body>
+<aside>
+<a href="/?shop">← Stockout!</a>
+<h2>Sign-in intros</h2>
+<nav aria-label="Animation styles"></nav>
+<div class="controls"><button id="replay">↻ Replay</button><button id="all">▶ Play all</button></div>
+</aside>
+<div id="stage"><div id="screen" inert></div><div id="fx" aria-hidden="true"></div></div>
+<script src="intros.js"></script>
+</body>
+</html>

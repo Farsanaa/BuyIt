@@ -1,0 +1,9 @@
+<section class="panel">
+  <h2>{{ order.seller.shop_name }}</h2>
+  <p class="muted">{{ order.order_number }} · {{ order.created_at|date:"j M Y, g:i A" }}</p>
+  {% if order.seller.phone %}<p>{{ order.seller.phone }}</p>{% endif %}
+  {% for item in order.items.all %}
+  <div class="line"><div>{{ item.product_name }}<small>{{ item.quantity }} × ₹{{ item.price }}</small></div><strong>₹{{ item.subtotal }}</strong></div>
+  {% endfor %}
+  <div class="line"><strong>Total</strong><strong>₹{{ order.total_amount }}</strong></div>
+</section>

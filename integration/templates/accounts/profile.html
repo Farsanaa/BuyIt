@@ -1,0 +1,16 @@
+{% extends "campus/base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<section class="narrow">
+  <div class="identity"><span class="initial">{{ user.full_name|first|upper }}</span><div><p>{{ user.get_user_type_display }}</p><h1>{{ user.full_name }}</h1></div></div>
+  <dl>
+    <dt>{% if student_details %}Admission number{% else %}User ID{% endif %}</dt><dd>{{ user.user_id }}</dd>
+    <dt>Contact</dt><dd>{{ user.contact }}</dd>
+    {% firstof student_details.date_of_birth teacher_details.date_of_birth staff_details.date_of_birth as dob %}
+    {% if dob %}<dt>Date of birth</dt><dd>{{ dob }}</dd>{% endif %}
+    {% if student_details or teacher_details %}<dt>Department</dt><dd>{% firstof student_details.department teacher_details.department %}</dd>{% endif %}
+    {% if student_details %}<dt>Class</dt><dd>{{ student_details.class_name }}</dd><dt>Expected graduation</dt><dd>{{ student_details.expected_graduation_date }}</dd>{% endif %}
+  </dl>
+  <div class="actions"><a class="btn" href="{% url 'edit_profile' %}">Edit profile</a><a class="btn secondary" href="{% url 'change_password' %}">Change password</a></div>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "campus/base.html" %}
+{% block title %}{% if form.instance.pk %}Edit shop{% else %}Open your shop{% endif %}{% endblock %}
+{% block content %}
+<div class="shop-setup">
+  <section>
+    <h1>{% if form.instance.pk %}Edit shop{% else %}Open your shop{% endif %}</h1>
+    <p class="shop-intro">{% if form.instance.pk %}Update what shoppers see on your profile.{% else %}Set up your campus storefront, then add your first product.{% endif %}</p>
+    <form method="post" class="shop-fields">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <label for="{{ form.shop_name.id_for_label }}">Shop name</label>
+      {{ form.shop_name }}{{ form.shop_name.errors }}
+      <label for="{{ form.description.id_for_label }}">Description <span>Optional</span></label>
+      {{ form.description }}{{ form.description.errors }}
+      <label for="{{ form.phone.id_for_label }}">Phone number <span>Optional</span></label>
+      {{ form.phone }}{{ form.phone.errors }}
+      <small>Anyone who visits your shop can see this number.</small>
+      <div class="actions">
+        <button class="btn">{% if form.instance.pk %}Save changes{% else %}Create shop{% endif %}<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <a href="{% if form.instance.pk %}{% url 'sellers:my_products' %}{% else %}{% url 'user_dashboard' %}{% endif %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+  <aside class="shop-preview" aria-label="Shop preview">
+    <p>Shop preview</p>
+    <div class="shop-sign">
+      <div class="awning" aria-hidden="true"></div>
+      <div class="shop-mark"><svg aria-hidden="true"><use href="#shop"/></svg></div>
+      <h2 data-preview="shop_name">Your shop name</h2>
+      <small>By {{ user.full_name }}</small>
+      <p data-preview="description">Your shop description will appear here.</p>
+      <span data-preview="phone" hidden></span>
+    </div>
+  </aside>
+</div>
+{% endblock %}
