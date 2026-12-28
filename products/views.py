@@ -161,6 +161,8 @@ def add_product(request):
     if request.method == 'POST':
 
         form = ProductForm(request.POST, request.FILES)
+        print("UPLOADED FILES:", request.FILES)
+        print("IMAGE LIST:", request.FILES.getlist('images'))
 
         if form.is_valid():
 
