@@ -27,3 +27,6 @@ media/
 
 integration/runtime/
 trial1/buyit.sqlite
+
+integration/demo/
+staticfiles/

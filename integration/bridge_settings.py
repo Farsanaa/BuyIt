@@ -20,6 +20,9 @@ MEDIA_URL = '/media/'
 STATIC_URL = '/static/'
 MIDDLEWARE.append('bridge_urls.MarketplaceGate')
 if DEMO:
+    DEBUG = True
+    SECURE_SSL_REDIRECT = SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = False
+    STORAGES["default"] = {"BACKEND": "django.core.files.storage.FileSystemStorage"}
     DATABASES = {'default': {'ENGINE':'django.db.backends.sqlite3','NAME':RUNTIME / 'demo.sqlite3'}}
 else:
     DATABASES['default']['OPTIONS']['connect_timeout'] = 6

@@ -29,7 +29,8 @@
     <div class="modal-header">
       <div>
         <h2 id="profile-title">Your profile</h2>
-        <p>Your preview profile and saved products are stored locally on this device.</p>
+        <p><a href="{% if user.is_authenticated %}{% url 'profile' %}{% else %}{% url 'login' %}{% endif %}">{% if user.is_authenticated %}Manage account{% else %}Sign in{% endif %}</a></p>
+        <p>Saved products and display preferences are stored on this device.</p>
       </div>
       <button type="button" class="close" aria-label="Close">×</button>
     </div>

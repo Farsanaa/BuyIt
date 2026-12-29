@@ -99,7 +99,7 @@ for (const opener of document.querySelectorAll("[data-open]")) {
         list.textContent = entries.length ? "" : "Tap a heart icon on any product to save it here.";
         for (const [id, name] of entries) {
           const link = document.createElement("a");
-          link.href = "/products/" + Number(id) + "/";
+          link.href = "/product/" + Number(id) + "/";
           const text = document.createElement("span");
           text.textContent = name;
           const arrow = document.createElement("span");

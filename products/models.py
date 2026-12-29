@@ -6,6 +6,9 @@ from django.core.validators import MinValueValidator
 
 # 1. Category Model
 class Category(models.Model):
+    parent = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="children"
+    )
 
     name = models.CharField(
         max_length=100,

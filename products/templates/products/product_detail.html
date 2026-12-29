@@ -135,7 +135,7 @@
             <div class="seller-card-head">
 
                 <div class="seller-avatar" aria-hidden="true">
-                    {{ product.seller.user.get_full_name|default:product.seller.user.username|slice:":1"|upper }}
+                    {{ product.seller.shop_name|slice:":1"|upper }}
                 </div>
 
                 <div>
@@ -144,7 +144,7 @@
                     </div>
 
                     <h3 style="font-size:15px">
-                        {{ product.seller.user.get_full_name|default:product.seller.user.username }}
+                        {{ product.seller.shop_name }}
                     </h3>
                 </div>
 

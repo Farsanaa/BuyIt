@@ -20,6 +20,10 @@ if __name__ == '__main__':
     call_command('check')
     if settings.DEMO:
         call_command('migrate', interactive=False, verbosity=0)
+        from products.models import Category
+        if not Category.objects.exists():
+            from catalog import seed_categories
+            seed_categories()
         print('Isolated local demo. Accounts are stored in integration only.')
     else:
         try:

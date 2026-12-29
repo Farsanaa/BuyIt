@@ -52,7 +52,7 @@ for (const button of document.querySelectorAll("[data-panel]")) {
   panel.querySelector(".close").onclick = () => panel.close();
 }
 
-const inventory = JSON.parse(document.querySelector("#cart-data").textContent);
+const inventory = JSON.parse(document.querySelector("#cart-data").textContent) || [];
 function renderCart() {
   const cart = readCart();
   const list = document.querySelector("#items");
@@ -73,12 +73,13 @@ function renderCart() {
       renderCart();
     };
     const photo = new Image();
-    photo.src = image;
+    if (image) photo.src = image;
     photo.alt = "";
     row.append(photo, name + " × " + cart[id], remove);
     list.append(row);
   }
   const badge = document.querySelector("nav sup");
+  if (!badge) return;
   badge.hidden = !count;
   badge.textContent = count;
   document.querySelector("#total").textContent = count ? "Total ₹" + total : "Your cart is empty.";

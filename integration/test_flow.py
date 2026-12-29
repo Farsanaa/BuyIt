@@ -18,6 +18,7 @@ with tempfile.TemporaryDirectory(dir=run.HERE) as tmp:
         return c.post('/accounts/'+path+'/',fields)
     assert b'Stockout!' in b''.join(c.get('/').streaming_content)
     assert c.post('/state',{},content_type='application/json').json()['products']
+    assert c.post('/payments/razorpay/webhook/', {}, content_type='application/json').status_code == 403
     assert c.get('/products/').url == '/accounts/login/'
     assert c.get('/signin.html',follow=True).status_code == 200
     def check_step(step):

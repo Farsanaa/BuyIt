@@ -9,6 +9,7 @@ class Order(models.Model):
 
     ORDER_STATUS = [
         ('pending', 'Pending'),
+        ('payment_review', 'Paid - inventory review required'),
         ('confirmed', 'Confirmed'),
         ('preparing', 'Preparing'),
         ('ready_for_pickup', 'Ready for Pickup'),

@@ -1,4 +1,6 @@
-import os, run, tempfile, subprocess, threading, secrets
+import os
+os.environ["BRIDGE_DEMO"] = "1"
+import run, tempfile, subprocess, threading, secrets
 from django.conf import settings
 from django.core.management import call_command
 from django.core.servers.basehttp import WSGIServer, WSGIRequestHandler, get_internal_wsgi_application
@@ -28,6 +30,11 @@ with tempfile.TemporaryDirectory(dir=run.HERE) as tmp:
     member.user_permissions.add(Permission.objects.get(codename='view_product'))
     html=c.get('/admin/').content
     assert b'/admin/products/product/' in html and b'/admin/accounts/user/' not in html and b'/admin/products/product/add/' not in html
+    if not (run.HERE / "check-admin.cjs").exists():
+        print("Browser checks skipped because check-admin.cjs is missing.")
+        from django.db import connections
+        connections.close_all()
+        raise SystemExit(0)
     with WSGIServer(('127.0.0.1',8197),WSGIRequestHandler) as server:
         server.set_app(StaticFilesHandler(get_internal_wsgi_application()))
         threading.Thread(target=server.serve_forever,daemon=True).start()

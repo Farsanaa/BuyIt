@@ -284,14 +284,17 @@ def checkout(request, order_id):
 # 6. Cancel Order
 @login_required
 @require_POST
+@transaction.atomic
 def cancel_order(request, pk):
     order = get_object_or_404(
-        Order,
+        Order.objects.select_for_update(),
         pk=pk,
         buyer=request.user
     )
 
-    if order.status == 'pending':
+    if order.payments.filter(razorpay_order_id__isnull=False, status='pending').exists():
+        messages.warning(request, "Payment is in progress. Contact support to cancel this order.")
+    elif order.status == 'pending':
         order.status = 'cancelled'
         order.save(
             update_fields=['status', 'updated_at']

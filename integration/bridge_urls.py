@@ -64,6 +64,8 @@ class MarketplaceGate:
         return response
 
     def process_view(self, request, view, args, kwargs):
+        if request.resolver_match.view_name == 'payments:razorpay_webhook':
+            return None  # Public endpoint authenticates the raw body with its own signature.
         if request.resolver_match.namespace in ('products','orders','sellers','payments') and not request.user.is_authenticated:
             return redirect('login')
         if request.method == 'POST' and request.resolver_match.view_name in ('products:add_product','products:edit_product'):

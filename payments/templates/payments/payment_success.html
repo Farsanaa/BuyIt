@@ -9,9 +9,12 @@
 
     <h1>Payment Successful!</h1>
 
+    {% if payment.razorpay_order_id %}<p>Razorpay reference {{ payment.transaction_reference }}</p>{% else %}
     <p>Your demo payment has been completed successfully.</p>
     <p><strong>Note:</strong> This is a simulated payment. No real money was transferred.</p>
 
+    {% endif %}
+    {% if order.status == "payment_review" %}<p>Payment received. Please contact the seller about stock before collecting your order.</p>{% endif %}
     <section>
         <h2>Payment Receipt</h2>
 

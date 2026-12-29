@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}Campus picks{% endblock %} · Stockout!</title>
   <link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{% static 'stockout/campus.css' %}">
-  <script defer src="{% static 'stockout/campus.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'stockout/campus.css' %}?v=2">
+  <script defer src="{% static 'stockout/campus.js' %}?v=2"></script>
 </head>
 <body data-active="{{ active_section }}">
 <div id="page-loader" role="status" aria-label="Loading" hidden><i></i><i></i><i></i></div>
@@ -75,6 +75,30 @@
   {% for message in messages %}<p class="message {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
   {% block content %}{% endblock %}
 </main>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+      <strong>Stockout!</strong>
+      <p>Unique products, crafts, and services made by students on your campus.</p>
+    </div>
+    <div class="site-footer-col">
+      <h3>Explore</h3>
+      <a href="{% url 'user_dashboard' %}">Home</a>
+      <a href="{% url 'products:product_list' %}">All listings</a>
+      <a href="{% url 'products:cart' %}">My cart</a>
+      <a href="{% url 'orders:my_orders' %}">My orders</a>
+    </div>
+    <div class="site-footer-col">
+      <h3>Campus</h3>
+      <a href="{% if has_shop %}{% url 'sellers:my_products' %}{% else %}{% url 'sellers:become_seller' %}{% endif %}">Sell on Stockout</a>
+      <a href="{% url 'profile' %}">My profile</a>
+    </div>
+  </div>
+  <div class="site-footer-end">
+    <span>© {% now "Y" %} Stockout!</span>
+    <span>Student Marketplace</span>
+  </div>
+</footer>
 <p id="feedback" role="status"></p>
 <dialog id="bag" aria-label="Shopping cart">
   <div class="bag-head"><button type="button" aria-label="Close cart" data-close-cart autofocus><svg><use href="#arrow"/></svg></button><h2>My cart</h2><span></span></div>

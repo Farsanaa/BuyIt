@@ -1,9 +1,6 @@
 """Use BuyIt's categories for product assignments and local IDs for nesting."""
-from contextlib import closing, contextmanager
-import sqlite3
 
 from django import forms
-from django.conf import settings
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
@@ -15,22 +12,14 @@ from products.admin import CategoryAdmin
 from products.models import Category
 
 
-@contextmanager
-def hierarchy():
-    with closing(sqlite3.connect(settings.RUNTIME / 'categories.sqlite3')) as db, db:
-        db.execute('CREATE TABLE IF NOT EXISTS links (child INTEGER PRIMARY KEY, parent INTEGER NOT NULL)')
-        yield db
-
-
 def parents():
-    with hierarchy() as db:
-        return dict(db.execute('SELECT child, parent FROM links'))
+    return dict(Category.objects.filter(parent__isnull=False).values_list("pk", "parent_id"))
 
 
 def seed_categories():
     """One-time import for a new integration installation."""
     from campus import GROUPS
-    with hierarchy() as db, transaction.atomic():
+    with transaction.atomic():
         rows = {c.name.casefold(): c for c in Category.objects.all()}
         def ensure(name):
             if name.casefold() not in rows:
@@ -39,7 +28,7 @@ def seed_categories():
         for name, children in GROUPS.items():
             root = ensure(name)
             for child in children:
-                db.execute('INSERT OR IGNORE INTO links VALUES (?, ?)', (ensure(child).pk, root.pk))
+                Category.objects.filter(pk=ensure(child).pk, parent=None).update(parent=root)
 
 
 def category_tree(include_inactive=False):
@@ -142,32 +131,6 @@ class CampusCategoryAdmin(CategoryAdmin):
                        target_id=int(target) if target.isdecimal() and len(target)<=18 else None)
         return TemplateResponse(request, 'admin/category_groups.html', context)
 
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        parent = form.cleaned_data['parent']
-        def update():
-            with hierarchy() as db:
-                db.execute('DELETE FROM links WHERE child=?', (obj.pk,))
-                if parent:
-                    db.execute('INSERT INTO links VALUES (?, ?)', (obj.pk, parent.pk))
-        transaction.on_commit(update)
-
     def has_delete_permission(self, request, obj=None):
         return super().has_delete_permission(request, obj) and (
             obj is None or obj.pk not in parents().values())
-
-    def delete_queryset(self, request, queryset):
-        keys = list(queryset.values_list('pk', flat=True))
-        super().delete_queryset(request, queryset)
-        self.unlink(keys)
-
-    def delete_model(self, request, obj):
-        key = obj.pk
-        super().delete_model(request, obj)
-        self.unlink([key])
-
-    def unlink(self, keys):
-        def remove():
-            with hierarchy() as db:
-                db.executemany('DELETE FROM links WHERE child=?', [(key,) for key in keys])
-        transaction.on_commit(remove)

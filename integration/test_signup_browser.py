@@ -1,4 +1,8 @@
+import os
+os.environ["BRIDGE_DEMO"] = "1"
 import run, tempfile, subprocess, threading
+if not (run.HERE / "check-signup.cjs").exists():
+    raise SystemExit("Missing check-signup.cjs. Run integration/test_flow.py for form checks.")
 from django.conf import settings
 from django.core.management import call_command
 from django.core.servers.basehttp import WSGIServer, WSGIRequestHandler, get_internal_wsgi_application

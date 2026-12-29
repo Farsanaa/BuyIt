@@ -27,12 +27,18 @@
       {% for item in products %}
         <article data-category="{{ item.categories.first.name }}" data-id="{{ item.pk }}" {% if forloop.counter > 6 %}hidden{% endif %}>
           <a href="{% url 'products:product_detail' item.pk %}">
-            <img src="{{ item.images.first.image.url }}" alt="">
+            {% if item.images.first %}<img src="{{ item.images.first.image.url }}" alt="">{% else %}<div class="product-placeholder">No photo</div>{% endif %}
             <h3 class="product-title" title="{{ item.name }}">{{ item.name }}</h3>
             <strong>₹{{ item.price }}</strong>
           </a>
-          <button class="circle heart" data-id="{{ item.pk }}" aria-label="Save {{ item.name }}"><svg><use href="#heart"/></svg></button>
+          <button class="circle heart" data-id="{{ item.pk }}" data-name="{{ item.name }}" aria-label="Save {{ item.name }}"><svg><use href="#heart"/></svg></button>
+          {% if user.is_authenticated %}
+          <form method="post" action="{% url 'products:add_to_cart' item.pk %}">{% csrf_token %}
+            <button class="circle add" aria-label="Add {{ item.name }} to cart"><svg><use href="#plus"/></svg></button>
+          </form>
+          {% else %}
           <button class="circle add" data-add="{{ item.pk }}" aria-label="Add {{ item.name }} to cart"><svg><use href="#plus"/></svg></button>
+          {% endif %}
         </article>
       {% endfor %}
     </div>

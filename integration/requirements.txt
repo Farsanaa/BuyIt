@@ -1,4 +1,1 @@
-Django==6.0.4
-Pillow>=12
-python-dotenv==1.2.5
-psycopg2-binary==2.9.13
+-r ../requirements.txt

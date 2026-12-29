@@ -71,7 +71,7 @@
         </div>
         <div class="product-body">
           <h3 class="product-title">{{ product.name }}</h3>
-          <div class="product-seller">by {{ product.seller.user.get_full_name|default:product.seller.user.username }}</div>
+          <div class="product-seller">by {{ product.seller.shop_name }}</div>
           <div class="product-footer">
             <span class="product-price">₹{{ product.price }}</span>
             <span class="product-link-cue">Open <svg class="icon icon-sm"><use href="#icon-chevron-right"/></svg></span>
@@ -91,11 +91,11 @@
 {% if is_paginated %}
   <div style="display:flex;justify-content:center;align-items:center;gap:14px;margin-top:28px">
     {% if page_obj.has_previous %}
-      <a class="btn btn-outline btn-sm" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+      <a class="btn btn-outline btn-sm" href="{% querystring page=page_obj.previous_page_number %}">Previous</a>
     {% endif %}
     <span class="muted" style="font-size:13px">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
     {% if page_obj.has_next %}
-      <a class="btn btn-sm" href="?page={{ page_obj.next_page_number }}">Next</a>
+      <a class="btn btn-sm" href="{% querystring page=page_obj.next_page_number %}">Next</a>
     {% endif %}
   </div>
 {% endif %}

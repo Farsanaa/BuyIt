@@ -47,6 +47,7 @@ def _product_listing(request):
         products = products.filter(
             Q(name__icontains=query) |
             Q(description__icontains=query) |
+            Q(seller__shop_name__icontains=query) |
             Q(categories__name__icontains=query)
         )
 
@@ -55,6 +56,10 @@ def _product_listing(request):
 
     selected_category = None
 
+    if category_id and (not category_id.isascii() or not category_id.isdecimal()
+                        or len(category_id) > 18):
+        from django.http import Http404
+        raise Http404("Invalid category")
     if category_id:
         selected_category = Category.objects.filter(
             pk=category_id,
@@ -156,7 +161,7 @@ def add_product(request):
             request,
             "Please create an active seller profile before adding products."
         )
-        return redirect('products:home')
+        return redirect('sellers:become_seller')
 
     if request.method == 'POST':
 
@@ -177,7 +182,7 @@ def add_product(request):
                 product.save()
                 form.save_m2m()
 
-                for image in request.FILES.getlist('images'):
+                for image in form.cleaned_data['images']:
                     ProductImage.objects.create(
                         product=product,
                         image=image
@@ -235,7 +240,7 @@ def edit_product(request, pk):
                 updated_product.save()
                 form.save_m2m()
 
-                for image in request.FILES.getlist('images'):
+                for image in form.cleaned_data['images']:
                     ProductImage.objects.create(
                         product=updated_product,
                         image=image
@@ -315,6 +320,7 @@ def search_results(request):
 # 10. Add Product to Cart
 @login_required
 @require_POST
+@transaction.atomic
 def add_to_cart(request, pk):
     product = get_object_or_404(
         Product,
@@ -327,7 +333,7 @@ def add_to_cart(request, pk):
         messages.error(request, "This product is out of stock.")
         return redirect('products:product_detail', pk=pk)
 
-    cart, created = Cart.objects.get_or_create(
+    cart, created = Cart.objects.select_for_update().get_or_create(
         user=request.user
     )
 

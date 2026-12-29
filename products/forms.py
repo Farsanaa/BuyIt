@@ -5,6 +5,13 @@ from .models import Product
 
 class ProductForm(forms.ModelForm):
 
+    def clean(self):
+        data = super().clean()
+        photos = self.files.getlist("images") if hasattr(self.files, "getlist") else []
+        field = forms.ImageField()
+        data["images"] = [field.clean(photo) for photo in photos]
+        return data
+
     class Meta:
         model = Product
 

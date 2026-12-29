@@ -1,4 +1,6 @@
 
+from django.conf import settings
+from .razorpay import checkout
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -44,6 +46,9 @@ def payment(request, order_id):
             'orders:checkout',
             order_id=order.pk
         )
+
+    if not settings.DEMO:
+        return checkout(request, order)
 
     # Handle simulated payment success or failure
     if request.method == 'POST' and request.POST.get('action') in ['success', 'failed']:

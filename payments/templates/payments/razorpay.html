@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout | BuyIt</title>
+<style>
+body{font:1rem system-ui;background:#f6f6ef;color:#182919;margin:0}
+main{max-width:26rem;margin:10vh auto;background:white;padding:2rem;border-radius:1.5rem}
+button{font:inherit;font-weight:650;border:0;padding:1rem 2rem;background:#d4ff69;border-radius:3rem;cursor:pointer}
+a{color:inherit}h1{font-size:2rem}small{display:block;margin-top:1rem}
+</style></head>
+<body><main>
+<a href="{% url 'orders:order_detail' order.pk %}">← Order details</a>
+<h1>{{ order.seller.shop_name }}</h1>
+<p>{{ order.order_number }}</p>
+<h2>INR {{ order.total_amount }}</h2>
+{% if options %}
+{{ options|json_script:"options" }}
+<form id="verify" method="post">{% csrf_token %}<input type="hidden" name="action" value="verify"></form>
+<button id="pay">Pay with Razorpay</button>
+<small id="notice" aria-live="polite"></small>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const options = JSON.parse(document.getElementById("options").textContent);
+options.handler = result => {
+  const form = document.getElementById("verify");
+  for (const name of ["razorpay_order_id", "razorpay_payment_id", "razorpay_signature"]) {
+    const input = document.createElement("input");
+    input.type = "hidden"; input.name = name; input.value = result[name]; form.append(input);
+  }
+  form.submit();
+};
+document.getElementById("pay").onclick = () => {
+  if (window.Razorpay) new Razorpay(options).open();
+  else document.getElementById("notice").textContent = "Checkout could not load. Refresh to retry.";
+};
+</script>
+{% else %}
+<form method="post">{% csrf_token %}<button name="action" value="start">Continue to Razorpay</button></form>
+{% endif %}
+{% if options.key|slice:":9" == "rzp_test_" %}<small>Test mode. No real charge.</small>{% endif %}
+</main></body></html>

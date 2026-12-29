@@ -19,7 +19,7 @@
         </div>
         <div class="product-body">
           <h3 class="product-title">{{ product.name }}</h3>
-          <div class="product-seller">by {{ product.seller.user.get_full_name|default:product.seller.user.username }}</div>
+          <div class="product-seller">by {{ product.seller.shop_name }}</div>
           <div class="product-footer">
             <span class="product-price">₹{{ product.price }}</span>
             <span class="product-link-cue">Open <svg class="icon icon-sm"><use href="#icon-chevron-right"/></svg></span>

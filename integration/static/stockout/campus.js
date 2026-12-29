@@ -364,3 +364,34 @@ window.addEventListener('click', event => {
 window.addEventListener('submit', event => {
   if (!event.defaultPrevented) startLoading()
 })
+
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  document.documentElement.classList.add('js-anim')
+  const curtainSelectors = '.hero h1,.hero p,.shop-setup h1,.shop-intro,.shop-heading h1,.banner h1,.narrow h1,main>h1,.heading h1,.heading h2,.detail h1'
+  const popSelectors = '.grid article,.featured-shop,.pickup,.panel,.narrow,.banner,.shop-preview,.shop-empty,.site-footer-inner>div'
+  const targets = []
+  for (const el of document.querySelectorAll(curtainSelectors)) {
+    if (el.closest('#inline-search,#bag')) continue
+    el.dataset.reveal = 'curtain'
+    targets.push(el)
+  }
+  for (const el of document.querySelectorAll(popSelectors)) {
+    if (el.closest('#inline-search,#bag')) continue
+    if (!el.dataset.reveal) el.dataset.reveal = 'pop'
+    if (el.matches('.grid article,.site-footer-inner>div')) {
+      const siblingIndex = Array.from(el.parentElement.children).indexOf(el)
+      el.style.setProperty('--d', Math.min(siblingIndex, 7) * 55 + 'ms')
+    }
+    targets.push(el)
+  }
+  const revealObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      entry.target.classList.add('is-visible')
+      revealObserver.unobserve(entry.target)
+    }
+  }, {rootMargin: '0px 0px -16px 0px', threshold: 0.04})
+  requestAnimationFrame(() => {
+    for (const el of targets) revealObserver.observe(el)
+  })
+}

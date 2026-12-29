@@ -6,6 +6,8 @@ from django.core.validators import MinValueValidator
 class Payment(models.Model):
 
     PAYMENT_METHODS = [
+        ('razorpay', 'Razorpay'),
+        ('wallet', 'Wallet'),
         ('upi', 'UPI'),
         ('card', 'Debit/Credit Card'),
         ('netbanking', 'Net Banking'),
@@ -16,6 +18,8 @@ class Payment(models.Model):
         ('success', 'Success'),
         ('failed', 'Failed'),
     ]
+
+    razorpay_order_id = models.CharField(max_length=100, null=True, blank=True, unique=True)
 
     order = models.ForeignKey(
         'orders.Order',
