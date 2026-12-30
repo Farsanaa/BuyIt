@@ -1,4 +1,3 @@
-
 # Python cache files
 __pycache__/
 *.py[cod]
@@ -14,7 +13,7 @@ env/
 
 # Environment variables
 .env
-
+.env.example
 # Django database (local development)
 db.sqlite3
 
