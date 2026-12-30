@@ -26,8 +26,14 @@ def execute(args, execute_from_command_line):
         # debug error pages off when the developer has DEBUG disabled.
         from django.contrib.staticfiles.management.commands.runserver import Command
         parser = Command().create_parser('manage.py', 'runserver')
-        address = parser.parse_args(args[1:]).addrport or ''
-        if not address or address.isdecimal() or address.rpartition(':')[0] in (
+        options = parser.parse_args(args[1:])
+        address = options.addrport
+        if not address:
+            # Bind port zero directly. The OS reserves an available port in
+            # the same operation, and Django prints the actual URL on bind.
+            address = '[::1]:0' if options.use_ipv6 else '127.0.0.1:0'
+            args.append(address)
+        if address.isdecimal() or address.rpartition(':')[0] in (
             '127.0.0.1', '[::1]', 'localhost'
         ):
             from django.conf import settings

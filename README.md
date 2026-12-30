@@ -40,7 +40,7 @@ python manage.py check
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/. Local runserver accepts HTTP on loopback even with DJANGO_DEBUG=false. If the browser cached an HTTPS redirect, use a fresh private window or run python manage.py runserver 8001 and open http://127.0.0.1:8001/. Stop with Ctrl+C. Restart after source changes. The equivalent `python -B integration/run.py` invokes the same CLI in the active interpreter. Run one at a time. The development server is for localhost only.
+Open the exact **http://127.0.0.1:PORT/** link printed after "Starting development server at". The default command asks the operating system for a free port, so the link can change on restart. Each teammate opens their own local link. Local HTTP works even with DJANGO_DEBUG=false. If a browser forces HTTPS, allow HTTP for this loopback address only. For a fixed port, use `python manage.py runserver 8000` when 8000 is available. Stop with Ctrl+C. Restart after source changes. The equivalent `python -B integration/run.py` invokes the same CLI in the active interpreter. Run one at a time. The development server is for localhost only.
 
 ## Architecture
 
