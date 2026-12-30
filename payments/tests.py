@@ -10,7 +10,7 @@ from products.models import Product
 from sellers.models import SellerProfile
 
 
-@override_settings(RAZORPAY_KEY_ID="rzp_test_sample", RAZORPAY_KEY_SECRET="test",
+@override_settings(DEMO=False, RAZORPAY_KEY_ID="rzp_test_sample", RAZORPAY_KEY_SECRET="test",
                    RAZORPAY_WEBHOOK_SECRET="hook")
 class RazorpayTests(TestCase):
     def setUp(self):

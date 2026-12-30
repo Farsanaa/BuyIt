@@ -1,0 +1,57 @@
+{% extends "accounts/signup_base.html" %}
+{% block heading %}Create Your Account{% endblock %}
+{% block subtitle %}{% endblock %}
+{% block form %}
+    <form class="registration" method="POST" action="{% url 'register' %}">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div>
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+        <div>
+            <label for="{{ form.full_name.id_for_label }}">
+                Name
+            </label>
+            {{ form.full_name }}
+            {% for error in form.full_name.errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+        <div>
+            <label for="{{ form.contact.id_for_label }}">
+                Email/Phone Number
+            </label>
+            {{ form.contact }}
+            {% for error in form.contact.errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+        <div>
+            <label class="category-label" for="{{ form.user_type.id_for_label }}">Category</label>
+            {{ form.user_type }}
+            {% for error in form.user_type.errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+        {% include "accounts/signup_actions.html" with caption="Next" %}
+    </form>
+    <script>
+      const emptyCategory = document.querySelector('select[name="user_type"] option[value=""]')
+      if (emptyCategory) {
+        emptyCategory.textContent = 'Select a category'
+        emptyCategory.disabled = true
+        emptyCategory.hidden = true
+      }
+      if (CSS.supports('appearance', 'base-select')) {
+        document.querySelectorAll('.registration option:not([hidden])').forEach(option => {
+          const label = document.createElement('span')
+          label.textContent = option.textContent
+          option.replaceChildren(label)
+        })
+      }
+    </script>
+{% endblock %}
+
+
+

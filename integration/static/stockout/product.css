@@ -1,0 +1,134 @@
+.listing .feature{width:100%;background:#f5f6f2}
+.listing .feature img{object-fit:cover;background:inherit}
+.listing .thumbs button{border-radius:14px}
+.listing .thumbs button:is(:focus,:hover){outline:2px solid var(--ink);outline-offset:3px}
+.listing{gap:clamp(28px,7vw,100px)}
+.listing .detail{padding:0}
+.listing .detail h1{font-size:clamp(30px,3.2vw,45px);letter-spacing:-.05em}
+.maker-link{display:inline-block;margin:7px 0 0;font-size:17px;font-weight:450;color:#656860}
+.maker-link:hover,.price-row a:hover{text-decoration:underline;text-underline-offset:4px}
+.price-row,.review-entry{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.price-row{margin:18px 0;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.price-row strong{color:#4b7412;font-size:29px;letter-spacing:-.04em}
+.listing .btn.buy-now{background:linear-gradient(112deg,#dcff77,#a5f538 55%,#72dd41);color:#142004;gap:9px}
+.listing .buy-now svg{width:19px;height:19px}
+.low-stock{color:#ba3525;font-size:14px;font-weight:650}
+.price-row a,.review-entry small,.customize p,.thread-link p{font-size:14px;color:#61645d}
+.listing .actions{margin:20px 0 16px}
+.listing .actions .btn{padding-inline:26px;min-height:49px}
+.message-seller{display:inline-flex;align-items:center;gap:9px;border:1px solid #dfe2d9;padding:11px 19px;border-radius:32px;font-size:14px;font-weight:700;background:white}
+.message-seller:hover{background:#efffd1}
+@media(min-width:901px){
+ .listing .detail{display:flow-root}
+ .listing .actions:has(+.message-seller){display:inline-flex;margin-right:10px;vertical-align:middle}
+ .message-seller{vertical-align:middle}
+}
+.customize form,#reviews form{margin-top:17px}
+.customize label,#reviews label{font-size:14px;font-weight:650}
+:is(.customize,#reviews,.mailbox) textarea{display:block;width:100%;font:inherit;background:white;padding:13px 15px;border-radius:14px;border:1px solid #dfe2d9;resize:vertical;margin:9px 0 14px}
+.description{margin-top:26px;border-top:1px solid var(--line);padding-top:4px}
+.description h2{font-size:19px;letter-spacing:-.035em;margin:17px 0 12px}
+.description .copy,.review-entry p{line-height:1.7;font-weight:450;color:#383b34}
+.description small,.thread-link small{background:#e9ffc5;border-radius:20px;padding:5px 10px;font-weight:650}
+#reviews{scroll-margin-top:130px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6%;margin:48px 0;padding:36px 0;border-block:1px solid var(--line)}
+#reviews h2,.more-shop h2{font-size:clamp(23px,2.5vw,34px);letter-spacing:-.05em;margin:0 0 12px}
+.review-entry{padding:16px 0}
+.review-entry+.review-entry{border-top:1px solid var(--line)}
+.review-entry b{margin-left:auto}
+.review-entry p{width:100%;margin:0}
+.more-shop .heading{flex-wrap:wrap;margin-bottom:16px}
+.discussion{display:grid;grid-template-columns:2fr 3fr;gap:6%;padding-bottom:36px;margin-bottom:36px;border-bottom:1px solid var(--line)}
+.discussion,.comment-entry{scroll-margin-top:150px}
+.discussion h2{display:flex;align-items:center;gap:10px;font-size:clamp(23px,2.5vw,34px);letter-spacing:-.05em;margin:0}
+.discussion h2 small{display:inline-flex;justify-content:center;min-width:26px;padding:5px 8px;border-radius:18px;background:#effadf}
+.discussion small,.comment-entry time{font-size:13px;color:#64665e;letter-spacing:0}
+.comment-box{display:grid;gap:10px;margin-bottom:22px}
+.comment-box textarea{width:100%;resize:vertical;font:inherit;border-radius:18px;border:1px solid var(--line);padding:16px;background:#fafbf8}
+.comment-box button{justify-self:end}
+.comment-entry{border-top:1px solid var(--line);padding:18px 0;overflow-wrap:anywhere}
+.comment-entry time{margin-left:12px}
+.comment-entry p{line-height:1.6;margin:8px 0}
+.comment-entry button{font-size:13px;color:#796061}
+body:has(.mail-layout){background:radial-gradient(ellipse at 92% 15%,#f0f9e2,transparent 48%),#f5f6f4}
+.mail-layout{display:grid;grid-template-columns:clamp(258px,var(--contacts,34%),48%) 20px minmax(0,1fr);height:clamp(480px,calc(100dvh - 142px),880px);margin:24px auto 0}
+.mail-layout>section,.contacts{border:1px solid #fff;border-radius:26px;box-shadow:0 8px 30px #28331a08;min-width:0;min-height:0;background:#ffffffd9;padding:clamp(16px,2vw,28px)}
+.contacts{display:flex;flex-direction:column}
+.mail-layout h2,.chat-head h1{font-size:24px;letter-spacing:-.05em;margin:0}
+.contact-search{display:flex;align-items:center;gap:10px;margin:18px 0;padding:12px 14px;background:#f3f5f1;border-radius:25px;color:#71796a}
+.contact-search svg{width:17px;height:17px}
+.contact-search input{width:100%;min-width:0;font-size:14px}
+#thread-list{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;min-height:0}
+.thread-link{display:grid;grid-template-columns:40px minmax(0,1fr);gap:3px 12px;align-items:center;padding:16px 12px;border-radius:18px;transition:background .2s}
+.thread-link+.thread-link{margin-top:4px}
+.thread-link[hidden]{display:none}
+.thread-link:hover{background:#f4f6f2}
+.thread-link[aria-current]{background:linear-gradient(115deg,#efffd9,#ddffa7)}
+.thread-link:focus-visible{outline-offset:-2px}
+.thread-link i,.chat-head i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;grid-row:1/4;background:#1a1d16;color:#cbff71;font-style:normal;font-weight:750}
+.thread-link :is(strong,p,span){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;grid-column:2;margin:0}
+.thread-link strong{position:relative;padding-right:18px}
+.thread-link strong small{position:absolute;top:7px;right:2px;width:9px;height:9px;border-radius:50%;padding:0;background:#53b20e}
+.thread-link span{font-size:12px;font-weight:650}
+.thread-link p{font-size:13px}
+.divider{display:grid;place-items:center;cursor:col-resize;touch-action:none}
+.mail-layout .divider:focus-visible{outline:none}
+.divider:focus-visible::after{outline:2px solid #25311a;outline-offset:3px}
+@media(min-width:761px) and (prefers-reduced-motion:no-preference){
+ .mail-layout:not(.dragging){transition:grid-template-columns .2s ease-out}
+}
+.divider::after{content:'';width:4px;height:48px;border-radius:8px;background:#cdd3c7;transition:background .2s}
+.divider:is(:hover,:focus-visible)::after,.dragging .divider::after{background:#669818}
+.dragging{user-select:none}
+.choose-chat{display:grid;justify-items:center;align-content:center;text-align:center}
+.choose-chat svg{width:52px;height:52px;padding:13px;border-radius:18px;background:#ceff78;margin-bottom:20px}
+.choose-chat p{margin:7px 0}
+.mail-layout .chat-room{display:flex;flex-direction:column;background:radial-gradient(ellipse at 90% 50%,#effbdc,transparent 63%),linear-gradient(145deg,#fff,#f8faf5)}
+.notes{overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;scrollbar-width:thin;margin:18px 0 4px;padding:14px 6px;border-top:1px solid var(--line)}
+.mail-layout .chat-room{background:#fff}
+.notes [data-id]{position:relative;width:fit-content;white-space:pre-wrap;overflow-wrap:anywhere;max-width:78%;padding:9px 15px;margin:10px 2px;background:#ededf1;border-radius:20px;line-height:1.35}
+.notes .mine{margin-left:auto;background:#086bda;color:white}
+.notes [data-id]::after{content:'';position:absolute;bottom:0;left:-5px;width:15px;height:16px;background:inherit;clip-path:path('M 6 0 H 15 V 11 Q 10 16 0 16 Q 7 13 6 0')}
+.notes .mine::after{left:auto;right:-5px;transform:scaleX(-1)}
+.notes small{display:block;margin-top:3px;font-size:11px;opacity:.86}
+.seller-reply{margin:14px 0 10px 14px;border-left:3px solid #ade84b;padding-left:16px;scroll-margin-top:150px}
+.seller-reply small{color:#476814}
+.reply-box summary{cursor:pointer;font-weight:650;font-size:14px;width:max-content;margin:12px 0}
+.reply-box .comment-box .btn{color:white;background:#181a14;padding:12px 20px;border-radius:28px}
+#discussion-alerts a{overflow-wrap:anywhere}
+#bell.new-discussion::before{content:"";position:absolute;right:9px;top:8px;width:8px;height:8px;background:var(--lime);border:1px solid white;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){
+ .notes [data-id]:last-child,.chat-room{animation:conversation-in .32s ease-out}
+ @keyframes conversation-in{from{opacity:0;translate:0 6px}}
+}
+#bell.new-chat::before{content:"";position:absolute;right:9px;top:8px;width:8px;height:8px;background:var(--lime);border:1px solid white;border-radius:50%}
+#chat-alert{position:fixed;right:4%;bottom:24px;z-index:50;color:white;background:var(--ink);border-radius:28px;padding:8px 12px 8px 20px;font-size:14px;font-weight:650}
+#chat-alert{max-width:min(92vw,420px);overflow-wrap:anywhere}
+#chat-alert button{margin-left:12px;color:var(--lime);font-size:20px;width:30px}
+.chat-head{display:flex;gap:16px;align-items:center}
+.chat-head>a{display:grid;place-items:center;rotate:180deg;background:#f4f6ef;width:42px;height:42px;border-radius:50%;flex:none}
+.chat-head .maker-link{font-size:14px;margin-top:3px}
+.notes>p{max-width:38ch;text-align:center;margin:12vh auto;font-size:14px}
+#chat-status{font-size:13px;color:#8c3810;margin:4px 0}
+#composer{display:flex;align-items:center;gap:10px;padding:8px 0 0}
+#composer textarea{margin:0;border-radius:26px;border:1px solid #bbc0b6;padding:13px 20px;font-size:16px;resize:none;field-sizing:content;max-height:135px}
+#composer button{border-radius:50%;width:48px;height:48px;flex:none;background:var(--ink);color:var(--lime)}
+#composer button:disabled{opacity:.5}
+@media(max-width:700px){
+ #reviews{grid-template-columns:1fr;gap:15px;padding:24px 0;margin:26px 0}
+ .listing .actions{gap:8px}
+ .listing .actions .btn{padding-inline:10px}
+ .listing .actions form{flex:1}
+ .listing .actions .btn{width:100%}
+ .message-seller{width:100%;justify-content:center}
+ .discussion{grid-template-columns:1fr;gap:14px}
+}
+@media(min-width:761px){.chat-head>a{display:none}}
+@media(max-width:760px){
+ .mail-layout{grid-template-columns:minmax(0,1fr);height:max(360px,calc(100dvh - 166px));margin-top:12px}
+ .divider,.mail-layout .choose-chat,.has-chat .contacts,.chat-head i{display:none}
+ .chat-head h1{font-size:20px}
+}
+.comment-entry{background:#f5f6f3;border:0;border-radius:20px 20px 20px 5px;padding:16px 18px;margin-bottom:14px}
+.comment-entry .seller-reply{background:#e5f9c7;border:0;border-radius:18px 18px 5px 18px;margin:14px 0 0 8px;padding:12px 15px}
+.comment-entry .seller-reply p{margin-bottom:0}
+.comment-entry:target,.seller-reply:target{outline:2px solid #86bd39;outline-offset:-2px}

@@ -1,0 +1,35 @@
+{% load static %}
+<script>if (!location.hash) history.scrollRestoration = 'manual'</script>
+<link rel="stylesheet" href="{% static 'stockout/welcome.css' %}?v=campus-20">
+{% if show_greeting %}
+<div class="welcome-sky" role="status">
+  <div>Heyy</div>
+  <div>{{ greeting }}</div>
+  <div>Welcome</div>
+</div>
+{% endif %}
+<section class="welcome" aria-label="Welcome to Stockout">
+  <div class="welcome-stage">
+    <div class="welcome-panel" aria-hidden="true"></div>
+    <div class="scene introduction">
+      <h2><span class="intro-title">Shop your campus.</span>
+        <span class="logo-slot"><svg class="welcome-script" viewBox="0 0 287 72" role="img" aria-label="Stockout!"><use href="#parcel-logo" fill="currentColor"/></svg></span>
+      </h2>
+    </div>
+    <div class="scene makers" inert>
+      <div>
+        <h2>Shop<br>on campus.</h2>
+        <p>From crochet totes to brownies baked between classes, find something made by someone on campus.</p>
+        <a href="#spotlight">Meet the shops &#8599;</a>
+      </div>
+      <div>
+        <h2>Sell<br>your work.</h2>
+        <p>Paint portraits, bake cakes or make jewellery? Open a shop and share your work with your campus.</p>
+        <a href="{% if has_shop %}{% url 'sellers:my_products' %}{% else %}{% url 'sellers:become_seller' %}{% endif %}">{% if has_shop %}My products{% else %}Start selling{% endif %} &#8599;</a>
+      </div>
+    </div>
+    <div class="scene finale" inert><h2>Find your next favourite.</h2></div>
+    <a class="shop-now" href="#marketplace">Shop now <svg><use href="#arrow"/></svg></a>
+  </div>
+  <script defer src="{% static 'stockout/welcome.js' %}?v=campus-20"></script>
+</section>

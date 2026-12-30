@@ -14,21 +14,8 @@ from sellers.models import SellerProfile
 
 # 1. Home Page
 def home(request):
-    products = Product.objects.filter(
-        is_active=True,
-        status='available'
-    ).select_related(
-        'seller', 'seller__user'
-    ).prefetch_related(
-        'images', 'categories'
-    ).order_by('-created_at')[:8]
-
-    categories = Category.objects.filter(is_active=True)
-
-    return render(request, 'products/home.html', {
-        'products': products,
-        'categories': categories,
-    })
+    from bridge_urls import landing
+    return landing(request)
 
 
 # 2. Common Product Listing and Search Logic

@@ -6,10 +6,17 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}Campus picks{% endblock %} · Stockout!</title>
   <link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{% static 'stockout/campus.css' %}?v=3">
-  <script defer src="{% static 'stockout/campus.js' %}?v=3"></script>
+  <link rel="stylesheet" href="{% static 'stockout/campus.css' %}?v=sell-1">
+  <link rel="stylesheet" href="{% static 'stockout/product.css' %}?v=7">
+  <link rel="stylesheet" href="{% static 'stockout/discovery.css' %}?v=4">
+  <script defer src="{% static 'stockout/chat.js' %}?v=shared-5"></script>
+  <script defer src="{% static 'stockout/campus.js' %}?v=works-1"></script>
+  <link rel="stylesheet" href="{% static 'stockout/menus.css' %}">
+  <link rel="stylesheet" href="{% static 'stockout/works.css' %}">
+  <link rel="stylesheet" href="{% static 'stockout/folio.css' %}?v=2">
 </head>
-<body data-active="{{ active_section }}">
+<body data-active="{{ active_section }}" data-inbox="{% url 'custom_inbox' %}" data-user="{{ user.pk }}">
+<aside id="chat-alert" aria-live="polite" hidden><a></a><button aria-label="Dismiss notification">×</button></aside>
 <div id="page-loader" role="status" aria-label="Loading" hidden><i></i><i></i><i></i></div>
 <script>
   const loader = document.getElementById('page-loader')
@@ -40,63 +47,90 @@
 </svg>
 <header>
   <div class="bar">
+    {% if user.is_staff %}<div class="staff-brand">{% endif %}
     {% include "accounts/logo.html" %}
+    {% if user.is_staff %}<a class="admin-link" href="/admin/">Admin</a></div>{% endif %}
     <nav aria-label="Marketplace">
-      <a href="{% url 'user_dashboard' %}" aria-label="Home" data-section="home"><svg><use href="#home"/></svg><span>Home</span></a>
+      <a href="/" aria-label="Home" data-section="home"><svg><use href="#home"/></svg><span>Home</span></a>
       <a href="{% url 'products:search_results' %}" data-section="search" aria-label="Search"><svg><use href="#search"/></svg><span>Search</span></a>
       <a href="{% url 'products:cart' %}" data-section="cart" aria-haspopup="dialog" aria-label="Cart{% if cart_count %}, {{ cart_count }} item{{ cart_count|pluralize }}{% endif %}"><svg><use href="#cart"/></svg><span>Cart</span><b {% if not cart_count %}hidden{% endif %}>{{ cart_count|default:0 }}</b></a>
+      <button id="bell" {% if unread_notes %}class="unseen"{% endif %} data-section="updates" aria-label="Notifications" aria-expanded="false" aria-controls="updates">
+        <svg viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0c0 4 2 5 2 7H3c0-2 2-3 2-7M10 20q2 3 4 0"/></svg>
+        <span>Notifications</span>
+      </button>
+      <section id="updates" aria-label="Notifications" hidden>
+        <strong>Notifications</strong>
+        <div id="handoff-alerts" aria-live="polite"></div>
+        <div id="work-alerts" aria-live="polite"></div>
+        <div id="discussion-alerts" aria-live="polite"></div>
+        <div id="message-alerts">{% if unread_notes %}<a href="{% url 'custom_inbox' %}">{{ unread_notes }} unread message{{ unread_notes|pluralize }} ↗</a>{% endif %}</div>
+        {% for order in updates %}
+        <a href="{% url 'orders:order_detail' order.pk %}" data-update="{{ order.pk }}-{{ order.updated_at|date:'U' }}-{{ order.status }}">
+          {{ order.get_status_display }}<small>{{ order.seller.shop_name }} · {{ order.updated_at|timesince }} ago</small>
+        </a>
+        {% empty %}<p id="no-order-updates">No order updates yet.</p>{% endfor %}
+        <a href="{% url 'orders:my_orders' %}">All orders ↗</a>
+      </section>
       <button data-section="profile" id="profile" aria-label="Profile" aria-expanded="false" aria-controls="account"><svg><use href="#person"/></svg><span>Profile</span></button>
       <div id="account" hidden>
         <strong>{{ user.full_name }}</strong>
-        <a href="{% url 'profile' %}">My profile</a>
-        <a href="{% url 'edit_profile' %}">Edit profile</a>
-        <a href="{% url 'orders:my_orders' %}">My orders</a>
-        <a href="{% url 'change_password' %}">Change password</a>
-        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Log out</button></form>
+        <a href="{% url 'profile' %}"><span>My profile</span></a>
+        {% if has_shop %}<a href="{% url 'sellers:my_products' %}"><span>My products</span></a>
+        <a href="{% url 'seller_dashboard' %}"><span>Seller dashboard</span></a>{% endif %}
+        <a href="{% url 'custom_inbox' %}"><span>Messages{% if unread_notes %} ({{ unread_notes }}){% endif %}</span></a>
+        <a href="{% url 'edit_profile' %}"><span>Edit profile</span></a>
+        <a href="{% url 'orders:my_orders' %}"><span>My orders</span></a>
+        <a href="{% url 'change_password' %}"><span>Change password</span></a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button><span>Log out</span></button></form>
       </div>
     </nav>
     <a class="orders" data-section="orders" aria-label="My orders" href="{% url 'orders:my_orders' %}"><svg><use href="#box"/></svg><span>My orders</span></a>
   </div>
-  <a class="sell" data-section="sell" href="{% if has_shop %}{% url 'sellers:my_products' %}{% else %}{% url 'sellers:become_seller' %}{% endif %}" aria-label="Sell"><svg><use href="#shop"/></svg><span>Sell</span></a>
+  <button type="button" class="sell" data-section="sell" aria-label="Sell" aria-controls="sell-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>Sell</span></button>
+  <div id="sell-menu" hidden>
+    <a href="{% if has_shop %}{% url 'products:add_product' %}{% else %}{% url 'sellers:become_seller' %}?start=product{% endif %}"><svg><use href="#shop"/></svg><span>Sell a product</span></a>
+    <a href="{% url 'add_work' %}"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 5-6 4 5"/></svg><span>Add a work</span></a>
+  </div>
 </header>
 <section id="inline-search" hidden aria-label="Search campus">
   <form id="find" role="search" action="{% url 'products:search_results' %}">
-    <svg><use href="#search"/></svg>
-    <input type="search" name="q" placeholder="Search products and services" aria-label="Search campus" autocomplete="off">
-    <button type="button" data-close-search aria-label="Close search">×</button>
+    <div class="query-line">
+      <svg><use href="#search"/></svg>
+      <input type="search" maxlength="200" name="q" placeholder="Search products and services" aria-label="Search campus" autocomplete="off">
+      <button class="smart-submit" type="submit" aria-label="Smart search with Gemini" title="Smart search with Gemini"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="geminiGreen" x2="1" y2="1"><stop stop-color="#d4ff34"/><stop offset=".47" stop-color="#76d212"/><stop offset="1" stop-color="#006d46"/></linearGradient></defs><path d="M12 0C13 7 17 11 24 12C17 13 13 17 12 24C11 17 7 13 0 12C7 11 11 7 12 0Z"/></svg></button>
+      <button type="button" data-close-search aria-label="Close search">×</button>
+    </div>
+    <small class="search-note">Submit to search with Gemini. Leave out personal details.</small>
+    <div class="search-tools"></div>
   </form>
-  <div class="search-tools">
-    <label>Filter <select form="find" name="category"><option value="">All categories</option></select></label>
-    <label>Sort <select form="find" name="sort"><option value="newest">Newest first</option><option value="price_low">Lowest price</option></select></label>
-  </div>
   <div class="search-items" aria-live="polite"></div>
 </section>
 <main>
-  {% for message in messages %}<p class="message {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+  {% for message in messages %}{% if request.resolver_match.view_name != 'orders:checkout' or message.tags != 'success' %}<p class="message {{ message.tags }}" role="status">{{ message }}</p>{% endif %}{% endfor %}
   {% block content %}{% endblock %}
 </main>
-<footer class="site-footer">
-  <div class="site-footer-inner">
-    <div class="site-footer-brand">
+<footer class="site-foot">
+  <div class="footer-inner">
+    <div class="footer-intro">
       <strong>Stockout!</strong>
-      <p>Unique products, crafts, and services made by students on your campus.</p>
+      <p>Out of syllabus. In stock.</p>
+      <a href="{% if has_shop %}{% url 'sellers:my_products' %}{% else %}{% url 'sellers:become_seller' %}{% endif %}">Sell on Stockout &nbsp;&#8599;</a>
     </div>
-    <div class="site-footer-col">
+    <div>
       <h3>Explore</h3>
-      <a href="{% url 'user_dashboard' %}">Home</a>
-      <a href="{% url 'products:product_list' %}">All listings</a>
-      <a href="{% url 'products:cart' %}">My cart</a>
-      <a href="{% url 'orders:my_orders' %}">My orders</a>
+      <a href="/#picks">Shop by category</a>
+      <a href="/#spotlight">Meet the makers</a>
+      <a href="/#budget">Finds under &#8377;200</a>
+      <a href="{% url 'products:search_results' %}">Search</a>
     </div>
-    <div class="site-footer-col">
-      <h3>Campus</h3>
-      <a href="{% if has_shop %}{% url 'sellers:my_products' %}{% else %}{% url 'sellers:become_seller' %}{% endif %}">Sell on Stockout</a>
-      <a href="{% url 'profile' %}">My profile</a>
+    <div>
+      <h3>Shopping</h3>
+      <a href="{% url 'products:cart' %}">Your cart</a>
+      <a href="{% url 'orders:my_orders' %}">Your orders</a>
+      <a href="{% url 'profile' %}">Your profile</a>
+      <a href="/?group=Saved#picks">Saved items</a>
     </div>
-  </div>
-  <div class="site-footer-end">
-    <span>© {% now "Y" %} Stockout!</span>
-    <span>Student Marketplace</span>
+    <div class="footer-end"><small>&copy; Stockout! {% now "Y" %}</small><a href="#top">Back to top &#8593;</a></div>
   </div>
 </footer>
 <p id="feedback" role="status"></p>

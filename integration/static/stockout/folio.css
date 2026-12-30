@@ -1,0 +1,28 @@
+.folio-stats{display:flex;align-items:center;gap:clamp(16px,3.2vw,34px);font-size:14px;color:#45483f;flex-wrap:wrap}
+.folio-stats b{color:var(--ink);font-weight:750}
+.folio-grid img{display:block;width:100%;height:100%;object-fit:cover}
+.folio-tab{display:flex;justify-content:center;max-width:960px;margin:0 auto}
+.folio-tab span{display:flex;gap:8px;align-items:center;padding:14px 12px;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.folio-tab svg{width:15px;height:15px;stroke:currentColor;fill:none}
+.folio-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(3px,.4vw,6px);max-width:960px;margin:0 auto}
+.folio-grid p{grid-column:1/-1}
+.folio-grid a{position:relative;aspect-ratio:4/5;display:block;overflow:hidden;border-radius:5px;background:#f4f5f1}
+.folio-grid a>svg{position:absolute;right:8%;top:7%;stroke:white;fill:none;width:20px;height:20px;filter:drop-shadow(0 1px 2px #0006)}
+.folio-grid span{position:absolute;inset:0;background:#0007;color:white;display:grid;align-content:center;text-align:center;padding:8%;font-size:14px;opacity:0;transition:opacity .22s}
+.folio-grid strong{margin-bottom:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.folio-grid a:is(:hover,:focus-visible) span{opacity:1}
+.work-report{border-block:1px solid var(--line);margin:20px 0;padding:18px 0;font-size:14px}
+.work-report summary{cursor:pointer;font-size:17px;font-weight:650}
+.work-report small{float:right;font-size:13px;color:#666;font-weight:500}
+.work-report .folio-stats{margin:20px 0}
+.work-rows{max-height:360px;overflow:auto;margin-bottom:14px}
+.work-rows a{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding:10px 0}
+.work-rows a:hover{background:#f6faef}
+.work-rows strong{flex:1;overflow-wrap:anywhere}
+.work-rows img{width:44px;height:44px;border-radius:7px;object-fit:cover}
+@media(max-width:600px){
+.folio-stats{justify-content:space-between;font-size:13px}
+.folio-grid a{border-radius:3px}
+.folio-grid span,.work-rows a{font-size:12px}
+.work-rows a{gap:8px}
+}

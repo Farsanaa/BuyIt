@@ -8,7 +8,13 @@ from django.db.backends.signals import connection_created
 
 
 def database_config(target=None):
-    target = target or os.getenv("BUYIT_DATABASE", "local")
+    target = target or os.getenv("BUYIT_DATABASE", "postgres")
+    if target == "postgres":
+        values = {key: os.getenv("DB_" + key) for key in ("NAME","USER","PASSWORD","HOST")}
+        if not all(values.values()):
+            raise ImproperlyConfigured("Complete DB_* in the root .env before starting Stockout.")
+        return {"ENGINE":"django.db.backends.postgresql", **values,
+                "PORT":os.getenv("DB_PORT","5432"), "OPTIONS":{"sslmode":"require","connect_timeout":6}}
     if target == "local":
         if os.getenv("DB_HOST") not in ("localhost", "127.0.0.1", "::1"):
             raise ImproperlyConfigured("Local mode requires a loopback DB_HOST. Use supabase mode for hosted databases.")

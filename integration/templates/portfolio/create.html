@@ -1,0 +1,26 @@
+{% extends "campus/base.html" %}
+{% load static %}
+{% block title %}Add a work{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'stockout/sell.css' %}">
+<section class="sell-page listing-page">
+  <a class="sell-back" href="{% url 'seller_works' shop.pk %}" aria-label="Back to works"><svg><use href="#arrow"/></svg></a>
+  <h1>Add a work</h1>
+  <form class="editor" method="post" enctype="multipart/form-data" id="publish-work">
+    {% csrf_token %}
+    <aside class="listing-media">
+      <label for="work-photos">Photos</label>
+      <input type="file" id="work-photos" name="photos" multiple required accept="image/jpeg,image/png,image/webp">
+      <small>1–5 photos · JPG, PNG or WebP · 5 MB each</small>
+      <div class="thumbs" id="work-thumbs"></div>
+      {{ form.non_field_errors }}
+    </aside>
+    <div class="listing-details">
+      <p class="muted">Show finished pieces on {{ shop.shop_name }}’s profile. These posts won’t be listed for sale.</p>
+      {% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+    </div>
+    <div class="actions sell-actions"><button class="btn sell-primary">Publish work</button><a href="{% url 'seller_works' shop.pk %}">Cancel</a></div>
+  </form>
+</section>
+<script defer src="{% static 'stockout/portfolio.js' %}"></script>
+{% endblock %}

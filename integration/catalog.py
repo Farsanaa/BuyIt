@@ -1,6 +1,8 @@
-"""Use BuyIt's categories for product assignments and local IDs for nesting."""
+"""Use BuyIt's categories for product assignments and the existing parent field for nesting."""
+
 
 from django import forms
+from django.conf import settings
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
@@ -12,23 +14,40 @@ from products.admin import CategoryAdmin
 from products.models import Category
 
 
+# Legacy categories were nested in a workstation-only file. Interpret the
+# verified public names on read, without writing to existing database rows.
+LEGACY_GROUPS = {
+    'Bags': ('Tote bags','Sling bags','Pouches'),
+    'Decor': ('Candles','Wall art','Room decor'),
+    'Art & Crafts': ('Hamper','Bouquet','Pipe cleaner art'),
+    'Mehandi': ('Nail cone','Hand cone'),
+    'Bakers': ('Cake','Brownies','Biscuits'),
+    'Accessories': ('Anti-tarnish','Necklaces','Other accessories'),
+    'Artists': ('Mehandi artists','Makeup artists','Portrait artists'),
+    'Dress': ('Kurtis','Dresses','Tops','Ethnic wear','Custom stitching'),
+}
+
+
 def parents():
-    return dict(Category.objects.filter(parent__isnull=False).values_list("pk", "parent_id"))
-
-
-def seed_categories():
-    """One-time import for a new integration installation."""
-    from campus import GROUPS
-    with transaction.atomic():
-        rows = {c.name.casefold(): c for c in Category.objects.all()}
-        def ensure(name):
-            if name.casefold() not in rows:
-                rows[name.casefold()] = Category.objects.create(name=name)
-            return rows[name.casefold()]
-        for name, children in GROUPS.items():
-            root = ensure(name)
+    rows = list(Category.objects.values_list('pk','name','parent_id'))
+    names = {name: pk for pk,name,parent in rows}
+    links = {pk: parent for pk,name,parent in rows if parent is not None}
+    for group, children in LEGACY_GROUPS.items():
+        if group in names and names[group] not in links:
             for child in children:
-                Category.objects.filter(pk=ensure(child).pk, parent=None).update(parent=root)
+                if child in names:
+                    links.setdefault(names[child], names[group])
+    return links
+
+
+@transaction.atomic
+def seed_categories():
+    """Populate the disposable catalogue used by integration tests."""
+    from campus import GROUPS
+    for name, children in GROUPS.items():
+        root, _ = Category.objects.get_or_create(name=name)
+        for child in children:
+            Category.objects.get_or_create(name=child, defaults={'parent':root})
 
 
 def category_tree(include_inactive=False):

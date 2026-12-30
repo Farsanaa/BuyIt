@@ -1,0 +1,60 @@
+{% extends "campus/base.html" %}
+{% load static stock_nav %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'stockout/store.css' %}?v=5">
+<div class="member-heading">
+  <a href="/" class="back" id="profile-back" aria-label="Back" title="Back"><span class="return-arrow" aria-hidden="true">&#8592;</span></a>
+  <a href="{% url 'edit_profile' %}">Edit profile ↗</a>
+</div>
+<div class="maker-page member-page">
+  <aside>
+    <section class="maker-info">
+      <div class="maker-cover">{% if artwork.cover %}<img src="{{ artwork.cover }}" alt="">{% endif %}</div>
+      <div class="maker-avatar" aria-hidden="true">{% if artwork.avatar %}<img src="{{ artwork.avatar }}" alt="">{% else %}{{ user.full_name|first|upper }}{% endif %}</div>
+      <h1>{{ user.full_name }}</h1>
+      <small>{{ user.get_user_type_display }}{% if my_shop %} · <a href="{% url 'sellers:seller_profile' my_shop.pk %}">{{ my_shop.shop_name }} ↗</a>{% endif %}</small>
+      {% if my_shop %}<a class="btn" href="{% url 'seller_dashboard' %}">Seller dashboard ↗</a>{% endif %}
+      <div class="member-links">
+        {% if my_shop %}<a href="{% url 'seller_works' my_shop.pk %}">View my works</a>
+        <a href="{% url 'sellers:edit_seller_profile' %}">Edit shop</a>{% endif %}
+        <a href="{% url 'change_password' %}">Change password</a>
+      </div>
+    </section>
+  </aside>
+  <section class="member-details">
+    <h2>My profile</h2>
+    <dl>
+      <div><dt>{% if student_details %}Admission number{% else %}User ID{% endif %}</dt><dd>{{ user.user_id }}</dd></div>
+      <div><dt>Contact</dt><dd>{{ user.contact }}</dd></div>
+      {% firstof student_details.date_of_birth teacher_details.date_of_birth staff_details.date_of_birth as dob %}
+      {% if dob %}<div><dt>Date of birth</dt><dd>{{ dob }}</dd></div>{% endif %}
+      {% if student_details or teacher_details %}<div><dt>Department</dt><dd>{% firstof academic.department teacher_details.department %}</dd></div>{% endif %}
+      {% if student_details %}
+      <div><dt>Course</dt><dd>{% if academic.level %}{{ academic.level }} · {% endif %}{{ academic.course|default:student_details.class_name }}</dd></div>
+      <div><dt>Semester</dt><dd>{{ academic.semester|default:"—" }}</dd></div>
+      <div><dt>Expected graduation</dt><dd>{{ student_details.expected_graduation_date }}</dd></div>
+      {% endif %}
+    </dl>
+    {% if my_shop %}
+    <div class="member-sales"><h2>Products sold</h2><a href="{% url 'sellers:my_products' %}">My products ↗</a></div>
+    <div class="sold-list">
+      {% for item in sold_products %}
+        <article>
+          <div>{% with photo=item.images.all|cover_photo %}{% if photo.image %}<img src="{{ photo.image.url }}" alt="" loading="lazy">{% else %}<svg><use href="#box"/></svg>{% endif %}{% endwith %}</div>
+          {% if item.is_active and item.status != 'inactive' %}<a href="{% url 'products:product_detail' item.pk %}">{{ item.name }}</a>{% else %}<span>{{ item.name }}</span>{% endif %}
+          <small>{{ item.units_sold }} sold</small>
+        </article>
+      {% empty %}<p class="muted">Products appear here once an order is delivered.</p>{% endfor %}
+    </div>
+    {% endif %}
+  </section>
+</div>
+<script>
+  if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1 &&
+      !document.referrer.includes('/edit-profile/')) {
+    document.getElementById('profile-back').onclick = event=>{event.preventDefault();history.back()}
+  }
+</script>
+{% endblock %}
+

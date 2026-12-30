@@ -1,0 +1,11 @@
+{% if order.handoff %}
+<div class="proof" data-proof="{{ order.order_number }}">
+  {% if order.handoff.collected %}<strong>Delivery confirmed</strong><p>{{ order.handoff.collected|date:"j M Y, g:i a" }}</p>
+  {% elif order.status != 'cancelled' %}
+  <strong>Delivery QR · {{ order.order_number }}</strong>
+  <img width="210" height="210" alt="Delivery QR for {{ order.order_number }}" src="{% url 'delivery_qr' order.pk %}">
+  <p>Show this code to the seller only when you have your items and have paid.</p>
+  {% endif %}
+  <a class="btn secondary" href="{% url 'receipt' order.pk %}" download>Download receipt ↓</a>
+</div>
+{% endif %}

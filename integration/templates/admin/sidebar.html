@@ -1,0 +1,36 @@
+{% load stock_nav static %}
+{% sidebar_sections as links %}
+{% include "admin/icons.html" %}
+<dialog id="admin-sidebar" aria-label="Admin navigation">
+  <nav aria-label="Dashboard sections">
+    <div class="drawer-heading"><span>Menu</span><button type="button" aria-label="Close navigation">×</button></div>
+    <a href="{% url 'admin:index' %}" title="Dashboard" {% if overview %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Dashboard</span>
+    </a>
+    {% for key,label,pages,active in links %}
+    <div class="nav-section">
+      <button type="button" class="section-toggle" aria-label="{{ label }}" aria-expanded="false" aria-controls="pages-{{ key }}" {% if active %}aria-current="location"{% endif %}>
+        <svg aria-hidden="true"><use href="#{{ key }}"/></svg><span>{{ label }}</span><b aria-hidden="true"></b>
+      </button>
+      <div class="subpages" id="pages-{{ key }}" inert><div class="page-list">
+        {% for page in pages %}
+        <div>
+          {% if page.url %}<a class="page-link" href="{{ page.url }}" {% if page.current %}aria-current="page"{% endif %}>{{ page.name }}</a>{% else %}<span>{{ page.name }}</span>{% endif %}
+          {% if page.add %}<a class="new-item" href="{{ page.add }}" aria-label="Add {{ page.singular }}" title="Add {{ page.singular }}">+</a>{% endif %}
+        </div>
+        {% endfor %}
+      </div></div>
+    </div>
+    {% endfor %}
+    <div class="side-bottom">
+      <a href="{% url 'profile' %}" title="My profile" {% if request.path == '/accounts/profile/' or request.path == '/accounts/edit-profile/' or request.path == '/accounts/change-password/' %}aria-current="location"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1c0-7 16-7 16 0v1"/></svg><span>My profile</span>
+      </a>
+      <form action="{% url 'logout' %}" method="post">{% csrf_token %}
+        <button type="submit" title="Log out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5q-2 0-2 2v12q0 2 2 2h5m-1-8h12m-5-5 5 5-5 5"/></svg><span>Log out</span></button>
+      </form>
+    </div>
+  </nav>
+</dialog>
+<script src="{% static 'stockout/sidebar.js' %}?v=vertical"></script>

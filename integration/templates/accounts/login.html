@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stockout - Login</title>
+  <link rel="stylesheet" href="/signin.css">
+  {% include "accounts/auth_style.html" %}
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'stockout/menus.css' %}">
+</head>
+<body class="signin">
+{% include "accounts/brand.html" %}
+<main>
+  <div class="art" aria-hidden="true"></div>
+  <section class="panel" aria-labelledby="welcome">
+    <nav class="switch" aria-label="Account options">
+      <span aria-current="page">Log in</span>
+      <a href="{% url 'register' %}">Sign up</a>
+    </nav>
+    <div class="fields">
+    <h1 id="welcome">Welcome Back!</h1>
+    <p id="reason">Login to your BuyIt account</p>
+    {% if success %}<p class="message" role="status">{{ success }}</p>{% endif %}
+    {% if error %}<p class="message" id="error" role="alert">{{ error }}</p>{% endif %}
+    <form class="login-form" method="post" action="{% url 'login' %}">
+      {% csrf_token %}
+      <label for="user_id">User ID</label>
+      <input type="text" id="user_id" name="user_id" autocapitalize="none" spellcheck="false"
+             value="{{ request.POST.user_id|default:'' }}" autocomplete="username" required>
+      <label for="password">Password</label>
+      <div class="password">
+        <input type="password" id="password" name="password"
+               autocomplete="current-password" required>
+        <button id="visibility" type="button" aria-label="Show password">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>
+            <path class="slash" d="M3 3L21 21"/>
+          </svg>
+        </button>
+      </div>
+      <p class="signup">Don't have an account? <a href="{% url 'register' %}">Sign Up</a></p>
+      {% include "accounts/pill.html" with caption="Login" %}
+    </form>
+    </div>
+  </section>
+</main>
+<script>
+  // The dashboard has its own greeting. Keep the dissolve for the sign-up link.
+  const loginTransition = document.createElement('style')
+  loginTransition.textContent = '@view-transition { navigation: none; }'
+  document.querySelector('.login-form').addEventListener('submit', () => {
+    document.head.append(loginTransition)
+  })
+  window.addEventListener('pageshow', () => loginTransition.remove())
+  const password = document.getElementById('password')
+  const toggle = document.getElementById('visibility')
+  toggle.addEventListener('click', () => {
+    const show = password.type === 'password'
+    password.type = show ? 'text' : 'password'
+    toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password')
+  })
+</script>
+</body>
+</html>
+

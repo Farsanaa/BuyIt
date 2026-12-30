@@ -1,0 +1,69 @@
+/* Stable targets keep the row in place as the underline draws. */
+body header [data-section]:is(:hover,:focus-visible,[aria-current],[aria-expanded=true]),
+body header #profile[aria-expanded=true]:not([aria-current]),
+body:has(.welcome) header [data-section=home][aria-current] {
+  background:transparent;color:var(--ink)
+}
+.nav-line {
+  position:absolute;bottom:1px;left:20%;width:60%;height:2.5px;
+  pointer-events:none;border-radius:4px;background:var(--menu-rule);
+  transform:scaleX(0);transform-origin:left;transition:transform .28s cubic-bezier(.2,.7,.25,1)
+}
+header [data-section]:is(:hover,:focus-visible,:active,[aria-current],[aria-expanded=true]) .nav-line,
+body:has(#bag[open]) [data-section=cart] .nav-line {transform:scaleX(1)}
+header .sell {display:flex;align-items:center;flex:none}
+header .sell[aria-expanded=true]:not([aria-current]) span {visibility:hidden}
+#sell-menu {
+  position:absolute;width:min(208px,85vw);z-index:8;
+  padding:7px;border-radius:18px;background:var(--menu-glass);border:1px solid #ffffffb3;
+  box-shadow:var(--menu-depth);backdrop-filter:blur(24px) saturate(135%);
+  -webkit-backdrop-filter:blur(24px) saturate(135%);animation:appear .18s ease-out
+}
+#sell-menu::before {content:"";position:absolute;inset:-15px 0 100%}
+#sell-menu a {display:flex;align-items:center;gap:12px;min-height:46px;padding:10px 13px;font-size:14px;font-weight:600;border-radius:10px}
+#sell-menu svg {width:18px;height:18px}
+#sell-menu span {position:relative}
+#sell-menu span::after {
+  content:"";position:absolute;inset:auto 0 -3px;height:2px;border-radius:2px;
+  background:var(--menu-rule);transform:scaleX(0);transform-origin:left;transition:transform .25s ease
+}
+#sell-menu a:is(:hover,:focus-visible) span::after {transform:scaleX(1)}
+#bell.new-work::after {content:"";position:absolute;right:9px;top:8px;background:var(--lime);width:8px;height:8px;border:1px solid white;border-radius:50%}
+.works-link {display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700}
+.works-link:hover {text-decoration:underline;text-underline-offset:4px}
+.work-gallery {max-width:990px;margin:22px auto}
+.work-title,.work-buttons,.work-buttons :is(a,button),.work-reply,.work-strip {display:flex;align-items:center;gap:10px}
+.work-title {justify-content:space-between;flex-wrap:wrap;margin:12px 0 28px}
+.work-title h1 {margin:3px 0 0;font-size:32px;letter-spacing:-.05em}
+.work-title>div a,.work-copy small {color:#65695f;font-size:13px}
+.work-title .btn {background:linear-gradient(110deg,#cefc64,#87e743);border-radius:12px;width:auto}
+.work-post {display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,68px);border-top:1px solid var(--line);padding:34px 0}
+.work-post>div {min-width:0}
+.work-photo {aspect-ratio:1;border-radius:20px;background:#f6f7f3;overflow:hidden}
+.work-photo img,.work-strip img {width:100%;height:100%;display:block;object-fit:contain}
+.work-strip {margin-top:12px}
+.work-strip button {border:2px solid transparent;border-radius:12px;padding:2px;width:16%;aspect-ratio:1}
+.work-strip img {object-fit:cover;border-radius:8px}
+.work-strip [aria-pressed=true] {border-color:#85be26}
+.work-copy h2 {font-size:26px;letter-spacing:-.04em;margin:8px 0 14px}
+.work-copy>p {color:#55584e;line-height:1.65}
+.work-buttons {border-block:1px solid var(--line);margin:22px 0 16px;gap:24px;padding:6px 0}
+.work-buttons :is(a,button) {min-height:44px;font-size:14px;font-weight:650}
+.work-buttons [aria-pressed=true] svg {fill:var(--lime)}
+.work-comments {max-height:258px;overflow:auto;display:grid;gap:8px;justify-items:start;margin-bottom:12px}
+.work-comments p {background:#f4f5f1;padding:10px 16px;border-radius:16px;max-width:100%;font-size:14px;white-space:pre-line}
+.work-comments b {display:block;margin-bottom:3px;font-size:12px}
+.work-reply {padding:5px 6px 5px 16px;border:1px solid #daddd4;border-radius:26px}
+.work-reply:focus-within {border-color:#86bc31}
+.work-reply input {min-width:0;flex:1;outline:none;font-size:16px;scroll-margin-top:160px}
+.work-reply button {background:var(--ink);color:white;width:38px;height:38px;border-radius:50%}
+.work-post button:disabled {opacity:.55}
+#work-thumbs {margin-top:20px}
+#publish-work .listing-details {display:grid;align-content:start}
+#publish-work textarea {height:160px}
+@media(max-width:700px){
+  .work-post{grid-template-columns:minmax(0,1fr);padding:22px 0;gap:18px}
+  .work-gallery{margin-top:8px}
+  .work-title h1{font-size:26px}
+}
+@media(prefers-reduced-motion:reduce){.nav-line,#sell-menu span::after{transition:none}#sell-menu{animation:none}}

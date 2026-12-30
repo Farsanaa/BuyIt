@@ -1,0 +1,20 @@
+.draft-tools{display:grid;justify-items:start;gap:10px;margin:18px 0 28px}
+.draft-tools small,.search-note,.intent,.pick-options{font-size:13px;line-height:1.55;color:#5c6055}
+.draft-tools output{font-size:14px;line-height:1.6;font-weight:600}
+#generate-listing{background:#eaffe0;color:#20310b;border:0;cursor:pointer}
+#generate-listing:hover{background:#c8fc71}
+#generate-listing[disabled]{cursor:progress}
+.query-line button.smart-submit,.query-line button.smart-submit:hover{width:40px;height:40px;flex:none;background:transparent;border:none;border-radius:0;box-shadow:none;padding:4px;cursor:pointer}
+.query-line .smart-submit svg{width:27px;height:27px;stroke:none;fill:url(#geminiGreen);transition:transform .25s}
+.query-line .smart-submit:hover svg{transform:rotate(12deg) scale(1.08)}
+.search-note{display:block;margin:9px auto 0;max-width:835px}
+.intent,.pick-options,.pick-options form{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
+.intent{margin:12px 0}.intent span{padding:5px 12px;background:#f4f6f1;border-radius:22px}
+.pick-options{justify-content:space-between;margin:0 0 18px}
+.pick-options button{color:inherit;font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.pick-options button:hover{color:#151712;text-decoration-color:#86c52d}
+@media(prefers-reduced-motion:no-preference){
+ #generate-listing[disabled]{animation:draft-pulse .8s ease-in-out infinite alternate}
+ @keyframes draft-pulse{to{opacity:.52}}
+}
+@media(max-width:520px){.pick-options,.search-note{font-size:12px}.query-line .smart-submit{width:32px;height:32px}}

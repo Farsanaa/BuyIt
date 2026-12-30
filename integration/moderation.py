@@ -121,8 +121,64 @@ class CampusProductAdmin(RecordControls, ProductAdmin):
     enable_note = 'Restore the listing subject to its existing stock and availability status.'
 
 
+from accounts.models import StudentDetails
+from shop_profile import CHOICES, COURSES, academics, course_record, courses_for
+from django import forms
+import json
+
+
+def academic_choice(name):
+    label, values = CHOICES[name]
+    return forms.ChoiceField(label=label,choices=[('', 'Select'), *((v,v) for v in values)])
+
+
+class StudentForm(forms.ModelForm):
+    department = academic_choice('department')
+    level = academic_choice('level')
+    course = academic_choice('course')
+    semester = academic_choice('semester')
+
+    class Meta:
+        model = StudentDetails
+        fields = ('user','date_of_birth','department','level','course','semester','expected_graduation_date')
+
+    class Media:
+        js = ('stockout/academics.js',)
+
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        if self.instance.pk:
+            self.initial.update(academics(self.instance.user))
+        choices = courses_for(self.data if self.is_bound else self.initial)
+        self.fields['course'].choices = [('', 'Select'), *((v,v) for v in choices)]
+        self.fields['course'].widget.attrs['data-courses'] = json.dumps(COURSES)
+
+    def clean(self):
+        data = super().clean()
+        if not self.errors:
+            self.instance.class_name = course_record(data)
+        return data
+
+
+class CampusStudentAdmin(admin.ModelAdmin):
+    form = StudentForm
+    list_display = ('user','department','level','course','semester','expected_graduation_date')
+    list_select_related = ('user',)
+    list_filter = ('department',)
+    search_fields = ('user__user_id','user__full_name','department','class_name')
+
+    def level(self,obj):
+        return academics(obj.user).get('level')
+
+    def course(self,obj):
+        return academics(obj.user).get('course',obj.class_name)
+
+    def semester(self,obj):
+        return academics(obj.user).get('semester')
+
+
 def register_controls():
     for model, model_admin in [(User, CampusUserAdmin), (Product, CampusProductAdmin),
-                               (Category, CampusCategoryAdmin)]:
+                               (Category, CampusCategoryAdmin),(StudentDetails,CampusStudentAdmin)]:
         admin.site.unregister(model)
         admin.site.register(model, model_admin)

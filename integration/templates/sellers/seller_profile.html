@@ -1,0 +1,71 @@
+{% extends "campus/base.html" %}
+{% load static %}
+{% block title %}{{ seller.shop_name }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'stockout/store.css' %}?v=2">
+<div class="maker-page">
+  <aside>
+    <section class="maker-info">
+      <div class="maker-cover">{% if artwork.cover %}<img src="{{ artwork.cover }}" alt="">{% endif %}</div>
+      <div class="maker-avatar" aria-hidden="true">{% if artwork.avatar %}<img src="{{ artwork.avatar }}" alt="">{% else %}{{ seller.shop_name|first|upper }}{% endif %}</div>
+      <h1>{{ seller.shop_name }}</h1>
+      <small>By {{ seller.user.full_name }}</small>
+      {% if academic %}<p class="maker-academics">{{ academic.department }}{% if academic.level %} · {{ academic.level }}{% endif %}{% if academic.course %} · {{ academic.course }}{% endif %}{% if academic.semester %} · {{ academic.semester }}{% endif %}</p>{% endif %}
+      {% if seller.description %}<p>{{ seller.description|linebreaksbr }}</p>{% endif %}
+      {% if seller.phone %}<a class="maker-phone" href="tel:{{ seller.phone }}">{{ seller.phone }}</a>{% endif %}
+      <a class="works-link" href="{% url 'seller_works' seller.pk %}">View works &#8599;</a>
+      <div class="maker-stats">
+        <div><b>★ {{ shop_score|floatformat:1|default:"—" }}</b>Rating</div>
+        <div><b>{{ shop_choices|length }}</b>Products</div>
+        <div><b>{{ rating_count }}</b>Ratings</div>
+      </div>
+      {% if user.pk == seller.user_id %}<a class="btn" href="{% url 'seller_dashboard' %}">Seller dashboard ↗</a>
+      {% elif shop_choices %}
+      <a class="btn" id="contact-shop" href="{% url 'conversation' shop_choices.0.0 user.pk %}">
+        <svg viewBox="0 0 24 24"><path d="M20 15a4 4 0 0 1-4 4H9l-6 3V7a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4zM8 9h7m-7 4h4"/></svg> Message seller
+      </a>
+      {% if shop_choices|length > 1 %}
+      <dialog id="choose-item" aria-label="Choose a product">
+        <form method="dialog"><button aria-label="Close">×</button></form>
+        <h2>Message {{ seller.shop_name }}</h2><p>Which product are you asking about?</p>
+        {% for id,name in shop_choices %}<a href="{% url 'conversation' id user.pk %}">{{ name }} ↗</a>{% endfor %}
+      </dialog>
+      {% endif %}
+      {% endif %}
+    </section>
+    <section class="shop-discussion" aria-label="Product comments">
+      <h2>Product comments</h2>
+      <div class="shop-bubbles">
+      {% for c in shop_comments %}
+        <article class="comment-entry">
+          <a href="{% url 'products:product_detail' c.product %}#comment-{{ c.id }}">{{ c.item.name }} ↗</a>
+          <strong>{{ c.name }}</strong><time>{{ c.date|date:"j M, g:i a" }}</time>
+          <p>{{ c.body|linebreaksbr }}</p>
+          {% include 'campus/replies.html' %}
+        </article>
+      {% empty %}<p>No comments yet.</p>{% endfor %}
+      </div>
+    </section>
+  </aside>
+  <section>
+    <div class="maker-tools">
+      <h2>Shop products</h2>
+      <form>
+        <select name="category" aria-label="Filter by category">
+          <option value="">All categories</option>
+          {% for id,group in shop_categories.items %}<option value="{{ id }}" {% if id == shop_category %}selected{% endif %}>{{ group.0 }}</option>{% endfor %}
+        </select>
+        <select name="sort" aria-label="Sort products">
+          <option value="new">Newest</option>
+          <option value="low" {% if shop_sort == 'low' %}selected{% endif %}>Price ↑</option>
+          <option value="high" {% if shop_sort == 'high' %}selected{% endif %}>Price ↓</option>
+          <option value="name" {% if shop_sort == 'name' %}selected{% endif %}>Name A–Z</option>
+        </select>
+        <noscript><button>Apply</button></noscript>
+      </form>
+    </div>
+    {% include "campus/cards.html" with items=shop_listings %}
+  </section>
+</div>
+<script defer src="{% static 'stockout/store.js' %}?v=2"></script>
+{% endblock %}

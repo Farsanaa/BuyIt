@@ -1,9 +1,28 @@
 from django import template
+from product_media import local_root, public_photo
 from django.contrib import admin
 from dashboard import SECTIONS, LABELS
 from catalog import category_tree
 
 register = template.Library()
+
+
+@register.filter
+def visible_photos(photos):
+    local, remote = [], []
+    for photo in photos:
+        if not photo.image:
+            continue
+        if local_root(photo.image.name):
+            local.append(photo)
+        elif public_photo(photo.image.name):
+            remote.append(photo)
+    return local + remote
+
+
+@register.filter
+def cover_photo(photos):
+    return next(iter(visible_photos(photos)), None)
 
 
 @register.simple_tag

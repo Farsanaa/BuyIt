@@ -13,7 +13,8 @@ env/
 
 # Environment variables
 .env
-.env.example
+.env.*
+!.env.example
 # Django database (local development)
 db.sqlite3
 
@@ -29,3 +30,20 @@ trial1/buyit.sqlite
 
 integration/demo/
 staticfiles/
+node_modules/
+integration/deps/
+integration/tmp*/
+integration/*.png
+integration/*.jpg
+integration/*.gif
+integration/*.log
+integration/*.err
+integration/*.out
+*.sqlite*
+*.log
+*.pem
+*.key
+*.p12
+*.bak
+.pytest_cache/
+.DS_Store

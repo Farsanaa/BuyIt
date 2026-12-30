@@ -1,0 +1,28 @@
+{% extends 'campus/inbox.html' %}
+{% block title %}{{ contact }} · Messages{% endblock %}
+{% block conversation %}
+<section class="mailbox chat-room">
+  <div class="chat-head">
+    <a href="{% url 'custom_inbox' %}" aria-label="Messages"><svg><use href="#arrow"/></svg></a>
+    <i aria-hidden="true">{{ contact|first|upper }}</i>
+    <div><h1>{{ contact }}</h1>
+    <a class="maker-link" href="{% url 'products:product_detail' item.pk %}">{{ item.name }} ↗</a></div>
+  </div>
+  <div class="notes" data-chat role="log" tabindex="0" aria-label="Conversation">
+  {% for note in notes %}
+    <div data-id="{{ note.id }}" {% if note.sender == user.pk %}class="mine"{% endif %}>{{ note.body }}<small>{{ note.sent }} UTC</small></div>
+  {% empty %}
+    <p class="muted">Ask about colours, sizes or a custom design for {{ item.name }}. Confirm the price and timing before ordering.</p>
+  {% endfor %}
+  </div>
+  <p id="chat-status" role="status"></p>
+  <form method="post" id="composer">{% csrf_token %}
+    <textarea name="body" rows="1" required maxlength="1500" aria-label="Message" placeholder="Write a message…"></textarea>
+    <button aria-label="Send message"><svg viewBox="0 0 24 24"><path d="M3 3l18 9-18 9 3-9zM6 12h14"/></svg></button>
+  </form>
+</section>
+<script>
+  const historyPanel = document.querySelector('.notes')
+  historyPanel.scrollTop = historyPanel.scrollHeight
+</script>
+{% endblock %}

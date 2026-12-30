@@ -1,0 +1,38 @@
+{% extends "campus/base.html" %}
+{% load stock_nav static %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+{% if photos %}<link rel="stylesheet" href="{% static 'stockout/sell.css' %}">{% endif %}
+<section class="{% if photos %}sell-page listing-page{% else %}narrow{% endif %}">
+  <a class="back" href="{% url return_to %}" aria-label="Back" title="Back"><span class="return-arrow" aria-hidden="true">&#8592;</span></a>
+  <h1>{{ heading }}</h1>
+  <form class="editor" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if photos %}
+      <div class="listing-details">
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        {% if field.name == 'categories' %}{% category_picker field %}
+        {% else %}{{ field.errors }}<p class="field-{{ field.name }}">{{ field.label_tag }}{{ field }}</p>{% endif %}
+      {% endfor %}
+      </div>
+    {% else %}{{ form.as_p }}{% endif %}
+    {% if academic_fields %}{% include 'accounts/academic_fields.html' %}{% endif %}
+    {% if photos %}
+      <aside class="listing-media">
+      {% if product %}<div class="thumbs">{% for image in product.images.all|visible_photos %}<img src="{{ image.image.url }}" alt="{{ product.name }}">{% endfor %}</div>{% endif %}
+      <p><label for="images">Add product photos</label><input type="file" id="images" name="images" multiple accept="image/jpeg,image/png,image/webp"></p>
+      {% if not product %}
+      <div class="draft-tools">
+        <button type="button" class="btn secondary" id="generate-listing" data-url="{% url 'analyse_photo' %}">✦ Generate with AI</button>
+        <small>Optional · Sends the first photo to Google Gemini. Use a product-only image without personal details. Up to 5 MB.</small>
+        <output id="draft-status" role="status"></output>
+      </div>
+      <script defer src="{% static 'stockout/listing.js' %}?v=2"></script>
+      {% endif %}
+      </aside>
+    {% endif %}
+    <div class="actions{% if photos %} sell-actions{% endif %}"><button class="btn lime{% if photos %} sell-primary{% endif %}">{{ submit }}</button><a class="btn secondary" href="{% url return_to %}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

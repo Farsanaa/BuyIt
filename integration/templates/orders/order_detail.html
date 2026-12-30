@@ -1,0 +1,27 @@
+{% extends "campus/base.html" %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'orders:my_orders' %}" aria-label="My orders" title="My orders"><span class="return-arrow" aria-hidden="true">&#8592;</span></a>
+<div class="heading"><h1>Order details</h1><span class="status">{{ order.get_status_display }}</span></div>
+<div class="split">
+  {% include 'orders/summary.html' %}
+  <section class="panel">
+    <h2>Delivery</h2>
+    {% with d=order.delivery %}
+    {% if d %}
+      <p>{{ d.get_delivery_method_display }} · {{ d.get_status_display }}</p>
+      <p>{% if d.delivery_method == 'college_pickup' %}{{ d.class_name }} · {{ d.year }} · Room {{ d.room_number }} {{ d.pickup_location }}{% else %}{{ d.address }}{% endif %}</p>
+      <p>{{ d.phone }}</p>
+    {% else %}<p>No delivery details yet.</p>{% endif %}
+    {% endwith %}
+    <h2>Payment</h2>
+    {% with payment=order.ordered_payments.0 %}
+      {% if payment %}<p>{% if payment.payment_method == 'cod' %}Cash on delivery{% else %}{{ payment.get_payment_method_display }}{% endif %} · {% if payment.status == 'pending' %}Due at delivery{% else %}{{ payment.get_status_display }}{% endif %}</p><p>{{ payment.transaction_reference }}</p>{% else %}<p>No payment recorded.</p>{% endif %}
+      {% if order.status == 'pending' and payment.status != 'success' %}
+      <a class="btn lime" href="{% url 'orders:checkout' order.pk %}">Continue checkout</a>
+      {% endif %}
+    {% endwith %}
+    {% include 'orders/proof.html' %}
+  </section>
+</div>
+{% endblock %}

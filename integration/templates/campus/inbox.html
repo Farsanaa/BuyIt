@@ -1,0 +1,32 @@
+{% extends 'campus/base.html' %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<div class="mail-layout{% if item %} has-chat{% endif %}">
+<aside class="contacts" aria-label="Conversations">
+  <h2>Messages</h2>
+  <label class="contact-search"><svg><use href="#search"/></svg><input type="search" aria-label="Search conversations" placeholder="Search conversations"></label>
+  <div id="thread-list">
+  {% for thread in threads %}
+  {% url 'conversation' thread.item.pk thread.buyer as link %}
+  <a class="thread-link" href="{{ link }}" {% if request.path == link %}aria-current="page"{% endif %}>
+    <i aria-hidden="true">{{ thread.name|first|upper }}</i>
+    <strong>{{ thread.name }}{% if thread.unread %}<small aria-label="Unread"></small>{% endif %}</strong>
+    <span>{{ thread.item.name }}</span>
+    <p>{{ thread.body|truncatechars:100 }}</p>
+  </a>
+  {% empty %}
+  <p class="muted">Open a product and choose Message seller to start a conversation.</p>
+  {% endfor %}
+  </div>
+  <p class="muted" id="no-contacts" hidden>No conversations found.</p>
+</aside>
+<div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize conversations" aria-valuemin="26" aria-valuemax="48" aria-valuenow="34"></div>
+{% block conversation %}
+<section class="choose-chat">
+  <svg viewBox="0 0 24 24"><path d="M20 15a4 4 0 0 1-4 4H9l-6 3V7a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4zM8 9h7m-7 4h4"/></svg>
+  <h2>Select a conversation</h2>
+  <p class="muted">Your private messages will appear here.</p>
+</section>
+{% endblock %}
+</div>
+{% endblock %}

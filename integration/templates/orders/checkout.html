@@ -1,0 +1,86 @@
+{% extends "campus/base.html" %}
+{% load static stock_nav %}
+{% block title %}{% if paying %}Payment{% else %}Checkout{% endif %}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'stockout/checkout.css' %}?v=2">
+<div class="checkout">
+  <div class="checkout-top">
+    <div class="checkout-nav">
+      <a href="{% if paying %}{% url 'orders:checkout' order.pk %}{% else %}{% url 'orders:order_detail' order.pk %}{% endif %}" aria-label="Back" title="Back"><span class="return-arrow" aria-hidden="true">&#8592;</span></a>
+      <form method="post" action="{% url 'orders:cancel_order' order.pk %}" data-confirm="Cancel checkout for {{ order.order_number }}?">{% csrf_token %}<button>Cancel</button></form>
+    </div>
+    <div class="checkout-heading">
+      <h1>{% if paying %}Choose how to pay{% else %}Complete your order{% endif %}</h1>
+      <div class="steps"><span {% if not paying %}aria-current="step"{% endif %}>{% if paying %}✓{% else %}1{% endif %} &nbsp; Checkout</span><span {% if paying %}aria-current="step"{% endif %}>2 &nbsp; Payment</span></div>
+    </div>
+  </div>
+  <div class="checkout-body">
+    <form class="checkout-form" method="post">
+      {% csrf_token %}
+      {% if paying %}
+      <section>
+        <h2>Payment method</h2>
+        {% if error %}<p class="checkout-error" role="alert">{{ error }}</p>{% endif %}
+        <label class="choice"><input type="radio" name="payment_method" value="upi" required checked>
+          <span>UPI<small>Pay the seller directly using your UPI app at delivery.</small></span></label>
+        <label class="choice"><input type="radio" name="payment_method" value="cod">
+          <span>Cash on delivery<small>Hand the seller ₹{{ order.total_amount }} when you meet.</small></span></label>
+        <p>No money is collected online. Show your delivery QR only after you receive your items.</p>
+      </section>
+      <section>
+        <h2>College delivery <a href="{% url 'orders:checkout' order.pk %}">Edit</a></h2>
+        <p>{{ order.delivery.class_name }} · {{ order.delivery.year }} · Room {{ order.delivery.room_number }}<br>{{ order.delivery.phone }}</p>
+      </section>
+      {% else %}
+      <section>
+        <h2>Delivery method</h2>
+        <label class="choice"><input type="radio" name="delivery_method" value="college_pickup" checked required>
+          <span>College delivery<small>Meet your seller in the room you specify.</small></span><b>Free</b></label>
+        {{ form.delivery_method.errors }}
+      </section>
+      <section>
+        <h2>Contact &amp; delivery details</h2>
+        <label for="id_phone">Phone number</label>
+        <input id="id_phone" type="tel" inputmode="numeric" autocomplete="tel-national" name="phone" required maxlength="10" placeholder="10-digit number" value="{{ form.phone.value|default:'' }}">
+        {{ form.phone.errors }}
+        <div class="delivery-fields">
+          {% for field in form %}{% if field.name != 'phone' and field.name != 'delivery_method' %}
+          <div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+          {% endif %}{% endfor %}
+        </div>
+        <p>Your seller will use these details to coordinate delivery.</p>
+      </section>
+      {% endif %}
+      <button class="btn checkout-next">{% if paying %}Place order · ₹{{ order.total_amount }}{% else %}Continue to payment{% endif %} <svg><use href="#arrow"/></svg></button>
+    </form>
+    <aside>
+      <section>
+        <h2>Order summary <svg><use href="#box"/></svg></h2>
+        <small>{{ order.order_number }}</small>
+        {% for item in order.items.all %}
+        <div class="checkout-item">
+          {% with photo=item.product.images.all|cover_photo %}{% if photo.image %}<img src="{{ photo.image.url }}" alt="">{% endif %}{% endwith %}
+          <div>{{ item.product_name }}<small>{{ item.quantity }} × ₹{{ item.price }}</small></div><strong>₹{{ item.subtotal }}</strong>
+        </div>
+        {% endfor %}
+        <div class="checkout-row">College delivery <span>Free</span></div>
+        <div class="checkout-row total">Total <span>₹{{ order.total_amount }}</span></div>
+      </section>
+      <section>
+        <h2>Seller</h2>
+        <a class="checkout-seller" href="{% url 'sellers:seller_profile' order.seller.pk %}"><svg><use href="#shop"/></svg>{{ order.seller.shop_name }} ↗</a>
+      </section>
+    </aside>
+  </div>
+</div>
+<script>
+if (CSS.supports('appearance','base-select')) {
+  document.querySelectorAll('.delivery-fields option').forEach(option=>{
+    const label = document.createElement('span')
+    label.textContent = option.textContent
+    option.replaceChildren(label)
+  })
+}
+</script>
+{% endblock %}
+

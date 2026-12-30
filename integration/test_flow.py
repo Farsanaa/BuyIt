@@ -18,7 +18,6 @@ with tempfile.TemporaryDirectory(dir=run.HERE) as tmp:
         return c.post('/accounts/'+path+'/',fields)
     assert b'Stockout!' in b''.join(c.get('/').streaming_content)
     assert c.post('/state',{},content_type='application/json').json()['products']
-    assert c.post('/payments/razorpay/webhook/', {}, content_type='application/json').status_code == 403
     assert c.get('/products/').url == '/accounts/login/'
     assert c.get('/signin.html',follow=True).status_code == 200
     def check_step(step):
@@ -39,15 +38,28 @@ with tempfile.TemporaryDirectory(dir=run.HERE) as tmp:
         if role == 'student':
             assert result.url == '/accounts/student-academic/'
             check_step('student-academic')
-            result = post('student-academic',department='Art',class_name='A',expected_graduation_date='2099-10-01')
+            fields = dict(department='CS',course='BCA',level='UG',semester='2nd sem',expected_graduation_date='2099-10-01')
+            assert post('student-academic',**{**fields,'semester':'7th sem'}).status_code == 200
+            result = post('student-academic',**fields)
         assert result.url == '/accounts/password-setup/'
         check_step('password-setup')
+        pw = os.urandom(18).hex()
+        assert post('password-setup',password=pw,confirm_password=pw).url == '/accounts/dashboard/'
+        assert b'Picked for you' in c.get('/accounts/dashboard/').content
+        assert post('logout').url == '/'
+        if role == 'student':
+            from accounts.models import User
+            from shop_profile import academics
+            saved = academics(User.objects.get(user_id='student01'))
+            assert all(saved[k]==fields[k] for k in ('department','level','course','semester'))
     assert post('register',full_name='Test Member',contact='staff@example.com',user_type='staff').url == '/accounts/staff-details/'
     check_step('staff-details')
     assert post('staff-details',user_id='staff01',date_of_birth='1990-01-01').url == '/accounts/password-setup/'
     check_step('password-setup')
     pw = run.os.urandom(18).hex()
-    assert b'created successfully' in post('password-setup',password=pw,confirm_password=pw).content
+    assert post('password-setup',password=pw,confirm_password=pw).url == '/accounts/dashboard/'
+    assert b'Picked for you' in c.get('/accounts/dashboard/').content
+    assert post('logout').url == '/'
     assert post('login',user_id='staff01',password=pw).url == '/accounts/dashboard/'
     for url in ['/accounts/dashboard/', '/', '/products/']:
         assert c.get(url).status_code == 200

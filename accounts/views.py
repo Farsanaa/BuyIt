@@ -401,11 +401,12 @@ def password_setup(request):
 
             request.session.pop("registration_data", None)
 
-            return render(
-                request,
-                "accounts/login.html",
-                {"success": "Your account was created successfully!"}
-            )
+            # Use the same authentication backend and eligibility gate as login.
+            member = authenticate(request, username=user.user_id, password=password)
+            if member is not None and member.pk == user.pk and is_user_eligible(member):
+                login(request, member)
+                return redirect("user_dashboard")
+            return redirect("login")
 
         except IntegrityError:
             return render(

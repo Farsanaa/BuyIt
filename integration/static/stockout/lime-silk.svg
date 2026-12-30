@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="lime" x2="1" y2=".8">
+      <stop stop-color="#71df24"/>
+      <stop offset=".5" stop-color="#c4fa39"/>
+      <stop offset="1" stop-color="#66de32"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#eeff92"/>
+      <stop offset="1" stop-color="#d6ff53" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-30%" y="-50%" width="160%" height="200%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+    <filter id="edge" x="-30%" y="-50%" width="160%" height="200%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+  <path fill="url(#lime)" d="M0 0H1200V720H0Z"/>
+  <g fill="none" filter="url(#soft)">
+    <path stroke="#48c622" stroke-width="145" d="M-80 108Q215 459 555 152T1270 495"/>
+    <path stroke="#ebff79" stroke-width="100" d="M-40 365C410 445 461 -97 783 261S1033 113 1280 67"/>
+    <path stroke="#53c916" stroke-width="160" d="M-85 667C363 339 530 737 789 372S1076 271 1280 340"/>
+    <path stroke="#dfff54" stroke-width="110" d="M-64 547C178 871 403 407 715 514S1115 703 1283 410"/>
+  </g>
+  <g fill="none" filter="url(#edge)" opacity=".72">
+    <path stroke="#f3ff9c" stroke-width="21" d="M-16 349C369 436 480 14 689 178S897 294 1001 -30"/>
+    <path stroke="#e8ff75" stroke-width="24" d="M187 785C363 413 550 638 836 384S1131 399 1257 534"/>
+  </g>
+  <ellipse cx="600" cy="353" rx="430" ry="330" fill="url(#light)"/>
+</svg>

@@ -1,0 +1,22 @@
+{% if order.handoff and not order.handoff.collected and order.status != 'cancelled' %}
+<div class="scan-area">
+  <strong>{{ order.buyer.full_name }} · {{ order.delivery.phone }}</strong>
+  <p>{{ order.delivery.class_name }} · {{ order.delivery.year }} · Room {{ order.delivery.room_number }}</p>
+  <button type="button" class="btn start-scan">Scan delivery QR</button>
+  <dialog class="scanner" aria-label="Confirm college delivery">
+    <button type="button" class="close-scan" aria-label="Close scanner">×</button>
+    <h2>Confirm delivery</h2>
+    <p>{{ order.order_number }} · {{ order.buyer.full_name }}</p>
+    <form action="{% url 'scan_order' order.pk %}" method="post">
+      {% csrf_token %}
+      <label><input type="checkbox" name="received" value="yes" required>
+        I received ₹{{ order.total_amount }} {% if order.handoff.payment.payment_method == 'upi' %}by UPI{% else %}in cash{% endif %} and handed over the items.</label>
+      <p>Scanning the matching code will confirm this delivery.</p>
+      <video muted playsinline hidden></video>
+      <button type="button" class="btn camera" disabled>Open camera</button>
+      <label class="scan-file">Choose QR image<input type="file" accept="image/*" disabled></label>
+      <p role="status"></p>
+    </form>
+  </dialog>
+</div>
+{% endif %}

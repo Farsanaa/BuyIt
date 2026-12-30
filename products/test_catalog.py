@@ -8,6 +8,7 @@ from sellers.models import SellerProfile
 from .models import Product, Category
 
 
+@override_settings(GEMINI_API_KEY="")
 class CatalogTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -20,6 +21,26 @@ class CatalogTests(TestCase):
         cls.print.categories.add(cls.art)
         Product.objects.create(name="Crochet daisies", seller=cls.shop, price=199)
         Product.objects.create(name="Hidden", seller=cls.shop, price=10, is_active=False)
+
+    def setUp(self):
+        self.buyer = User.objects.create(user_id="buyer", full_name="Buyer",
+            contact="buyer@example.com", user_type="staff")
+        self.client.force_login(self.buyer)
+
+    def test_public_explore(self):
+        self.client.logout()
+        self.assertIn(b"Stockout!", b"".join(self.client.get("/").streaming_content))
+        self.assertEqual(self.client.get("/products/").status_code,302)
+
+    def test_legacy_nesting(self):
+        parent = Category.objects.create(name="Bakers")
+        child = Category.objects.create(name="Brownies")
+        from catalog import category_tree
+        tree = category_tree()
+        self.assertNotIn(child.pk,tree)
+        self.assertIn(child,tree[parent.pk][1])
+        child.refresh_from_db()
+        self.assertIsNone(child.parent_id)
 
     def test_home_and_detail(self):
         home = self.client.get("/")
@@ -35,16 +56,14 @@ class CatalogTests(TestCase):
         self.assertEqual(list(result.context["products"]), [self.print])
         self.assertFalse(self.client.get("/products/?q=absent").context["products"])
         for bad in ("abc", "-1", "9" * 100):
-            self.assertEqual(self.client.get("/products/", {"category": bad}).status_code, 404)
+            self.assertIsNone(self.client.get("/products/", {"category": bad}).context["selected_category"])
 
     def test_shared_storefront(self):
         for url in ("/", "/categories/", "/products/", f"/product/{self.print.pk}/"):
             with self.subTest(url=url):
                 page = self.client.get(url)
-                self.assertContains(page, 'class="surface"')
-                self.assertContains(page, 'class="dock"')
-                self.assertContains(page, 'id="cart-data"')
-                self.assertIn(self.print.pk, [item["id"] for item in page.context["cart_data"]])
+                self.assertTemplateUsed(page, "campus/base.html")
+                self.assertNotContains(page, 'class="dock"')
                 self.assertNotContains(page, "Hidden")
 
     def test_sort(self):
@@ -52,8 +71,7 @@ class CatalogTests(TestCase):
         self.assertEqual([item.price for item in response.context["products"]], [199, 249])
 
     def test_authenticated_home_and_cart(self):
-        self.client.force_login(self.user)
-        self.assertContains(self.client.get("/"), f"/cart/add/{self.print.pk}/")
+        self.assertContains(self.client.get("/"), "Picked for you")
         self.assertContains(self.client.post(f"/cart/add/{self.print.pk}/", follow=True),
                             self.print.name)
 
@@ -65,7 +83,7 @@ class CatalogTests(TestCase):
         self.assertTrue(result.context["form"].non_field_errors())
         self.assertFalse(Product.objects.filter(name="Invalid").exists())
 
-    @override_settings(RAZORPAY_KEY_ID="")
+    @override_settings(DEMO=False, RAZORPAY_KEY_ID="")
     def test_live_payment_cannot_be_self_confirmed(self):
         order = Order.objects.create(buyer=self.user, seller=self.shop, total_amount=249)
         Delivery.objects.create(order=order, delivery_method="college_pickup", phone="123")

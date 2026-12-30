@@ -1,0 +1,39 @@
+{% extends 'campus/base.html' %}
+{% block title %}{{ sub|default:current }} · Stockout{% endblock %}
+{% block content %}
+<section id="picks" class="collection recommendations">
+  <a class="back" href="/#picks" aria-label="Picked for you" title="Picked for you"><span class="return-arrow" aria-hidden="true">&#8592;</span></a>
+  <div class="heading">
+    <h1>{% if current == 'All' %}All products{% else %}{{ sub|default:current }}{% endif %}</h1>
+    <small>{{ page.paginator.count }} item{{ page.paginator.count|pluralize }}</small>
+  </div>
+  {% include "campus/groups.html" %}
+  <form class="collection-tools">
+    <input type="hidden" name="group" value="{{ current }}">
+    {% if children %}<select name="sub" aria-label="Subcategory">
+      <option value="">All {{ current|lower }}</option>
+      {% for name in children %}<option {% if sub == name %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>{% endif %}
+    <select name="price" aria-label="Filter by price">
+      <option value="">Any price</option>
+      <option value="under" {% if band == 'under' %}selected{% endif %}>Under ₹200</option>
+      <option value="mid" {% if band == 'mid' %}selected{% endif %}>₹200 – ₹500</option>
+      <option value="over" {% if band == 'over' %}selected{% endif %}>Over ₹500</option>
+    </select>
+    <select name="sort" aria-label="Sort products">
+      <option value="new">Newest first</option>
+      <option value="low" {% if sort == 'low' %}selected{% endif %}>Lowest price</option>
+      <option value="high" {% if sort == 'high' %}selected{% endif %}>Highest price</option>
+      <option value="az" {% if sort == 'az' %}selected{% endif %}>Name A–Z</option>
+    </select>
+    <button>Apply</button>
+    {% if band or sub or sort != 'new' %}<a href="?group={{ current|urlencode }}">Reset</a>{% endif %}
+  </form>
+  {% include "campus/cards.html" with items=page %}
+  {% if page.has_other_pages %}<div class="pages">
+    {% if page.has_previous %}<a href="?{{ params }}&amp;page={{ page.previous_page_number }}" aria-label="Previous" title="Previous"><span class="return-arrow" aria-hidden="true">&#8592;</span></a>{% endif %}
+    {{ page.number }} / {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a href="?{{ params }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+  </div>{% endif %}
+</section>
+{% endblock %}

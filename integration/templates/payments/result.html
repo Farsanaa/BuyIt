@@ -1,0 +1,18 @@
+{% extends 'campus/base.html' %}
+{% block title %}Payment status{% endblock %}
+{% block content %}
+<section class="narrow">
+  <p class="muted">Demo payment</p><h1>{{ heading }}</h1>
+  <p>{{ order.seller.shop_name }} · {{ order.order_number }}</p>
+  <dl>
+    <dt>Payment ID</dt><dd>{{ payment.pk }}</dd>
+    <dt>Date</dt><dd>{{ payment.created_at }}</dd>
+    <dt>Method</dt><dd>{{ payment.get_payment_method_display }}</dd>
+    <dt>Status</dt><dd>{{ payment.get_status_display }}</dd>
+    <dt>Amount</dt><dd>₹{{ payment.amount }}</dd>
+  </dl>
+  <div class="actions">{% if retry %}<a class="btn lime" href="{% url 'payments:payment' order.pk %}">Try again</a>{% endif %}
+    <a class="btn" href="{% url 'orders:order_detail' order.pk %}">Order details</a><a class="btn secondary" href="{% url 'orders:my_orders' %}">My orders</a>
+  </div>
+</section>
+{% endblock %}

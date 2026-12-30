@@ -1,0 +1,62 @@
+/* Match the account popover while keeping the native select's focus, keys and form values. */
+.return-arrow {display:inline-grid;place-items:center;min-width:38px;min-height:38px;font:500 24px/1 Arial,sans-serif}
+:root {
+  --menu-glass:linear-gradient(140deg,#ffffffcf,#ffffff96);
+  --menu-depth:0 12px 36px #17250d1a,inset 0 1px 1px #fff9;
+  --menu-rule:linear-gradient(90deg,#54860c,#8bd816 58%,#b3f622);
+}
+body :is(#campusOptions,.submenu,#updates,.stock-header details nav,#page-hits) {
+  background:var(--menu-glass);border:1px solid #ffffffb3;border-radius:18px;
+  backdrop-filter:blur(24px) saturate(135%);-webkit-backdrop-filter:blur(24px) saturate(135%);
+  box-shadow:var(--menu-depth);padding:7px;
+}
+body #campusOptions span {background-image:var(--menu-rule)}
+body .submenu a,body .stock-header details nav :is(a,button) {
+  background:var(--menu-rule) left 13px bottom 5px / 0 2px no-repeat;
+  transition:background-size .28s ease;
+}
+body .submenu a:is(:hover,:focus-visible,[aria-current]),body .stock-header details nav :is(a,button):is(:hover,:focus-visible) {
+  background:var(--menu-rule) left 13px bottom 5px / calc(100% - 26px) 2px no-repeat;
+}
+@supports (appearance:base-select) {
+  html body select:not([multiple],[size]),html body select:not([multiple],[size])::picker(select) {
+    appearance:base-select !important;
+  }
+  html body select:not([multiple],[size]):not([hidden]) {
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+  html body select:not([multiple],[size])::picker-icon {
+    content:"";flex:none;width:7px;height:7px;
+    border:solid currentColor;border-width:0 1.5px 1.5px 0;
+    transform:translateY(-2px) rotate(45deg);margin:0 4px 0 auto;
+  }
+  html body .settings-fields select::picker-icon,html body .registration select::picker-icon {display:none}
+  html body select:not([multiple],[size])::picker(select) {
+    min-width:min(168px,90vw);width:clamp(168px,anchor-size(width),310px);max-width:90vw;
+    max-height:min(320px,48dvh);overflow:auto;scrollbar-width:thin;
+    margin-block:7px;padding:7px;box-sizing:border-box;border:1px solid #ffffffb3;border-radius:18px;
+    background:var(--menu-glass);box-shadow:var(--menu-depth);
+    backdrop-filter:blur(24px) saturate(135%);-webkit-backdrop-filter:blur(24px) saturate(135%);
+  }
+  html body select:not([multiple],[size]) option:not([hidden]) {
+    display:flex;align-items:center;position:relative;padding:10px 13px;min-height:40px;
+    color:#151711;background:transparent;white-space:normal;overflow-wrap:anywhere;
+    font:500 14px/1.4 Jakarta,Arial,sans-serif;border-radius:10px;cursor:pointer;
+  }
+  html body select:not([multiple],[size]) option:checked {font-weight:700}
+  html body select:not([multiple],[size]) option:disabled {opacity:.55;cursor:default}
+  html body select:not([multiple],[size]) option::checkmark {display:none}
+  html body select:not([multiple],[size]) option span {background:none;padding:0}
+  html body select:not([multiple],[size]) option::after {
+    content:"";position:absolute;inset:auto 13px 5px;height:2px;
+    border-radius:2px;background:var(--menu-rule);transform:scaleX(0);transform-origin:left;
+    transition:transform .28s cubic-bezier(.2,.7,.25,1);
+  }
+  html body select:not([multiple],[size]) option:enabled:is(:hover,:focus-visible)::after {transform:scaleX(1)}
+  @media(prefers-reduced-motion:no-preference) {
+    html body select:not([multiple],[size]):open::picker(select){animation:menu-show .2s ease-out}
+    @keyframes menu-show {from{opacity:0;translate:0 -4px}}
+  }
+  @media(pointer:coarse){html body select:not([multiple],[size]) option:not([hidden]){min-height:46px}}
+}
+@media(forced-colors:active){html body select:not([multiple],[size]){appearance:auto!important}}

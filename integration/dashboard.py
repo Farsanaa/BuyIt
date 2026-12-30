@@ -3,6 +3,8 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib import admin
+from django.contrib.auth.decorators import login_required
+from django.http import Http404
 from django.contrib.admin.models import LogEntry
 from django.core.paginator import Paginator
 from django.db.models import Count, OuterRef, Q, Subquery, Sum
@@ -13,8 +15,9 @@ from django.views.decorators.cache import never_cache
 from accounts.views import check_current_user_eligibility
 from campus import home
 from moderation import LOW_STOCK, stock_alerts
-from orders.models import Order
+from orders.models import Order, OrderItem
 from payments.models import Payment
+from product_comments import comments_for
 from products.models import Product
 from spotlight import eligible_shops, pinned_shop
 
@@ -23,6 +26,7 @@ SECTIONS = {
     'products': ('Products', 'Product Category ProductImage Cart CartItem'),
     'orders': ('Orders', 'Order OrderItem Delivery'),
     'sellers': ('Sellers', 'SellerProfile'),
+    'portfolio': ('Seller works', 'Work'),
     'payments': ('Payments', 'Payment'),
     'auth': ('Access control', 'Group'),
 }
@@ -35,7 +39,7 @@ METRICS = [('accounts.User','Users'), ('sellers.SellerProfile','Sellers'),
            ('products.Product','Products'), ('orders.Order','Orders')]
 
 
-def sales_summary(request):
+def sales_summary(request, seller=None):
     periods = (7, 30, 90)
     days = next((n for n in periods if str(n) == request.GET.get('days')), 30)
     today = timezone.localdate()
@@ -46,6 +50,8 @@ def sales_summary(request):
         'updated_at', 'pk').values('pk')[:1]
     payments = Payment.objects.filter(pk=Subquery(first), updated_at__date__range=(start, today)
                                       ).exclude(order__status='cancelled')
+    if seller is not None:
+        payments = payments.filter(order__seller=seller)
     daily = payments.annotate(day=TruncDate('updated_at')).values('day').annotate(
         revenue=Sum('amount'), sales=Count('pk')).order_by('day')
     step = 7 if days == 90 else 1
@@ -64,7 +70,47 @@ def sales_summary(request):
     revenue = sum(bar['revenue'] for bar in bars)
     count = sum(bar['sales'] for bar in bars)
     return {'periods': periods, 'days': days, 'start': start, 'end': today, 'bars': bars,
+            'paid_orders':payments.values('order_id'),
             'revenue': revenue, 'count': count, 'average': revenue / count if count else 0}
+
+
+@never_cache
+@login_required(login_url='login')
+def seller_dashboard(request):
+    if not check_current_user_eligibility(request):
+        return redirect('login')
+    seller = getattr(request.user, 'seller_profile', None)
+    if not seller or not seller.is_active:
+        raise Http404
+    sales = sales_summary(request, seller)
+    orders = seller.received_orders.filter(created_at__date__range=(sales['start'],sales['end']))
+    focus = request.GET.get('order','')
+    if focus.isdecimal() and len(focus)<=18:
+        orders = seller.received_orders.filter(pk=int(focus),handoff__isnull=False)
+    else:
+        focus = ''
+    orders = orders.select_related('delivery','handoff__payment','buyer')
+    counts = dict(orders.values('status').annotate(n=Count('pk')).values_list('status','n'))
+    statuses = [(key,label,counts.get(key,0)) for key,label in Order.ORDER_STATUS]
+    selected = request.GET.get('status','')
+    if selected in dict(Order.ORDER_STATUS):
+        orders = orders.filter(status=selected)
+    else:
+        selected = ''
+    success = Payment.objects.filter(order_id=OuterRef('pk'),status='success').order_by('updated_at','pk')
+    orders = orders.annotate(paid=Subquery(success.values('amount')[:1])).prefetch_related('items').order_by('-created_at','-pk')
+    best = OrderItem.objects.filter(order_id__in=sales['paid_orders'],product__seller=seller).values(
+        'product_id','product__name').annotate(units=Sum('quantity'),amount=Sum('subtotal')).order_by('-units','-amount')[:5]
+    from portfolio.stats import work_stats
+    works, totals = work_stats(seller)
+    return render(request,'sellers/analytics.html',{
+        'works':works.prefetch_related('photos'), 'counts':totals,
+        'shop':seller,'sales':sales,'statuses':statuses,'selected':selected,'focus_order':focus,
+        'comments':Paginator(comments_for(shop=seller.pk),6).get_page(request.GET.get('comments')),
+        'total':sum(counts.values()),'delivered':counts.get('delivered',0),
+        'orders':Paginator(orders,10).get_page(request.GET.get('page')),
+        'best':best,'inventory':stock_alerts(seller.products.all()).order_by('stock','name'),
+    })
 
 
 def monitor(request, show_payments):

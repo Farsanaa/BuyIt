@@ -106,13 +106,13 @@ function revealBlock(element,delay){
   const heading=element.matches('h2,.line')
   const from=heading
     ? {translate:'0 95%',clipPath:'inset(0 0 100%)'}
-    : {translate:'0 28px',opacity:0,scale:.97}
+    : {translate:'0 32px',opacity:0}
   const to=heading
     ? {translate:'0 0',clipPath:'inset(-15% -5% -15%)'}
-    : {translate:'0 0',opacity:1,scale:1}
-  element.animate([from,to],{duration:heading?1250:900,delay,easing:revealEase,fill:'backwards'})
+    : {translate:'0 0',opacity:1}
+  element.animate([from,to],{duration:heading?740:640,delay,easing:revealEase,fill:'backwards'})
   element.querySelectorAll('img,.initials').forEach(image=>{
-    image.animate([{scale:1.06},{scale:1}],{duration:1050,delay,easing:revealEase,fill:'backwards'})
+    image.animate([{scale:1.08},{scale:1}],{duration:820,delay,easing:revealEase,fill:'backwards'})
   })
 }
 const revealSections=new IntersectionObserver(entries=>{
@@ -121,11 +121,11 @@ const revealSections=new IntersectionObserver(entries=>{
     if(!isIntersecting)continue
     if(!target.offsetHeight)continue
     revealSections.unobserve(target)
-    const elements=target.matches('#categories,#shops,.pickup ol,.footerInner,#finds')?target.children:[target]
-    Array.from(elements).forEach((element,index)=>revealBlock(element,Math.min(index,6)*65))
+    const elements=target.matches('#categories,#shops,.pickup ol,.footerInner')?target.children:[target]
+    Array.from(elements).forEach((element,index)=>revealBlock(element,Math.min(index,5)*50))
   }
-},{rootMargin:'0px 0px -24px 0px',threshold:0.05})
-document.querySelectorAll('main section>h2,main .line,#categories,#showcase,#shops,.budgetBand,#finds,#latest,.pickup h2,.pickup ol,.footerInner')
+},{rootMargin:'0px 0px -24px 0px'})
+document.querySelectorAll('main section>h2,main .line,#categories,#showcase,#shops,.budgetBand,#latest,.pickup h2,.pickup ol,.footerInner')
   .forEach(element=>revealSections.observe(element))
 $('header').addEventListener('focusin',event=>{
   if(event.target.matches(':focus-visible')&&event.target.getBoundingClientRect().bottom>$('#marketplace').getBoundingClientRect().top){

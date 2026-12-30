@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stockout · {{ order.order_number }}</title>
+<style>
+body{margin:6vh auto;padding:0 5%;max-width:580px;color:#161914;font:16px/1.6 system-ui;overflow-wrap:anywhere}
+header,div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{border-bottom:2px solid;padding-bottom:12px}h1{letter-spacing:-1px;font-size:26px}div{padding:14px 0;border-top:1px solid #ddd}
+small{display:block;color:#53564c}b{white-space:nowrap}button{background:#181a15;color:white;border:none;padding:12px 20px;border-radius:24px;cursor:pointer}@media print{button{display:none}}
+</style>
+<header><strong>Stockout!</strong><button onclick="window.print()">Print / Save PDF</button></header>
+<h1>Order receipt</h1>
+<p>{{ order.order_number }} · {{ record.placed|date:"j M Y, g:i a" }}</p>
+<p>{{ order.seller.shop_name }}<small>Ordered by {{ order.buyer.full_name }} · College delivery</small></p>
+{% for item in order.items.all %}<div><span>{{ item.product_name }}<small>{{ item.quantity }} × ₹{{ item.price }}</small></span><b>₹{{ item.subtotal }}</b></div>{% endfor %}
+<div><strong>Total</strong><b>₹{{ order.total_amount }}</b></div>
+<div>{{ method }}<strong>{% if record.collected %}Payment received{% else %}Due at delivery{% endif %}</strong></div>
+{% if record.collected %}<p>Delivery confirmed by seller · {{ record.collected|date:"j M Y, g:i a" }}</p>{% else %}<p>This receipt confirms order placement. Payment has not been recorded.</p>{% endif %}
+</html>

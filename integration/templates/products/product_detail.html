@@ -1,0 +1,95 @@
+{% extends "campus/base.html" %}
+{% load stock_nav %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'products:product_list' %}" aria-label="Browse products" title="Browse products"><span class="return-arrow" aria-hidden="true">&#8592;</span></a>
+<div class="split listing">
+  <div>
+    {% with photos=product.images.all|visible_photos %}
+    <div class="photo feature">
+      <svg><use href="#shop"/></svg>
+      {% with photo=photos.0 %}{% if photo.image %}<img id="feature" src="{{ photo.image.url }}" alt="{{ product.name }}">{% endif %}{% endwith %}
+      {% if product.stock and product.status == 'available' %}{% include 'campus/save.html' %}{% endif %}
+    </div>
+    {% if photos|length > 1 %}<div class="thumbs">{% for photo in photos %}<button aria-label="View photo {{ forloop.counter }}"><img src="{{ photo.image.url }}" alt=""></button>{% endfor %}</div>{% endif %}
+    {% endwith %}
+  </div>
+  <section class="detail">
+    <h1>{{ product.name }}</h1>
+    <a class="maker-link" href="{% url 'sellers:seller_profile' product.seller.pk %}">{{ product.seller.shop_name }} ↗</a>
+    <div class="price-row"><strong>₹{{ product.price|floatformat:"-2" }}</strong></div>
+    {% if product.status == 'available' and product.stock %}
+    {% if product.stock < 5 %}<p class="low-stock">Only {{ product.stock }} left</p>{% endif %}
+    <div class="actions">
+      <form method="post" action="{% url 'orders:buy_now' product.pk %}">{% csrf_token %}<button class="btn lime buy-now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l1 14H4L5 7Zm4 3V6a3 3 0 0 1 6 0v4"/></svg>Buy now</button></form>
+      <form method="post" data-add-cart action="{% url 'products:add_to_cart' product.pk %}">{% csrf_token %}<button class="btn">Add to cart <svg><use href="#cart"/></svg></button></form>
+    </div>
+    {% else %}<p>Out of stock</p>{% endif %}
+    {% if product.seller.user == user %}
+      <div class="actions"><a class="btn secondary" href="{% url 'products:edit_product' product.pk %}">Edit listing</a><a href="{% url 'custom_inbox' %}">Messages ↗</a></div>
+    {% elif product.seller.is_active and product.seller.user.is_active %}
+    <a class="message-seller" href="{% url 'conversation' product.pk user.pk %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a4 4 0 0 1-4 4H9l-6 3V7a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4zM8 9h7m-7 4h4"/></svg>
+      Message seller
+    </a>
+    {% endif %}
+    {% for order_code in deliveries %}{% include 'orders/proof.html' with order=order_code.order %}{% endfor %}
+    <div class="description">
+      <h2>Description</h2>
+      <div class="copy">{{ product.description|default:"No description provided."|linebreaks }}</div>
+      <p class="muted">{{ product.categories.all|join:" · " }}</p>
+    </div>
+  </section>
+</div>
+<section id="reviews">
+  <div>
+    <h2>Reviews</h2>
+    {% if rating %}<strong>★ {{ rating|floatformat:1 }} / 5</strong>{% endif %}
+    {% if can_rate %}
+    <form method="post" action="{% url 'rate_product' product.pk %}">{% csrf_token %}
+      <label for="review">Your public review</label>
+      <textarea id="review" name="review" rows="3" maxlength="1200" placeholder="How was the product?">{{ own_review.body|default:"" }}</textarea>
+      <div class="collection-tools">
+        <select required name="score" aria-label="Your rating"><option value="">Your rating</option>
+          {% for n in "54321" %}<option value="{{ n }}" {% if own_review.score|stringformat:"s" == n %}selected{% endif %}>{{ n }} ★</option>{% endfor %}
+        </select>
+        <button>Save rating</button>
+      </div>
+    </form>
+    {% else %}<p class="muted">Buyers can leave a review after delivery.</p>{% endif %}
+  </div>
+  <div>
+  {% for review in reviews %}
+    <div class="review-entry"><strong>{{ review.author }}</strong> <small>Verified buyer</small><b>★ {{ review.score }}</b>
+      {% if review.body %}<p>{{ review.body|linebreaksbr }}</p>{% endif %}
+    </div>
+  {% empty %}<p class="muted">No reviews yet.</p>{% endfor %}
+  </div>
+</section>
+<section id="comments" class="discussion">
+  <div><h2>Comments <small>{{ comments|length }}</small></h2>
+    <p class="muted">Ask a public question or share a thought. For custom orders, message the seller privately.</p>
+  </div>
+  <div>
+    <form class="comment-box" method="post" action="{% url 'post_comment' product.pk %}">{% csrf_token %}
+      <textarea name="body" required maxlength="1000" rows="2" aria-label="Public comment" placeholder="Write a comment…"></textarea>
+      <button class="btn">Post comment</button>
+    </form>
+    {% for c in comments %}
+    <div class="comment-entry" id="comment-{{ c.id }}">
+      <strong>{{ c.name }}</strong>{% if c.owner %} <small>Seller</small>{% endif %}
+      <time datetime="{{ c.date|date:'c' }}">{{ c.date|date:"j M, g:i a" }}</time>
+      <p>{{ c.body|linebreaksbr }}</p>
+      {% include 'campus/replies.html' %}
+      {% if c.author == user.pk %}<form method="post" action="{% url 'delete_comment' product.pk c.id %}" data-confirm="Delete your comment?">{% csrf_token %}<button>Delete</button></form>{% endif %}
+    </div>
+    {% empty %}<p class="muted">Be the first to comment.</p>{% endfor %}
+  </div>
+</section>
+{% if related_products %}
+<section class="more-shop">
+  <div class="heading"><h2>More from {{ product.seller.shop_name }}</h2><a href="{% url 'sellers:seller_profile' product.seller.pk %}">View shop ↗</a></div>
+  {% include 'campus/cards.html' with items=related_products %}
+</section>
+{% endif %}
+{% endblock %}

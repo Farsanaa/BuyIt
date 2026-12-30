@@ -1,0 +1,32 @@
+{% load static %}
+<style>
+.academic-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 20px;grid-column:1/-1}
+.academic-grid label{display:block;margin:12px 0 0;font-size:13px;font-weight:650}
+.academic-grid select{display:block;width:100%;height:42px;font:500 14px Jakarta,Arial,sans-serif;padding:0 16px 0 0;color:inherit;background:transparent;border:0;border-radius:0;appearance:auto;cursor:pointer}
+.academic-grid>div{position:relative;border-bottom:1px solid #181b145e}
+.academic-grid>div::after{position:absolute;content:"";bottom:-1px;left:0;right:0;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .28s ease}
+.academic-grid>div:is(:hover,:focus-within)::after{transform:scaleX(1)}
+@supports(appearance:base-select){
+ .academic-grid select,.academic-grid select::picker(select){appearance:base-select}
+ .academic-grid select{display:flex;align-items:center;padding:0;justify-content:space-between}
+ .academic-grid select::picker(select){margin-block:6px;width:210px;max-width:85vw;max-height:min(310px,45vh);padding:6px;border:1px solid #ffffffa8;border-radius:16px;background:#ffffffb8;backdrop-filter:blur(22px);box-shadow:0 8px 32px #1112;scrollbar-width:thin}
+ .academic-grid option{padding:10px 12px;background:transparent;color:#151711;font:500 14px Jakarta,Arial,sans-serif}
+ .academic-grid option::checkmark{display:none}
+ .academic-grid option span{padding-bottom:3px;background:linear-gradient(90deg,#528b00,#99ce26) left bottom/0% 2px no-repeat;transition:background-size .25s ease}
+ .academic-grid option:is(:hover,:focus-visible,:checked) span{background-size:100% 2px}
+}
+@media(max-width:440px){.academic-grid{gap:0 14px}.academic-grid>div:nth-child(3){grid-column:1/-1;grid-row:2}.academic-grid>div:last-child{grid-column:1/-1}}
+</style>
+<div class="academic-grid">
+{% for field in academic_fields %}
+  {% if field.catalog %}{{ field.catalog|json_script:"course-catalog" }}{% endif %}
+  <div>
+    <label for="{{ field.key }}">{{ field.label }}</label>
+    <select name="{{ field.key }}" id="{{ field.key }}" {% if mandatory %}required{% endif %}>
+      <option value="" disabled hidden {% if not field.value or field.value not in field.options %}selected{% endif %}>Select</option>
+      {% for option in field.options %}<option value="{{ option }}" {% if field.value == option %}selected{% endif %}><span>{{ option }}</span></option>{% endfor %}
+    </select>
+  </div>
+{% endfor %}
+</div>
+<script src="{% static 'stockout/academics.js' %}" defer></script>

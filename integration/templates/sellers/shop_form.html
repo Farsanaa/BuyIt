@@ -1,0 +1,90 @@
+{% extends "campus/base.html" %}
+{% block title %}{% if form.instance.pk %}Edit shop{% else %}Open your shop{% endif %}{% endblock %}
+{% block content %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'stockout/sell.css' %}">
+<div class="sell-page">
+<a class="sell-back" aria-label="Back" href="{% if form.instance.pk %}{% url 'sellers:my_products' %}{% else %}/{% endif %}"><svg><use href="#arrow"/></svg></a>
+<div class="shop-setup">
+  <section>
+    <h1>{% if form.instance.pk %}Edit shop{% else %}Open your shop{% endif %}</h1>
+    <p class="shop-intro">{% if form.instance.pk %}Update what shoppers see on your profile.{% else %}Set up your campus storefront, then add your first product.{% endif %}</p>
+    <form method="post" class="shop-fields" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% if form.instance.pk %}
+      <style>
+        .shop-fields .photo-choice{position:relative;justify-content:flex-start;gap:16px;cursor:pointer;margin:12px 0;padding:6px 0}
+        .photo-choice img,.shop-preview img{object-fit:cover}
+        .photo-choice img{width:68px;height:54px;border-radius:12px;background:#eafad1}
+        .photo-choice:first-child img{border-radius:50%;width:54px;margin-inline:7px}
+        .shop-fields .photo-choice input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+        .shop-fields details{margin:18px 0}.shop-fields summary{cursor:pointer;font-weight:650}.photo-choice:focus-within{outline:2px solid #56831b;border-radius:12px}
+        .photo-choice span{margin-left:auto;text-decoration:underline;text-underline-offset:4px}
+        .shop-preview .awning:has(img:not([hidden])){mask:none;height:150px}
+        .shop-preview img{width:100%;height:100%;border-radius:inherit}
+        .shop-preview .shop-mark{grid-template:100% / 100%;overflow:hidden}
+        .shop-preview .shop-mark:has(img:not([hidden])) svg{display:none}
+      </style>
+      <div>
+        <label class="photo-choice"><img {% if artwork.avatar %}src="{{ artwork.avatar }}"{% endif %} alt="">Shop picture<span>{% if artwork.avatar %}Change{% else %}Upload{% endif %}</span>
+          <input type="file" name="avatar" accept="image/png,image/jpeg,image/webp"></label>
+        <label class="photo-choice"><img {% if artwork.cover %}src="{{ artwork.cover }}"{% endif %} alt="">Cover image<span>{% if artwork.cover %}Change{% else %}Upload{% endif %}</span>
+          <input type="file" name="cover" accept="image/png,image/jpeg,image/webp"></label>
+      </div>
+      <small>JPG, PNG or WebP · Up to 5 MB each</small>
+      {% if academic_fields %}
+        <details {% if show_details %}open{% endif %}><summary>Student details</summary>
+          <small>Shown on your public shop profile</small>
+          {% include 'accounts/academic_fields.html' %}
+        </details>
+      {% endif %}
+      {% endif %}
+      <label for="{{ form.shop_name.id_for_label }}">Shop name</label>
+      {{ form.shop_name }}{{ form.shop_name.errors }}
+      <label for="{{ form.description.id_for_label }}">Description <span>Optional</span></label>
+      {{ form.description }}{{ form.description.errors }}
+      <label for="{{ form.phone.id_for_label }}">Phone number <span>Optional</span></label>
+      {{ form.phone }}{{ form.phone.errors }}
+      <small>Anyone who visits your shop can see this number.</small>
+      <div class="actions sell-actions">
+        <button class="btn sell-primary">{% if form.instance.pk %}Save changes{% else %}Create shop{% endif %}<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <a href="{% if form.instance.pk %}{% url 'sellers:my_products' %}{% else %}/{% endif %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+  <aside class="shop-preview" aria-label="Shop preview">
+    <p>Live preview</p>
+    <div class="shop-sign">
+      <div class="awning" aria-hidden="true"><img id="preview-cover" alt="" {% if artwork.cover %}src="{{ artwork.cover }}"{% else %}hidden{% endif %}></div>
+      <div class="shop-mark"><img id="preview-avatar" alt="" {% if artwork.avatar %}src="{{ artwork.avatar }}"{% else %}hidden{% endif %}><svg aria-hidden="true"><use href="#shop"/></svg></div>
+      <h2 data-preview="shop_name">Your shop name</h2>
+      <small>By {{ user.full_name }}</small>
+      <p data-preview="description">Your shop description will appear here.</p>
+      <span data-preview="phone" hidden></span>
+    </div>
+  </aside>
+</div>
+</div>
+<script>
+document.querySelectorAll('.photo-choice input').forEach(input=>{
+  const preview = document.getElementById('preview-'+input.name)
+  const label = input.closest('label')
+  const thumb = label.querySelector('img')
+  const original = preview.getAttribute('src')
+  let url
+  input.onchange = ()=>{
+    if (url) URL.revokeObjectURL(url)
+    const file = input.files[0]
+    url = file && URL.createObjectURL(file)
+    const src = url || original
+    for (const img of [thumb,preview]) {
+      img.hidden = img===preview && !src; if (!src) img.removeAttribute("src")
+      if (src) img.src = src
+    }
+    label.querySelector('span').textContent = file || original ? 'Change' : 'Upload'
+  }
+})
+</script>
+{% endblock %}
+

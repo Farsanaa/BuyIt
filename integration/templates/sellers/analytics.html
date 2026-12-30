@@ -1,0 +1,92 @@
+{% extends "campus/base.html" %}
+{% load static %}
+{% block title %}Seller dashboard{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'stockout/analytics.css' %}?v=scan">
+<script defer src="{% static 'stockout/jsQR.js' %}"></script>
+<script defer src="{% static 'stockout/scanner.js' %}"></script>
+<section class="analytics">
+  <div class="report-head">
+    <div><a href="{% url 'sellers:my_products' %}">{{ shop.shop_name }} ↗</a><h1>Seller dashboard</h1></div>
+    <div class="periods" aria-label="Reporting period">
+      {% for n in sales.periods %}<a href="?days={{ n }}" {% if sales.days == n %}aria-current="true"{% endif %}>{{ n }} days</a>{% endfor %}
+    </div>
+  </div>
+  <dl class="metrics">
+    <div><dt>Paid sales</dt><dd>₹{{ sales.revenue|floatformat:"-2" }}</dd><small>{{ sales.count }} paid order{{ sales.count|pluralize }}</small></div>
+    <div><dt>Orders placed</dt><dd>{{ total }}</dd><small>{{ delivered }} delivered</small></div>
+    <div><dt>Average paid order</dt><dd>₹{{ sales.average|floatformat:"-2" }}</dd><small>Excludes cancellations</small></div>
+    <div><dt>Low stock</dt><dd>{{ inventory|length }}</dd><a href="#inventory">View inventory ↓</a></div>
+  </dl>
+  <details class="work-report" id="work-analytics">
+    <summary>View work analytics <small>All time</small></summary>
+    <div class="folio-stats"><span><b>{{ counts.posts }}</b> posts</span><span><b>{{ counts.hearts }}</b> likes</span><span><b>{{ counts.comments }}</b> comments</span></div>
+    <div class="work-rows">
+      {% for work in works %}<a href="{% url 'view_work' shop.pk work.pk %}">
+        {% if work.photos.all %}<img src="{{ work.photos.all.0.image.url }}" alt="" loading="lazy">{% endif %}
+        <strong>{{ work.name }}</strong><span>{{ work.likes }} like{{ work.likes|pluralize }}</span><span>{{ work.responses }} comment{{ work.responses|pluralize }}</span>
+      </a>{% empty %}<a href="{% url 'add_work' %}">Share your first work ↗</a>{% endfor %}
+    </div>
+    <a href="{% url 'seller_works' shop.pk %}">View works ↗</a>
+  </details>
+  <div class="analysis-pair">
+    <section><h2>Sales over time</h2><p>{{ sales.start|date:"j M Y" }} – {{ sales.end|date:"j M Y" }} · {% if sales.days == 90 %}Weekly{% else %}Daily{% endif %}</p>
+      {% if sales.count %}<div class="graph">
+        {% for bar in sales.bars %}<div tabindex="0" aria-label="{{ bar.start|date:'j M' }} – {{ bar.end|date:'j M' }} · ₹{{ bar.revenue|floatformat:'-2' }} · {{ bar.sales }} paid">
+          <i style="height:{{ bar.height }}%"></i></div>{% endfor %}
+      </div><div class="axis"><span>{{ sales.start|date:"j M" }}</span><span>{{ sales.end|date:"j M" }}</span></div>
+      {% else %}<p class="quiet">No successful payments in this period.</p>{% endif %}
+    </section>
+    <section><h2>Best sellers</h2><p>By units in paid orders</p>
+      {% for item in best %}<div class="stat-row"><span>{{ item.product__name }} <small>× {{ item.units }}</small></span><strong>₹{{ item.amount|floatformat:"-2" }}</strong></div>
+      {% empty %}<p class="quiet">Paid product sales will appear here.</p>{% endfor %}
+    </section>
+  </div>
+  <section id="order-report">
+    <h2>Orders</h2><p>Placed in the selected period. Sales above use the payment date.</p>
+    <div class="status-tabs">
+      <a href="?days={{ sales.days }}#order-report" {% if not selected %}aria-current="true"{% endif %}>All {{ total }}</a>
+      {% for key,label,count in statuses %}<a href="?days={{ sales.days }}&amp;status={{ key }}#order-report" {% if key == selected %}aria-current="true"{% endif %}>{{ label }} {{ count }}</a>{% endfor %}
+    </div>
+    {% for order in orders %}
+    <details id="placed-{{ order.pk }}" {% if focus_order %}open{% endif %}><summary><span>{{ order.order_number }}<small>{{ order.created_at|date:"j M Y" }}</small></span>
+      <span>{{ order.get_status_display }}</span><strong>₹{{ order.total_amount|floatformat:"-2" }}<small>{% if order.paid != None %}Paid{% else %}No payment received{% endif %}</small></strong></summary>
+      {% for item in order.items.all %}<div class="stat-row">{{ item.product_name }} × {{ item.quantity }} <strong>₹{{ item.subtotal|floatformat:"-2" }}</strong></div>{% empty %}<p>No item details available.</p>{% endfor %}
+      {% include 'sellers/scan.html' %}
+    </details>
+    {% empty %}<p class="quiet">No orders match this selection.</p>{% endfor %}
+    {% if orders.has_other_pages %}<div class="pages">
+      {% if orders.has_previous %}<a href="?days={{ sales.days }}&amp;status={{ selected }}&amp;page={{ orders.previous_page_number }}#order-report" aria-label="Previous" title="Previous"><span class="return-arrow" aria-hidden="true">&#8592;</span></a>{% endif %}
+      {{ orders.number }} / {{ orders.paginator.num_pages }}
+      {% if orders.has_next %}<a href="?days={{ sales.days }}&amp;status={{ selected }}&amp;page={{ orders.next_page_number }}#order-report">Next</a>{% endif %}
+    </div>{% endif %}
+  </section>
+  <section id="shop-comments"><h2>Product comments</h2><p>Latest public comments across your shop</p>
+    {% for c in comments %}
+      <div class="comment-entry" id="comment-{{ c.id }}">
+        <a href="{% url 'products:product_detail' c.product %}#comment-{{ c.id }}"><strong>{{ c.item.name }} ↗</strong></a>
+        <time datetime="{{ c.date|date:'c' }}">{{ c.date|date:"j M, g:i a" }}</time>
+        <p><b>{{ c.name }}</b> · {{ c.body|linebreaksbr }}</p>
+        {% include 'campus/replies.html' %}
+        {% if not c.owner %}
+        <details class="reply-box"><summary>Reply</summary>
+          <form class="comment-box" method="post" action="{% url 'reply_comment' c.product c.id %}?{{ request.GET.urlencode }}">
+            {% csrf_token %}
+            <textarea name="body" rows="2" required maxlength="1000" aria-label="Reply to {{ c.name }}" placeholder="Write a public reply…"></textarea>
+            <button class="btn">Post reply</button>
+          </form>
+        </details>
+        {% endif %}
+      </div>
+    {% empty %}<p>No product comments yet.</p>{% endfor %}
+    {% if comments.has_other_pages %}<div class="pages">
+      {% if comments.has_previous %}<a href="?days={{ sales.days }}&amp;status={{ selected }}&amp;comments={{ comments.previous_page_number }}#shop-comments">Newer</a>{% endif %}
+      {% if comments.has_next %}<a href="?days={{ sales.days }}&amp;status={{ selected }}&amp;comments={{ comments.next_page_number }}#shop-comments">Older</a>{% endif %}
+    </div>{% endif %}
+  </section>
+  <section id="inventory"><h2>Low stock</h2><p>Current listings with five or fewer left</p>
+    {% for item in inventory %}<a class="stat-row" href="{% url 'products:edit_product' item.pk %}">{{ item.name }} <strong>{{ item.stock }} left ↗</strong></a>
+    {% empty %}<p>No low-stock listings.</p>{% endfor %}
+  </section>
+</section>
+{% endblock %}

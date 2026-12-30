@@ -1,0 +1,37 @@
+{% extends "campus/base.html" %}
+{% load stock_nav %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<div class="heading"><h1>Search campus</h1><a href="{% url 'products:categories' %}">Categories <svg><use href="#arrow"/></svg></a></div>
+<form class="catalog-search" role="search" action="{% url 'products:search_results' %}">
+  <div class="query-line">
+    <svg><use href="#search"/></svg>
+    <input type="search" name="q" id="query" maxlength="200" placeholder="Search products and services" value="{{ query }}" aria-label="Search products" autofocus>
+    <button class="smart-submit" type="submit" aria-label="Smart search with Gemini" title="Smart search with Gemini"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="geminiGreenSearch" x2="1" y2="1"><stop stop-color="#d4ff34"/><stop offset=".47" stop-color="#76d212"/><stop offset="1" stop-color="#006d46"/></linearGradient></defs><path d="M12 0C13 7 17 11 24 12C17 13 13 17 12 24C11 17 7 13 0 12C7 11 11 7 12 0Z" fill="url(#geminiGreenSearch)"/></svg></button>
+  </div>
+  <small class="search-note">Submit to search with Gemini. Leave out personal details.</small>
+  <div class="search-tools" data-selected="{{ selected_category.pk }}">
+    {% catalog_groups as groups %}
+    <select name="category" aria-label="Category"><option value="">All categories</option>
+      {% for root,children in groups %}<option value="{{ root.pk }}" {% if selected_category.pk == root.pk %}selected{% endif %}>{{ root.name }}</option>{% endfor %}
+    </select>
+    <select name="subcategory" aria-label="Subcategory" hidden></select>
+    <template>{% for root,children in groups %}{% for child in children %}<option data-parent="{{ root.pk }}" value="{{ child.pk }}">{{ child.name }}</option>{% endfor %}{% endfor %}</template>
+    <select name="sort" aria-label="Sort"><option value="">Best match</option><option value="newest" {% if request.GET.sort == 'newest' %}selected{% endif %}>Newest first</option><option value="price_high" {% if request.GET.sort == 'price_high' %}selected{% endif %}>Highest price</option><option value="price_low" {% if request.GET.sort == 'price_low' %}selected{% endif %}>Lowest price</option></select>
+  </div>
+</form>
+<div data-results>
+{% if too_long %}<p>Keep your search under 201 characters.</p>{% elif query %}
+<div class="intent">{% if smart %}<strong>✦ Smart search</strong>{% elif preview %}Press Enter for smart search{% else %}Keyword search{% endif %}
+{% for label in interpreted %}<span>{{ label }}</span>{% endfor %}
+{% if not request.GET.sort and sort == 'price_low' %}<span>Lowest price</span>{% elif not request.GET.sort and sort == 'price_high' %}<span>Highest price</span>{% endif %}</div>
+{% endif %}
+<p class="muted">{{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }}{% if query %} for “{{ query }}”{% endif %}</p>
+{% if products %}{% include "campus/cards.html" with items=products %}{% else %}<p class="empty">No available products match. Try a wider budget or remove a filter.</p>{% endif %}
+{% if is_paginated %}<div class="pages">
+  {% if page_obj.has_previous %}<a href="?q={{ query|urlencode }}&amp;category={{ selected_category.pk }}&amp;sort={{ request.GET.sort|urlencode }}&amp;page={{ page_obj.previous_page_number }}" aria-label="Previous" title="Previous"><span class="return-arrow" aria-hidden="true">&#8592;</span></a>{% endif %}
+  {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+  {% if page_obj.has_next %}<a href="?q={{ query|urlencode }}&amp;category={{ selected_category.pk }}&amp;sort={{ request.GET.sort|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+</div>{% endif %}
+</div>
+{% endblock %}

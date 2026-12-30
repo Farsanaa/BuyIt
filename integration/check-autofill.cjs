@@ -1,0 +1,22 @@
+const {chromium}=require('../trial1/node_modules/playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+const browser=await chromium.launch({channel:'chrome'})
+try {
+const page=await browser.newPage({viewport:{width:390,height:844}})
+await page.goto('http://127.0.0.1:8000/accounts/register/')
+const field=page.locator('[name=full_name]')
+await field.fill('Sample Name')
+const session=await page.context().newCDPSession(page)
+await session.send('DOM.enable')
+await session.send('CSS.enable')
+const {root}=await session.send('DOM.getDocument')
+const {nodeId}=await session.send('DOM.querySelector',{nodeId:root.nodeId,selector:'[name=full_name]'})
+await session.send('CSS.forcePseudoState',{nodeId,forcedPseudoClasses:['autofill']})
+await page.waitForTimeout(400)
+const result=await field.evaluate(e=>[e.matches(':autofill'),getComputedStyle(e).backgroundClip,getComputedStyle(e).borderBottomWidth])
+console.log(result)
+await page.screenshot({path:__dirname+'/autofill.png'})
+assert.deepEqual(result,[true,'text','2px'])
+}finally{await browser.close()}
+})()

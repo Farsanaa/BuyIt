@@ -1,0 +1,14 @@
+{% extends "accounts/signup_base.html" %}
+{% block heading %}Academic Details{% endblock %}
+{% block reason %}Your shop profile will show your department, study level, course and semester.{% endblock %}
+{% block form %}
+<form method="post" action="{% url 'student_academic' %}">
+  {% csrf_token %}
+  {% include "accounts/academic_fields.html" with mandatory=True %}
+  <div>
+    <label for="expected_graduation_date">Expected graduation date</label>
+    <input type="date" id="expected_graduation_date" name="expected_graduation_date" value="{{ request.POST.expected_graduation_date }}" required>
+  </div>
+  {% include "accounts/signup_actions.html" with caption="Next" %}
+</form>
+{% endblock %}

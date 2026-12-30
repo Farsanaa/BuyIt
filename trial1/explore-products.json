@@ -1,0 +1,66 @@
+[
+  {
+    "id": 8,
+    "title": "Daisy crochet tote",
+    "price": 549,
+    "category": 6,
+    "seller": "Yarn by Riya",
+    "campus": ""
+  },
+  {
+    "id": 7,
+    "title": "Cherry cupcake",
+    "price": 90,
+    "category": 7,
+    "seller": "Aanya Bakes",
+    "campus": ""
+  },
+  {
+    "id": 6,
+    "title": "Pearl jhumkas",
+    "price": 199,
+    "category": 4,
+    "seller": "Tara Studio",
+    "campus": ""
+  },
+  {
+    "id": 5,
+    "title": "Paper flower bouquet",
+    "price": 249,
+    "category": 2,
+    "seller": "The Paper Club",
+    "campus": ""
+  },
+  {
+    "id": 4,
+    "title": "Floral mehndi • one hand",
+    "price": 150,
+    "category": 0,
+    "seller": "Henna by Noor",
+    "campus": ""
+  },
+  {
+    "id": 3,
+    "title": "Chocolate chip cookies",
+    "price": 120,
+    "category": 1,
+    "seller": "Aanya Bakes",
+    "campus": ""
+  },
+  {
+    "id": 2,
+    "title": "Crochet teddy",
+    "price": 399,
+    "category": 3,
+    "seller": "Yarn by Riya",
+    "campus": ""
+  },
+  {
+    "id": 1,
+    "title": "Blue floral dress",
+    "price": 699,
+    "category": 5,
+    "seller": "Mira’s Closet",
+    "campus": ""
+  }
+]

@@ -1,0 +1,114 @@
+{% extends 'campus/base.html' %}
+{% load stock_nav %}
+{% block content %}
+{% if current == 'All' and page.number == 1 %}{% include 'campus/welcome.html' %}{% endif %}
+<section class="hero" id="marketplace" tabindex="-1">
+  <h1>Hey, {{ greeting }}!</h1>
+  <p>What are you looking for on campus?</p>
+  <form role="search" action="{% url 'products:search_results' %}">
+    <input type="search" id="query" name="q" aria-label="Search campus" placeholder="Search products and services">
+    <button aria-label="Search"><svg><use href="#search"/></svg></button>
+  </form>
+  <div class="reel" aria-hidden="true">
+    <img src="/3.webp" class="showing" alt="">
+    <img src="/2.webp" alt="">
+    <img src="/1.webp" alt="">
+    <img src="/4.webp" alt="">
+    <img src="/5.webp" alt="">
+  </div>
+  <span aria-hidden="true" class="spark">✦</span><span aria-hidden="true" class="spark last">✧</span>
+</section>
+{% if pickup %}
+<a class="pickup" href="{% url 'orders:order_detail' pickup.pk %}">
+  <svg><use href="#box"/></svg><div>Ready for pickup<small>{{ pickup.seller.shop_name }} · {{ pickup.delivery.pickup_location|default:pickup.order_number }}</small></div><svg><use href="#arrow"/></svg>
+</a>
+{% endif %}
+<section id="picks" class="recommendations">
+  <div class="heading"><h2>Picked for you</h2><a href="?group=All">Filter &amp; sort <svg><use href="#arrow"/></svg></a></div>
+  <div class="pick-options">
+    <span>{% if personalised %}Discover products based on your interests.{% else %}Explore a mix of products from your campus.{% endif %}</span>
+    {% if not enabled %}
+    <form action="{% url 'pick_preferences' %}" method="post">
+      {% csrf_token %}
+      <button name="action" value="enable">Enable personalisation</button>
+    </form>
+    {% endif %}
+  </div>
+  {% include "campus/groups.html" %}
+  {% include "campus/cards.html" with items=page %}
+  {% if page.has_other_pages %}<div class="pages">
+    {% if page.has_previous %}<a href="?group={{ current|urlencode }}&amp;sub={{ sub|urlencode }}&amp;page={{ page.previous_page_number }}#picks" aria-label="Previous" title="Previous"><span class="return-arrow" aria-hidden="true">&#8592;</span></a>{% endif %}
+    {{ page.number }} / {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a href="?group={{ current|urlencode }}&amp;sub={{ sub|urlencode }}&amp;page={{ page.next_page_number }}#picks">Next</a>{% endif %}
+  </div>{% endif %}
+</section>
+{% if current == 'All' and page.number == 1 %}
+<section id="budget" class="recommendations" aria-labelledby="budget-heading">
+  <div class="heading">
+    <h2 id="budget-heading">Under ₹200</h2>
+    {% if deals|length > 1 %}<div class="slide-controls">
+      <button id="sort-deals" aria-label="Sort by highest price first">Price ↑</button>
+      <button id="play-deals" aria-label="Pause deals">Ⅱ</button>
+      <button id="prev-deal" aria-label="Previous deal"><svg><use href="#arrow"/></svg></button>
+      <button id="next-deal" aria-label="Next deal"><svg><use href="#arrow"/></svg></button>
+    </div>{% endif %}
+  </div>
+  {% if deals %}
+    <div class="finds" role="region" aria-roledescription="carousel" aria-label="Products under ₹200">
+    {% for product in deals %}
+      <article>
+        <a href="{% url 'products:product_detail' product.pk %}">
+          <div class="photo">
+            <svg aria-hidden="true"><use href="#shop"/></svg>
+            {% with photo=product.images.all|cover_photo %}{% if photo.image %}<img loading="lazy" src="{{ photo.image.url }}" alt="">{% endif %}{% endwith %}
+            <div class="deal-info">
+              <strong>{{ product.name }}</strong>
+              <small>{{ product.seller.shop_name }}</small>
+              <div>₹{{ product.price|floatformat:"-2" }} <small>{% if product.rating %}★ {{ product.rating|floatformat:1 }}{% else %}Not rated{% endif %}</small></div>
+            </div>
+          </div>
+        </a>
+        {% include 'campus/save.html' %}
+      </article>
+    {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">No items under ₹200 are available right now.</p>
+  {% endif %}
+</section>
+<section id="spotlight" aria-labelledby="spotlight-heading">
+  <div class="heading">
+    <h2 id="spotlight-heading">Shop spotlight</h2>
+    {% if features|length > 1 %}
+    <div class="slide-controls">
+      <button id="play-shops" aria-label="Pause slideshow">Ⅱ</button>
+      <button id="previous-shop" aria-label="Previous shop"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <button id="next-shop" aria-label="Next shop"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+    {% endif %}
+  </div>
+  <div class="shop-stage" aria-roledescription="carousel" role="group" aria-label="Featured shops">
+  {% for item in features %}
+    <div class="featured-shop" role="group" aria-label="{{ forloop.counter }} of {{ features|length }}" {% if not forloop.first %}hidden{% endif %}>
+      <div class="shop-copy">
+        <small>By {{ item.seller.user.full_name }}</small>
+        <h3>{{ item.seller.shop_name }}</h3>
+        {% if item.seller.description %}<p>{{ item.seller.description|truncatechars:120 }}</p>{% endif %}
+        <a class="btn lime" href="{% url 'sellers:seller_profile' item.seller.pk %}">View shop <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <a class="photo" href="{% url 'products:product_detail' item.pk %}" aria-label="{{ item.name }}">
+        <svg aria-hidden="true"><use href="#shop"/></svg>
+        {% with photo=item.images.all|cover_photo %}{% if photo.image %}<img loading="lazy" src="{{ photo.image.url }}" alt="{{ item.name }}">{% endif %}{% endwith %}
+        <span>{{ item.name }} · ₹{{ item.price|floatformat:"-2" }} ↗</span>
+      </a>
+    </div>
+  {% empty %}
+    <p class="muted">Shops with available products will appear here.</p>
+  {% endfor %}
+  {% if features|length > 1 %}<div class="shop-dots">
+    {% for item in features %}<button aria-label="Show {{ item.seller.shop_name }}" aria-current="{{ forloop.first|yesno:'true,false' }}"></button>{% endfor %}
+  </div>{% endif %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

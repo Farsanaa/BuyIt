@@ -1,0 +1,7 @@
+{% for reply in c.replies %}
+<div class="seller-reply" id="reply-{{ reply.id }}">
+  <strong>{{ c.item.seller.shop_name }}</strong> <small>Seller</small>
+  <time datetime="{{ reply.date|date:'c' }}">{{ reply.date|date:"j M, g:i a" }}</time>
+  <p>{{ reply.reply|linebreaksbr }}</p>
+</div>
+{% endfor %}

@@ -1,0 +1,104 @@
+.account-settings {
+  max-width:1080px;
+  margin:clamp(28px,4vw,54px) auto 0;
+  display:grid;
+  grid-template-columns:27% minmax(0,1fr);
+  border:1px solid var(--line);
+  border-radius:22px;
+  --muted:#646760;
+  --gutter:clamp(26px,4vw,52px);
+}
+.settings-side {
+  display:flex;
+  flex-direction:column;
+  background:#f7f8f5;
+  padding:38px clamp(16px,2vw,26px) 26px;
+  border-radius:21px 0 0 21px;
+  border-right:1px solid var(--line);
+  min-width:0;
+}
+.settings-identity {padding:0 10px 30px}
+.settings-avatar {
+  width:76px;height:76px;
+  display:grid;place-items:center;
+  background:var(--ink);color:var(--lime);
+  font-weight:700;font-size:24px;letter-spacing:-.05em;
+  border-radius:50%;overflow:hidden;margin-bottom:18px;
+}
+.settings-avatar img {width:100%;height:100%;object-fit:cover}
+.settings-name {font-size:20px;font-weight:750;line-height:1.3;letter-spacing:-.04em}
+.settings-course {margin-top:5px;font-size:14px;color:var(--muted)}
+.settings-type {display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;margin-top:13px;color:#50554b}
+.settings-type::before {content:"";width:7px;height:7px;background:#8acc21;border-radius:50%}
+.settings-links {display:grid;gap:5px;border-top:1px solid #e2e5dd;padding:22px 0}
+.settings-side a {
+  display:flex;align-items:center;gap:11px;
+  min-height:46px;padding:9px 12px;
+  font-size:14px;font-weight:600;color:#555950;
+  border-radius:10px;transition:background .18s,color .18s;
+}
+.settings-side a:hover {color:var(--ink);background:#ecefe7}
+.settings-side svg {width:18px;height:18px}
+.settings-side [aria-current] {background:#fff;color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px var(--line)}
+.settings-back {margin-top:auto}
+.settings-back svg {transform:rotate(180deg)}
+.settings-form {padding:38px var(--gutter) 32px;min-width:0}
+.settings-form h1 {font-size:30px;letter-spacing:-.055em;line-height:1.25;font-weight:750}
+.settings-caption {color:var(--muted);font-size:14px;margin-top:7px}
+.settings-form section,.settings-actions {border-top:1px solid var(--line);margin-top:29px;padding-top:25px}
+.settings-form h2 {font-size:17px;font-weight:700;letter-spacing:-.025em}
+.settings-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 22px;margin-top:19px}
+.settings-fields label {display:block;font-size:13px;font-weight:650;margin-bottom:7px}
+.settings-fields :is(input,select) {
+  display:block;width:100%;min-width:0;height:48px;padding:0 14px;
+  border:1px solid #dadcd6;border-radius:11px;
+  color:var(--ink);background:white;font:500 14px Jakarta,Arial,sans-serif;
+  transition:border-color .15s,box-shadow .15s;
+}
+.settings-fields select {
+  appearance:none;cursor:pointer;padding-right:40px;text-overflow:ellipsis;
+  background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2352574d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 13px center no-repeat;
+}
+.settings-fields select:disabled {cursor:default;background-color:#f7f8f5;color:var(--muted)}
+.settings-fields :is(input,select):hover {border-color:#abb1a3}
+.settings-fields :is(input,select):focus {outline:none;border-color:#88bc26;box-shadow:0 0 0 3px #b2f63942}
+.settings-fields [aria-invalid=true] {border-color:#b44439}
+.settings-form .errorlist {padding:0;list-style:none;margin:8px 0 0;color:#ab3226;font-size:13px}
+.settings-actions {display:flex;justify-content:flex-end;gap:12px;margin-top:34px}
+.settings-actions :is(a,button) {
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid #dadcd6;border-radius:11px;min-height:46px;
+  padding:10px 22px;font-size:14px;font-weight:650;transition:background-color .18s;
+}
+.settings-actions a:hover {background:#f5f6f2}
+.settings-actions button {background:var(--lime);border-color:transparent;min-width:146px;color:#111}
+.settings-actions button:hover {background:#a4eb24}
+.settings-actions button:disabled {cursor:progress;opacity:.72}
+@media(max-width:900px){
+  .account-settings {grid-template-columns:220px minmax(0,1fr)}
+  .settings-side a {font-size:13px;gap:8px;padding-inline:9px}
+  .settings-fields {gap:16px}
+}
+@media(max-width:760px){
+  .account-settings {grid-template-columns:minmax(0,1fr);margin-top:20px;--gutter:22px}
+  .settings-side {padding:12px var(--gutter) 15px;border-radius:21px 21px 0 0;border:0;border-bottom:1px solid var(--line)}
+  .settings-side .settings-back {order:-1;padding:0;align-self:start}
+  .settings-identity {display:flex;align-items:center;gap:15px;padding:9px 0 18px}
+  .settings-avatar {flex:none;width:60px;height:60px;font-size:20px;margin:0}
+  .settings-name {font-size:18px}
+  .settings-type,.settings-course {margin-top:3px}
+  .settings-links {grid-template-columns:auto auto;justify-content:start;padding:0;border:0;gap:8px}
+  .settings-form {padding:24px var(--gutter)}
+  .settings-form h1 {font-size:26px}
+  .settings-form section,.settings-actions {margin-top:22px;padding-top:21px}
+  .settings-fields :is(input,select) {font-size:16px}
+}
+@media(max-width:560px){
+  .account-settings {--gutter:18px}
+  .settings-fields {grid-template-columns:minmax(0,1fr);margin-top:16px}
+  .settings-actions {display:grid;grid-template-columns:2fr 3fr;gap:9px}
+  .settings-actions :is(a,button) {min-width:0;padding-inline:8px}
+  .settings-links {justify-content:space-between;gap:2px}
+  .settings-links a {font-size:12px;padding-inline:7px;gap:6px}
+}
+@media(max-width:365px){.settings-links svg{display:none}}

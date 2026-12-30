@@ -1,11 +1,21 @@
-"""Compatibility launcher for the active Stockout integration."""
+"""Compatibility entry point for the one Django management CLI."""
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 
-app = Path(__file__).resolve().parents[3] / 'fff' / 'integration' / 'run.py'
-python = r'C:\Python314\python.exe'
-if not app.is_file():
-    sys.exit('Open Downloads/fff/integration to start Stockout.')
-os.chdir(app.parent.parent)
-os.execv(python, [python, '-B', str(app), *sys.argv[1:]])
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+os.environ['DJANGO_SETTINGS_MODULE'] = 'marketplace.settings'
+import django
+from django.core.management import call_command
+
+if __name__ == '__main__':
+    from manage import main
+    args = sys.argv[1:]
+    if '--demo' in args:
+        os.environ['BRIDGE_DEMO'] = '1'
+        args.remove('--demo')
+    if '--check' in args:
+        main(['check'])
+    else:
+        main(['runserver', *(a.split('=',1)[1] if a.startswith('--port=') else a for a in args)])

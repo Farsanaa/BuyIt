@@ -1,0 +1,64 @@
+{% extends "campus/base.html" %}
+{% load static %}
+{% block title %}{{ shop.shop_name }} · Works{% endblock %}
+{% block content %}
+<div class="work-gallery">
+  <a class="works-link" href="{% if single %}{% url 'seller_works' shop.pk %}{% else %}{% url 'sellers:seller_profile' shop.pk %}{% endif %}" aria-label="Back"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></a>
+  {% if not single %}
+  <div class="folio-tab"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h14v14H1zM6 1v14m4-14v14M1 6h14M1 10h14"/></svg>Works</span></div>
+  <div class="folio-grid" aria-label="Works">
+    {% for work in works %}
+    <a href="{% url 'view_work' shop.pk work.pk %}">
+      {% if work.photos.all %}<img src="{{ work.photos.all.0.image.url }}" alt="{{ work.name }}" loading="lazy">{% else %}{{ work.name }}{% endif %}
+      {% if work.photos.all|length > 1 %}<svg viewBox="0 0 24 24" aria-label="Multiple photos"><rect x="3" y="6" width="15" height="15" rx="3"/><path d="M7 3h11q3 0 3 3v11"/></svg>{% endif %}
+      <span><strong>{{ work.name }}</strong>{{ work.likes }} like{{ work.likes|pluralize }} · {{ work.responses }} comment{{ work.responses|pluralize }}</span>
+    </a>
+    {% empty %}<p class="empty">No work has been shared yet.</p>{% endfor %}
+  </div>
+  {% else %}
+  <div class="work-title">
+    <div><a href="{% url 'sellers:seller_profile' shop.pk %}">{{ shop.shop_name }} ↗</a><h1>Works</h1></div>
+    {% if user.pk == shop.user_id %}<a class="btn lime" href="{% url 'add_work' %}">+ Add a work</a>{% endif %}
+  </div>
+  {% for work in works %}
+  <article class="work-post">
+    <div>
+      <div class="work-photo"><img src="{{ work.photos.all.0.image.url }}" alt="{{ work.name }}" loading="lazy"></div>
+      {% if work.photos.all|length > 1 %}
+        <div class="work-strip">{% for photo in work.photos.all %}
+          <button type="button" aria-label="Show photo {{ forloop.counter }}" aria-pressed="{{ forloop.first|yesno:'true,false' }}"><img src="{{ photo.image.url }}" alt="" loading="lazy"></button>
+        {% endfor %}</div>
+      {% endif %}
+    </div>
+    <div class="work-copy">
+      <small>{{ work.created|date:"j M Y" }}</small>
+      <h2>{{ work.name }}</h2><p>{{ work.description|linebreaksbr }}</p>
+      <div class="work-buttons">
+        <form method="post" action="{% url 'react_work' work.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="{{ work.liked|yesno:'unlike,like' }}">
+          <button aria-pressed="{{ work.liked|yesno:'true,false' }}" aria-label="Like"><svg><use href="#heart"/></svg><span>{{ work.likes }}</span></button>
+        </form>
+        <a href="#comment-{{ work.pk }}"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/></svg>Comment <span>{{ work.comments|length }}</span></a>
+      </div>
+      <div class="work-comments" aria-live="polite">{% for c in work.comments %}
+        <p><b>{{ c.author.full_name }}</b>{{ c.body }}</p>
+      {% endfor %}</div>
+      <form class="work-reply" method="post" action="{% url 'react_work' work.pk %}">
+        {% csrf_token %}<input type="hidden" name="action" value="comment">
+        <input id="comment-{{ work.pk }}" name="body" aria-label="Add a comment" placeholder="Add a comment…" maxlength="1000" required pattern=".*\S.*">
+        <button aria-label="Post comment"><svg><use href="#arrow"/></svg></button>
+      </form>
+      <small role="status"></small>
+    </div>
+  </article>
+  {% empty %}<p class="empty">No work has been shared yet.</p>{% endfor %}
+  {% endif %}
+  {% if works.has_other_pages %}<div class="pages">
+    {% if works.has_previous %}<a href="?page={{ works.previous_page_number }}" aria-label="Previous">←</a>{% endif %}
+    {{ works.number }} / {{ works.paginator.num_pages }}
+    {% if works.has_next %}<a href="?page={{ works.next_page_number }}" aria-label="Next">→</a>{% endif %}
+  </div>{% endif %}
+</div>
+<script defer src="{% static 'stockout/portfolio.js' %}"></script>
+{% endblock %}
