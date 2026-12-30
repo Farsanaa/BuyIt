@@ -22,9 +22,24 @@ def execute(args, execute_from_command_line):
     if args[:1] == ['runserver']:
         if '--noreload' not in args:
             args.append('--noreload')
+        # Limit plain HTTP to Django's loopback development server. Keep
+        # debug error pages off when the developer has DEBUG disabled.
+        from django.contrib.staticfiles.management.commands.runserver import Command
+        parser = Command().create_parser('manage.py', 'runserver')
+        address = parser.parse_args(args[1:]).addrport or ''
+        if not address or address.isdecimal() or address.rpartition(':')[0] in (
+            '127.0.0.1', '[::1]', 'localhost'
+        ):
+            from django.conf import settings
+            settings.SECURE_SSL_REDIRECT = False
+            settings.SESSION_COOKIE_SECURE = False
+            settings.CSRF_COOKIE_SECURE = False
+            settings.SECURE_HSTS_SECONDS = 0
+            settings.ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]']
+            if not settings.DEBUG and '--nostatic' not in args:
+                args.append('--insecure')  # Django static files only
         if os.name == 'nt':
             import socket
-            from django.core.management.commands.runserver import Command
             class ExclusiveServer(Command.server_cls):
                 def server_bind(self):
                     self.allow_reuse_address = False

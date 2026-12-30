@@ -40,7 +40,7 @@ python manage.py check
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/. Stop with Ctrl+C. Restart after source changes. The equivalent `python -B integration/run.py` invokes the same CLI in the active interpreter. Run one at a time. The development server is for localhost only.
+Open http://127.0.0.1:8000/. Local runserver accepts HTTP on loopback even with DJANGO_DEBUG=false. If the browser cached an HTTPS redirect, use a fresh private window or run python manage.py runserver 8001 and open http://127.0.0.1:8001/. Stop with Ctrl+C. Restart after source changes. The equivalent `python -B integration/run.py` invokes the same CLI in the active interpreter. Run one at a time. The development server is for localhost only.
 
 ## Architecture
 
