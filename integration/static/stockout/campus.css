@@ -22,6 +22,7 @@ header,.bar,nav,nav>a,#profile,.orders,.sell,.hero form,.pickup,.heading,.headin
 h1,h2,p{margin:0}
 .hero h1{font-size:clamp(36px,5vw,70px);letter-spacing:-.065em;line-height:1.1;max-width:60%;overflow-wrap:anywhere;font-weight:800}
 .hero p{margin:14px 0 30px;font-size:clamp(14px,1.35vw,19px);max-width:58%;font-weight:600}
+.hero h1,.hero p{opacity:1!important;visibility:visible!important;transform:none!important;clip-path:none!important}
 .hero form{background:white;border-radius:40px;width:min(58%,535px);padding:7px 7px 7px 22px;gap:10px}
 .hero form:focus-within{box-shadow:0 0 0 2px var(--ink)}
 .hero input{outline:0;min-width:0;flex:1;color:var(--ink);font-size:16px}

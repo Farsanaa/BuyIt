@@ -367,7 +367,7 @@ window.addEventListener('submit', event => {
 
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
   document.documentElement.classList.add('js-anim')
-  const curtainSelectors = '.hero h1,.hero p,.shop-setup h1,.shop-intro,.shop-heading h1,.banner h1,.narrow h1,main>h1,.heading h1,.heading h2,.detail h1'
+  const curtainSelectors = '.shop-setup h1,.shop-intro,.shop-heading h1,.banner h1,.narrow h1,main>h1,.heading h1,.heading h2,.detail h1'
   const popSelectors = '.grid article,.featured-shop,.pickup,.panel,.narrow,.banner,.shop-preview,.shop-empty,.site-footer-inner>div'
   const targets = []
   for (const el of document.querySelectorAll(curtainSelectors)) {

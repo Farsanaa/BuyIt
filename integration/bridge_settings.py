@@ -15,6 +15,10 @@ if not key.exists():
 SECRET_KEY = key.read_text()
 ROOT_URLCONF = 'bridge_urls'
 ALLOWED_HOSTS = ['localhost','127.0.0.1']
+DEBUG = True
+SECURE_SSL_REDIRECT = False
+SESSION_COOKIE_SECURE = False
+CSRF_COOKIE_SECURE = False
 MEDIA_ROOT = RUNTIME / 'media'
 MEDIA_URL = '/media/'
 STATIC_URL = '/static/'
