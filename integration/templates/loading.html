@@ -1,0 +1,55 @@
+<style>
+#stockout-busy{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;pointer-events:none;background:#ffffff70;backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .16s ease-in,visibility 0s .16s}
+#stockout-busy[data-visible]{opacity:1;visibility:visible;transition:none}
+#stockout-busy>span{display:flex;align-items:center;justify-content:center;gap:7px;width:84px;height:46px;border-radius:23px;background:#fffffff2;box-shadow:0 4px 24px #15171112}
+#stockout-busy i{display:block;width:7px;height:7px;background:#161814;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){
+ #stockout-busy[data-visible] i{animation:busy-dot .84s ease-in-out infinite}
+ #stockout-busy[data-visible] i:nth-child(2){animation-delay:.1s}
+ #stockout-busy[data-visible] i:last-child{animation-delay:.2s}
+ @keyframes busy-dot{0%,52%,100%{transform:none}26%{transform:translateY(-6px)}}
+}
+@media(prefers-reduced-motion:reduce){#stockout-busy{transition:none}}
+</style>
+<div id="stockout-busy" role="status" aria-label="Loading"><span><i></i><i></i><i></i></span></div>
+<script>
+;(()=>{
+  const dots = document.getElementById('stockout-busy')
+  let timer, started
+  function start(){
+    clearTimeout(timer)
+    started = performance.now()
+    dots.setAttribute('data-visible','')
+    timer = setTimeout(clear,12000)
+  }
+  function clear(){
+    clearTimeout(timer)
+    dots.removeAttribute('data-visible')
+  }
+  function stop(){
+    clearTimeout(timer)
+    timer = setTimeout(clear,Math.max(0,240-(performance.now()-started)))
+  }
+  start()
+  // The welcome panel is ready before off-screen product photos finish.
+  document.addEventListener('DOMContentLoaded',()=>{
+    if (document.querySelector('.welcome-panel.panel-ready')) clear()
+  },{once:true})
+  window.addEventListener('load',stop,{once:true})
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted) start()
+    stop()
+  })
+  window.addEventListener('pagehide',clear)
+  window.addEventListener('click',event=>{
+    const link=event.target.closest?.('a[href]')
+    if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey || link.target || link.hasAttribute('download') ||
+        link.origin!==location.origin || (link.href.includes('#') && link.pathname===location.pathname && link.search===location.search)) return
+    start()
+  })
+  window.addEventListener('submit',event=>{
+    if (!event.defaultPrevented && !event.target.target && event.target.method!=='dialog') start()
+  })
+})()
+</script>

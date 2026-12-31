@@ -2,6 +2,7 @@
 {% block title %}Payment status{% endblock %}
 {% block content %}
 <section class="narrow">
+  {% if payment.status == 'success' and not retry %}{% include 'orders/check.html' %}{% endif %}
   <p class="muted">Demo payment</p><h1>{{ heading }}</h1>
   <p>{{ order.seller.shop_name }} · {{ order.order_number }}</p>
   <dl>

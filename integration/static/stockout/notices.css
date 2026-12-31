@@ -1,0 +1,72 @@
+/* Shared surfaces for confirmations and short status messages. */
+#decision,body dialog.scanner,body #choose-item,
+body .notice-stack .message,body #feedback:not(:empty),body #chat-alert,
+body .admin-notice,body .taxonomy [role=alert],body ul.messagelist li,body .message:is([role=alert],[role=status]),
+body .checkout .checkout-error[role=alert],body #bag .bag-list .message {
+  box-sizing:border-box;
+  background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(246,247,250,.76));
+  border:1px solid #ffffffd9;
+  box-shadow:0 10px 36px #12181314,0 0 0 1px #171c160a;
+  -webkit-backdrop-filter:blur(26px) saturate(135%);
+  backdrop-filter:blur(26px) saturate(135%);
+  overflow-wrap:anywhere;
+}
+html:has(#decision[open]){overflow:hidden;scrollbar-gutter:stable}
+#decision{
+  margin:auto;padding:26px;width:min(404px,calc(100vw - 32px));
+  border-radius:26px;font:inherit;color:var(--ink);max-height:90dvh;
+}
+#decision::backdrop,body dialog.scanner::backdrop,body #choose-item::backdrop{
+  background:#12161042;backdrop-filter:blur(7px) saturate(.75)
+}
+.decision-mark{
+  display:grid;place-items:center;border-radius:15px;width:46px;height:46px;
+  background:#ffffffb8;box-shadow:inset 0 0 0 1px #fff;margin-bottom:18px
+}
+.decision-mark svg{display:none;width:23px;height:23px}
+#decision[data-icon=box] .decision-mark svg:first-child,
+#decision[data-icon=delete] .decision-mark svg:nth-child(2),
+#decision[data-icon=spark] .decision-mark svg:last-child{display:block}
+#decision h2{margin:0;font-size:22px;line-height:1.25;letter-spacing:-.045em;font-weight:750}
+#decision p{margin:9px 0 24px;font-size:14px;line-height:1.55;color:#474b43}
+.decision-actions{display:flex;gap:9px;flex-wrap:wrap}
+.decision-actions button{
+  flex:1 1 120px;min-height:45px;padding:10px;font-size:14px;font-weight:650;
+  border-radius:14px;background:#ffffffba;transition:background .18s,transform .18s
+}
+.decision-actions button:hover{background:white}
+.decision-actions [data-accept]{background:#181a16;color:white}
+.decision-actions [data-accept]:hover{background:#34372e}
+#decision[data-icon=spark] [data-accept]{background:var(--lime);color:var(--ink)}
+.decision-actions button:active{transform:scale(.97)}
+.notice-stack{
+  position:fixed;inset:auto 0 max(24px,env(safe-area-inset-bottom));z-index:80;
+  margin:0 auto;width:min(420px,92vw)
+}
+.notice-stack{display:grid;gap:8px;pointer-events:none;max-height:50dvh;overflow:auto;padding:12px}
+.notice-stack:not(:has(.message,#feedback:not(:empty))),.notice-stack #feedback:empty{display:none}
+.notice-stack #feedback:not(:empty){pointer-events:auto}
+body .notice-stack .message,body #feedback:not(:empty),body #chat-alert:not([hidden]){
+  display:flex;align-items:center;gap:12px;border-radius:18px;padding:11px 12px 11px 16px;
+  font:600 14px/1.5 Jakarta,Arial,sans-serif;color:#191b16;pointer-events:auto
+}
+body .notice-stack .message{margin:0}
+body #chat-alert:not([hidden]){bottom:auto;top:98px;z-index:81}
+body #feedback:not(:empty){width:100%;margin:0}
+body .notice-stack .message::before,body #chat-alert::before{
+  content:"";width:9px;height:9px;border-radius:50%;background:#75ba1b;flex:none
+}
+body .notice-stack :is(.message.error,.message.warning)::before{background:#c95038}
+body #chat-alert button,.notice-stack button,#feedback button{
+  flex:none;margin-left:auto;color:#30332c;background:#ffffff9c;border-radius:50%;
+  height:34px;width:34px;font-size:20px;line-height:1
+}
+body .checkout .checkout-error[role=alert],body .admin-notice,body #bag .bag-list .message,
+body .taxonomy [role=alert],body ul.messagelist li{padding:13px 16px;border-radius:15px}
+@media(prefers-reduced-motion:no-preference){
+  #decision[open]{animation:decision-in .26s cubic-bezier(.21,.78,.32,1)}
+  #decision[open]::backdrop{animation:notice-fade .2s ease-out}
+  .notice-stack .message,#feedback:not(:empty),#chat-alert:not([hidden]),.admin-notice,ul.messagelist li{animation:decision-in .24s ease-out}
+}
+@keyframes decision-in{from{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes notice-fade{from{opacity:0}}

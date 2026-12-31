@@ -1,4 +1,5 @@
 from django import template
+from django.conf import settings
 from product_media import local_root, public_photo
 from django.contrib import admin
 from dashboard import SECTIONS, LABELS
@@ -9,6 +10,8 @@ register = template.Library()
 
 @register.filter
 def visible_photos(photos):
+    if settings.SHARED_MEDIA:
+        return [photo for photo in photos if photo.image]
     local, remote = [], []
     for photo in photos:
         if not photo.image:

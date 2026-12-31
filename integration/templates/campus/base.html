@@ -6,35 +6,21 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}Campus picks{% endblock %} · Stockout!</title>
   <link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{% static 'stockout/campus.css' %}?v=sell-1">
+  <link rel="stylesheet" href="{% static 'stockout/campus.css' %}?v=glass-1">
   <link rel="stylesheet" href="{% static 'stockout/product.css' %}?v=7">
   <link rel="stylesheet" href="{% static 'stockout/discovery.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'stockout/notices.css' %}">
+  <script defer src="{% static 'stockout/notices.js' %}"></script>
   <script defer src="{% static 'stockout/chat.js' %}?v=shared-5"></script>
-  <script defer src="{% static 'stockout/campus.js' %}?v=works-1"></script>
+  <script defer src="{% static 'stockout/campus.js' %}?v=glass-1"></script>
   <link rel="stylesheet" href="{% static 'stockout/menus.css' %}">
   <link rel="stylesheet" href="{% static 'stockout/works.css' %}">
   <link rel="stylesheet" href="{% static 'stockout/folio.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'stockout/motion.css' %}?v=2">
 </head>
 <body data-active="{{ active_section }}" data-inbox="{% url 'custom_inbox' %}" data-user="{{ user.pk }}">
 <aside id="chat-alert" aria-live="polite" hidden><a></a><button aria-label="Dismiss notification">×</button></aside>
-<div id="page-loader" role="status" aria-label="Loading" hidden><i></i><i></i><i></i></div>
-<script>
-  const loader = document.getElementById('page-loader')
-  let loadTimer, fallbackTimer
-  function stopLoading() {
-    clearTimeout(loadTimer)
-    clearTimeout(fallbackTimer)
-    loader.hidden = true
-  }
-  function startLoading() {
-    stopLoading()
-    loadTimer = setTimeout(() => { loader.hidden = false }, 160)
-    fallbackTimer = setTimeout(stopLoading, 15000)
-  }
-  startLoading()
-  window.addEventListener('load', stopLoading)
-  window.addEventListener('pageshow', stopLoading)
-</script>
+{% include 'loading.html' %}
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="home" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v9q0 2-2 2h-5v-7h-4v7H5q-2 0-2-2Z"/></symbol>
   <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
@@ -45,7 +31,7 @@
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
   <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z"/></symbol>
 </svg>
-<header>
+<header class="market-glass">
   <div class="bar">
     {% if user.is_staff %}<div class="staff-brand">{% endif %}
     {% include "accounts/logo.html" %}
@@ -56,7 +42,7 @@
       <a href="{% url 'products:cart' %}" data-section="cart" aria-haspopup="dialog" aria-label="Cart{% if cart_count %}, {{ cart_count }} item{{ cart_count|pluralize }}{% endif %}"><svg><use href="#cart"/></svg><span>Cart</span><b {% if not cart_count %}hidden{% endif %}>{{ cart_count|default:0 }}</b></a>
       <button id="bell" {% if unread_notes %}class="unseen"{% endif %} data-section="updates" aria-label="Notifications" aria-expanded="false" aria-controls="updates">
         <svg viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0c0 4 2 5 2 7H3c0-2 2-3 2-7M10 20q2 3 4 0"/></svg>
-        <span>Notifications</span>
+        <i class="nav-divider" aria-hidden="true"></i><span>Notifications</span>
       </button>
       <section id="updates" aria-label="Notifications" hidden>
         <strong>Notifications</strong>
@@ -84,7 +70,7 @@
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button><span>Log out</span></button></form>
       </div>
     </nav>
-    <a class="orders" data-section="orders" aria-label="My orders" href="{% url 'orders:my_orders' %}"><svg><use href="#box"/></svg><span>My orders</span></a>
+    <a class="orders" aria-haspopup="dialog" data-section="orders" aria-label="My orders" href="{% url 'orders:my_orders' %}"><svg><use href="#box"/></svg><span>My orders</span></a>
   </div>
   <button type="button" class="sell" data-section="sell" aria-label="Sell" aria-controls="sell-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>Sell</span></button>
   <div id="sell-menu" hidden>
@@ -106,7 +92,10 @@
   <div class="search-items" aria-live="polite"></div>
 </section>
 <main>
-  {% for message in messages %}{% if request.resolver_match.view_name != 'orders:checkout' or message.tags != 'success' %}<p class="message {{ message.tags }}" role="status">{{ message }}</p>{% endif %}{% endfor %}
+  <div class="notice-stack">
+  <p id="feedback" role="status"></p>
+  {% for message in messages %}{% if request.resolver_match.view_name != 'orders:checkout' or message.tags != 'success' %}<p class="message {{ message.tags }}" role="status">{% if 'order-confirmed' in message.tags %}{% include 'orders/check.html' %}{% endif %}{{ message }}</p>{% endif %}{% endfor %}
+  </div>
   {% block content %}{% endblock %}
 </main>
 <footer class="site-foot">
@@ -133,7 +122,26 @@
     <div class="footer-end"><small>&copy; Stockout! {% now "Y" %}</small><a href="#top">Back to top &#8593;</a></div>
   </div>
 </footer>
-<p id="feedback" role="status"></p>
+<dialog id="decision" role="alertdialog" aria-labelledby="decision-title" aria-describedby="decision-note">
+  <div class="decision-mark" aria-hidden="true">
+    <svg><use href="#box"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z"/></svg>
+  </div>
+  <h2 id="decision-title"></h2>
+  <p id="decision-note"></p>
+  <div class="decision-actions">
+    <button type="button" data-keep autofocus></button>
+    <button type="button" data-accept></button>
+  </div>
+</dialog>
+<dialog id="order-sheet" aria-labelledby="order-heading">
+  <div class="bag-head">
+    <h2 id="order-heading">My orders</h2>
+    <button type="button" aria-label="Close orders" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+  </div>
+  <div class="order-body" aria-live="polite"></div>
+</dialog>
 <dialog id="bag" aria-label="Shopping cart">
   <div class="bag-head"><button type="button" aria-label="Close cart" data-close-cart autofocus><svg><use href="#arrow"/></svg></button><h2>My cart</h2><span></span></div>
   <div class="bag-content"></div>

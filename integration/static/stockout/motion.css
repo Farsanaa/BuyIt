@@ -1,0 +1,41 @@
+/* Resting styles always show the content, even after interrupted motion. */
+.draw-check{width:36px;height:36px;flex:none;stroke:none;fill:var(--lime);overflow:visible}
+.draw-check path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.notice-stack .message.order-confirmed::before{display:none}
+.payment-label{display:flex;gap:9px;align-items:center}
+.payment-label .draw-check{width:26px;height:26px}
+@media(prefers-reduced-motion:no-preference){
+  :root{--arrive:cubic-bezier(.18,.76,.23,1);--move:cubic-bezier(.45,0,.3,1)}
+  #marketplace .reel img.exiting{animation-duration:.72s;animation-timing-function:var(--move)}
+  #marketplace .reel img.entering{animation-duration:.9s;animation-timing-function:var(--move)}
+  .draw-check{animation:check-pulse .42s .78s ease-in-out}
+  .draw-check path{stroke-dasharray:1;animation:check-stroke .48s .36s ease-out backwards}
+  @keyframes check-stroke{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes check-pulse{50%{scale:1.08}}
+  body :is(#account,#updates,#sell-menu,.submenu){
+    transform-origin:top right;animation:popover-in .2s var(--arrive)
+  }
+  body :is(#sell-menu,.submenu){transform-origin:top left}
+  @supports (transition-behavior:allow-discrete){
+    body :is(#account,#updates,#sell-menu,.submenu){
+      transition:opacity .16s ease-in,scale .16s ease-in,display .16s allow-discrete
+    }
+    body :is(#account,#updates,#sell-menu,.submenu)[hidden]{opacity:0;scale:.95;pointer-events:none}
+  }
+  @keyframes popover-in{from{opacity:0;scale:.95;translate:0 -5px}}
+  :is(#account,#updates,#sell-menu,.submenu)>a{animation:row-in .22s var(--arrive) backwards}
+  :is(#account,#updates,#sell-menu,.submenu)>a:nth-child(2){animation-delay:30ms}
+  :is(#account,#updates,#sell-menu,.submenu)>a:nth-child(3){animation-delay:60ms}
+  :is(#account,#updates,#sell-menu,.submenu)>a:nth-child(n+4){animation-delay:90ms}
+  @keyframes row-in{from{opacity:0;translate:0 5px}}
+  :where(button,.btn,.tab,.save){transition:scale .16s ease-out}
+  body :is(.save,.btn,.decision-actions button):active{transform:none}
+  body .shop-dots button{transition:width .3s var(--move)}
+  :is(button,.btn,.tab,.save):not(:disabled):active{scale:.97;transition-duration:0s}
+  .save[aria-pressed=true] svg{animation:icon-change .24s ease-out}
+  @keyframes icon-change{from{opacity:.4;filter:blur(2px);scale:.88}}
+  #order-sheet:not(.visible){transform:translate(var(--from-x,0),var(--from-y,14px)) scale(.95);transition-duration:.16s,.208s}
+  #bag:not(.visible){transition-duration:.256s}
+  .shop-dots button[aria-current=true]::before{animation:knob-move .3s var(--move)}
+  @keyframes knob-move{50%{scale:1.12 1}}
+}

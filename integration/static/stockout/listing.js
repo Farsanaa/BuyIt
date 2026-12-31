@@ -35,10 +35,14 @@
       const [main, sub] = form.querySelectorAll('.category-pair select')
       const values = {name:data.name, description:data.description, tags:data.tags.join(', ')}
       const filled = Object.keys(values).some(k => fields.namedItem(k).value.trim()) || main.value || sub.value
-      if (filled && !confirm('Replace the name, description, tags and first category with suggestions?')) {
+      if (filled && !await stockoutConfirm({
+        confirm:'Use AI suggestions?', note:'This will replace the name, description, tags and first category.',
+        keep:'Keep mine', accept:'Use suggestions', icon:'spark'
+      })) {
         status.textContent = 'Your details are unchanged.'
         return
       }
+      if (file !== fields.images.files[0]) return
       for (const [key, value] of Object.entries(values)) fields.namedItem(key).value = value
       main.value = data.root
       main.dispatchEvent(new Event('change', {bubbles:true}))

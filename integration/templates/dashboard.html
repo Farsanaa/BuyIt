@@ -7,12 +7,14 @@
 {% include "dashboard_style.html" %}
 <link rel="stylesheet" href="/static/stockout/insights.css">
 <link rel="stylesheet" href="/static/stockout/header.css?v=vertical">
+<link rel="stylesheet" href="/static/stockout/notices.css">
 </head>
 <body>
+{% include 'loading.html' %}
 {% include "admin/stock_header.html" with overview=True %}
 <main class="wrap">
 <div class="title"><h1>Admin dashboard</h1><time>{% now "l, j F Y" %}</time></div>
-{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+{% for message in messages %}<p class="admin-notice" role="status">{{ message }}</p>{% endfor %}
 {% if totals %}
 <section class="metrics" aria-label="Marketplace totals">
 {% for label,count,url,icon in totals %}

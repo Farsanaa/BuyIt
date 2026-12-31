@@ -1,5 +1,6 @@
 /* The header floats above the story and stays accessible in the catalog. */
 html:has(.welcome){overflow-x:clip;overflow-y:auto}
+body:has(.welcome){--nav-drop:760ms}
 body:has(.welcome) header{position:fixed;top:0;left:0;right:0;margin-inline:auto}
 main:has(>.welcome){position:relative;width:100%}
 main:has(>.welcome)>:is(.hero,.pickup,.recommendations,#spotlight){
@@ -31,8 +32,14 @@ main:has(.welcome)>.message{position:absolute;top:92px;left:5%;z-index:4}
 @keyframes welcome-clear{to{opacity:0;visibility:hidden}}
 @keyframes welcome-drop{
  from{transform:translateY(calc(-100% - 24px))}
- 78%{transform:translateY(3px)}
  to{transform:translateY(0)}
+}
+/* A stationary crop lets the title and wordmark lift without animating
+   their glyph bounds. Leave space below the baseline for descenders. */
+.lift-window{display:block;overflow:clip;overflow-clip-margin:.2em;transform-origin:0 0}
+@keyframes headline-lift{
+ from{transform:translate3d(0,130%,0)}
+ to{transform:translate3d(0,0,0)}
 }
 @keyframes curtain-lift{
  from{translate:0 80%;clip-path:inset(0 -5% 100%)}
@@ -46,6 +53,8 @@ main:has(.welcome)>.message{position:absolute;top:92px;left:5%;z-index:4}
 /* Before the deferred script paints its first frame, keep the finished
    rectangle out of the greeting fade. Reveal normally if scripting fails. */
 @media (scripting:enabled) and (prefers-reduced-motion:no-preference) and (min-height:541px){
+ .welcome-panel.expanding.panel-ready{animation:panel-open .88s cubic-bezier(.2,.7,.22,1)}
+ @keyframes panel-open{from{clip-path:inset(var(--seed-y) var(--seed-x) round 10px)}}
  .welcome-panel:not(.panel-ready){animation:hold-panel 0s 4s backwards}
 }
 @keyframes hold-panel{from{visibility:hidden}to{visibility:visible}}
@@ -62,27 +71,35 @@ main:has(.welcome)>.message{position:absolute;top:92px;left:5%;z-index:4}
 }
 @keyframes opening-action{from{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:no-preference) and (min-height:541px){
- .welcome .introduction :is(.intro-title,.welcome-script){animation-delay:.24s}
- .welcome-stage:not(.opened) .shop-now{animation:opening-action .5s 1.05s backwards}
+ .welcome-stage:not(.opened) .shop-now{animation:opening-action .34s .58s backwards}
  .welcome-sky + .welcome .welcome-stage .shop-now{animation-play-state:paused}
 }
 @media(prefers-reduced-motion:no-preference){
  body:has(.welcome-sky) header{transform:translateY(calc(-100% - 24px))}
- body:has(.welcome):not(:has(.welcome-sky)) header{animation:welcome-drop .85s .12s cubic-bezier(.22,.76,.24,1) backwards}
- .intro-title,.introduction .welcome-script{animation:curtain-lift 1.4s cubic-bezier(.16,.78,.2,1) backwards}
- .welcome-sky + .welcome .introduction :is(.intro-title,.welcome-script){animation:none;clip-path:inset(100%)}
+ body:has(.welcome):not(:has(.welcome-sky)) header{animation:welcome-drop .56s .04s cubic-bezier(.22,.76,.24,1) backwards}
+ .panel-ready ~ .introduction :is(.intro-title,.welcome-script){animation:headline-lift .86s .08s cubic-bezier(.2,.72,.22,1) backwards}
+ .welcome-panel:not(.panel-ready) ~ .introduction{animation:wait-lift 0s 4s backwards}
+ @keyframes wait-lift{from{opacity:0}to{opacity:1}}
 }
 @media(prefers-reduced-motion:no-preference) and (min-height:541px){
- .welcome-stage{--key-time:90ms}
+ /* The first step ends on the same frame as the navbar drop. */
+ .welcome-stage{
+  --key-time:90ms;
+  --typing-end:calc(var(--nav-drop) + (var(--letters) - 1)*var(--key-time))
+ }
  .finale:not(.typing) h2{visibility:hidden}
- .finale.typing h2 span{position:relative;animation:type-letter var(--key-time) steps(1,end) backwards;animation-delay:calc(var(--i)*var(--key-time))}
+ .finale.typing h2 span{
+  --letter-at:calc(var(--nav-drop) + var(--i)*var(--key-time));
+  --step-start:calc(var(--letter-at) - var(--key-time));
+  position:relative;animation:type-letter var(--key-time) var(--step-start) step-end backwards
+ }
  .finale.typing h2 span::after{
    content:"";position:absolute;left:100%;top:.1em;height:1.05em;width:max(2px,.04em);
-   background:var(--ink);opacity:0;animation:caret-step var(--key-time) calc((var(--i) + 1)*var(--key-time)) step-end
+   background:var(--ink);opacity:0;animation:caret-step var(--key-time) var(--letter-at) step-end
  }
  .finale.typing .accent-word span::after{content:none;animation:none}
- .finale.typing h2>span:last-child::after{content:"";animation:caret-blink .72s calc((var(--i) + 1)*var(--key-time)) step-end 3}
- .finale.typing + .shop-now{animation:show-action .32s calc(var(--letters)*var(--key-time)) backwards}
+ .finale.typing h2>span:last-child::after{content:"";animation:caret-blink .72s var(--letter-at) step-end 3}
+ .finale.typing + .shop-now{animation:show-action .32s var(--typing-end) backwards}
 }
 @keyframes caret-step{from{opacity:1}to{opacity:0}}
 @keyframes caret-blink{0%{opacity:1}50%,100%{opacity:0}}
@@ -112,7 +129,7 @@ body:has(.welcome) header .brand.docked{visibility:visible}
 .makers p{font-size:clamp(15px,1.4vw,24px);line-height:1.55;margin:22px 0}
 .makers a{font-weight:750;border-bottom:1px solid}
 .finale{display:flex;align-items:center;justify-content:center;text-align:center}
-.finale h2{font:600 min(7vw,7.5svh,64px)/1.25 var(--display);letter-spacing:-.045em;white-space:nowrap}
+.finale h2{font:500 min(7vw,7.5svh,64px)/1.25 var(--display);letter-spacing:-.02em;white-space:nowrap}
 @media(max-width:700px){.finale h2{white-space:normal}}
 .accent-word{position:relative;font-weight:inherit}
 .finale .olive{color:#567512}
@@ -131,19 +148,19 @@ body:has(.welcome) header .brand.docked{visibility:visible}
 @keyframes olive-flow{to{background-position:100% 50%}}
 @keyframes draw-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:no-preference) and (min-height:541px){
- .makers.lifted :is(h2,p,a){animation:curtain-lift 1.4s cubic-bezier(.16,.78,.2,1) backwards}
+ .makers.lifted :is(h2,p,a){animation:curtain-lift .86s cubic-bezier(.16,.78,.2,1) backwards}
  .makers.lifted h2{animation-delay:.08s}
- .makers.lifted p{animation-delay:.22s}
- .makers.lifted a{display:inline-block;animation-delay:.38s}
+ .makers.lifted p{animation-delay:.14s}
+ .makers.lifted a{display:inline-block;animation-delay:.24s}
  .finale.typing .olive{
   animation-name:type-letter,olive-flow;
   animation-duration:var(--key-time),3.6s;
-  animation-delay:calc(var(--i)*var(--key-time)),calc(var(--i)*-.32s);
+  animation-delay:var(--step-start),calc(var(--i)*-.32s);
   animation-iteration-count:1,infinite;
   animation-timing-function:step-end,ease-in-out;
   animation-direction:normal,alternate
  }
- .finale.typing .accent-word::after{animation:draw-line .65s calc(var(--key-time)*var(--letters)) cubic-bezier(.22,.72,.22,1) backwards}
+ .finale.typing .accent-word::after{animation:draw-line .65s var(--typing-end) cubic-bezier(.22,.72,.22,1) backwards}
 }
 
 .welcome-stage .shop-now{width:max-content;white-space:nowrap;left:0;bottom:0;right:auto}
@@ -183,39 +200,50 @@ body:has(.welcome) header .brand.docked{visibility:visible}
 @media(max-width:650px){.welcome-panel{--panel-top:123px}}
 /* Full masthead on the opening screens, compact glass navigation in the catalog. */
 body:has(.welcome) header{
- --compact:0;
- --expanded:max(0px,calc(94vw - 704px));
- width:calc(94vw - var(--expanded)*var(--compact));
+ width:94vw;
  height:60px;margin-top:calc(16px - 10px * var(--lift,0));align-items:center;gap:6px;
- padding:0 calc(6px + 12px * var(--compact));border-radius:40px
+ padding:0 6px;border-radius:40px
 }
-body:has(.welcome) header::before{
- content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;
- background:#ffffffdf;backdrop-filter:blur(20px);border:1px solid #17190e15;
- box-shadow:0 6px 28px #1318000e;opacity:var(--compact)
+/* Plain masthead until the typing scene. Reveal the glass independently
+   so the controls and their menus never scale or get clipped. */
+body:has(.welcome) header:not(.formed)::before{content:none}
+body:has(.welcome) header:not(.formed) :is(.nav-surface,.nav-divider){display:none}
+body:has(.welcome) header.market-glass:not(.formed) [data-section] .nav-line{left:20%;width:60%;margin:0;bottom:1px;height:2.5px}
+body:has(.welcome) header.formed{width:min(94vw,704px);margin-top:16px;padding-inline:18px}
+@media(prefers-reduced-motion:no-preference){
+ /* Keep the initial entrance in the list so scrolling back never replays it. */
+ body:has(.welcome):not(:has(.welcome-sky)) header.formed{
+  animation:welcome-drop .56s .04s cubic-bezier(.22,.76,.24,1) backwards,
+            glass-drop var(--nav-drop) cubic-bezier(.28,.58,.22,1) backwards
+ }
+}
+@keyframes glass-drop{
+ from{translate:0 calc(-100% - 24px);opacity:0}
+ 55%{opacity:1}
+ to{translate:0 0;opacity:1}
 }
 body:has(.welcome) header :is(.bar,nav){display:contents}
 body:has(.welcome) header :is(nav,.orders)::before{display:none}
 body:has(.welcome) header .brand{margin-right:auto}
-body:has(.welcome) header .brand svg{width:calc(145px - 40px * var(--compact))}
+body:has(.welcome) header .brand svg{width:145px}
+body:has(.welcome) header.formed .brand svg{width:105px}
 body:has(.welcome) header .sell{order:1;width:44px;height:44px}
 body:has(.welcome) header .orders{order:2}
 @media(min-width:651px){
  /* Balance the logo slot against the narrower profile button while expanded. */
- body:has(.welcome) header .orders{margin-right:calc(51px - 40px * var(--compact))}
+ body:has(.welcome) header .orders{margin-right:51px}
+ body:has(.welcome) header.formed .orders{margin-right:11px}
  body:has(.welcome) #bell{order:3;margin-left:auto}
 }
 body:has(.welcome) #profile{order:4}
 body:has(.welcome) #profile span{left:auto;right:0;transform:none}
-body:has(.welcome) header [data-section=home]{
- background:rgb(21 23 17 / var(--compact));color:color-mix(in srgb,#151711,white calc(100% * var(--compact)))
-}
 @media(max-width:650px){
  body:has(.welcome) header{
-  --expanded:max(0px,calc(94vw - 390px));
+
   display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:44px 44px;
   gap:3px;height:106px;padding:6px 9px;margin-top:calc(9px - 6px * var(--lift,0));justify-items:center;border-radius:26px
  }
+ body:has(.welcome) header.formed{width:min(94vw,390px);margin-top:9px;padding-inline:9px}
  body:has(.welcome) header[hidden]{display:none}
  body:has(.welcome) header .brand{grid-area:1/1/2/4;justify-self:start;margin-left:6px}
  body:has(.welcome) #bell{grid-area:1/4}

@@ -14,8 +14,8 @@
       <p>{{ d.phone }}</p>
     {% else %}<p>No delivery details yet.</p>{% endif %}
     {% endwith %}
-    <h2>Payment</h2>
     {% with payment=order.ordered_payments.0 %}
+    <h2 class="payment-label">{% if payment.status == 'success' %}{% include 'orders/check.html' %}Payment received{% else %}Payment{% endif %}</h2>
       {% if payment %}<p>{% if payment.payment_method == 'cod' %}Cash on delivery{% else %}{{ payment.get_payment_method_display }}{% endif %} · {% if payment.status == 'pending' %}Due at delivery{% else %}{{ payment.get_status_display }}{% endif %}</p><p>{{ payment.transaction_reference }}</p>{% else %}<p>No payment recorded.</p>{% endif %}
       {% if order.status == 'pending' and payment.status != 'success' %}
       <a class="btn lime" href="{% url 'orders:checkout' order.pk %}">Continue checkout</a>

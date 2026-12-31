@@ -40,6 +40,21 @@ STORAGES = {
     'default': {'BACKEND': 'product_media.ProductStorage'},
     'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
 }
+# Keep demo fixtures isolated. A configured shared checkout must write to the
+# same bucket that supplies its public image URLs.
+SHARED_MEDIA = not DEMO and all((AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY,
+    AWS_STORAGE_BUCKET_NAME, AWS_S3_ENDPOINT_URL, AWS_S3_REGION_NAME))
+if SHARED_MEDIA:
+    from botocore.config import Config
+    STORAGES['default'] = {
+        'BACKEND': 'storages.backends.s3.S3Storage',
+        'OPTIONS': {'client_config': Config(
+            signature_version='s3v4', s3={'addressing_style': 'path'},
+            connect_timeout=4, read_timeout=15, retries={'max_attempts': 2},
+            request_checksum_calculation='when_required',
+            response_checksum_validation='when_required',
+        )},
+    }
 STATIC_URL = '/static/'
 MIDDLEWARE.append('bridge_urls.MarketplaceGate')
 if DEMO:

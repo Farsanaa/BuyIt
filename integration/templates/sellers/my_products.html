@@ -2,12 +2,12 @@
 {% block title %}My shop{% endblock %}
 {% block content %}
 {% load static %}
-<link rel="stylesheet" href="{% static 'stockout/sell.css' %}">
+<link rel="stylesheet" href="{% static 'stockout/sell.css' %}?v=avatar-1">
 <div class="sell-page">
 <a class="sell-back" href="/" aria-label="Back to home"><svg><use href="#arrow"/></svg></a>
 <div class="sell-workspace">
 <aside class="shop-heading">
-  <div class="identity"><div class="shop-mark">{% if artwork.avatar %}<img src="{{ artwork.avatar }}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">{% else %}<svg aria-hidden="true"><use href="#shop"/></svg>{% endif %}</div>
+  <div class="identity"><div class="shop-mark">{% if artwork.avatar %}<img src="{{ artwork.avatar }}" alt="">{% else %}<svg aria-hidden="true"><use href="#shop"/></svg>{% endif %}</div>
     <div><a href="{% url 'sellers:seller_profile' seller.pk %}">View storefront ↗</a><h1>{{ seller.shop_name }}</h1></div>
   </div>
   <div class="actions"><a class="btn secondary" href="{% url 'seller_dashboard' %}">Seller dashboard</a>

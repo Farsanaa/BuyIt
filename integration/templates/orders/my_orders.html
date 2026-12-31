@@ -2,6 +2,7 @@
 {% block title %}My orders{% endblock %}
 {% block content %}
 <div class="heading"><h1>My orders</h1><a href="{% url 'products:home' %}">Keep shopping <svg><use href="#arrow"/></svg></a></div>
+<div data-order-list>
 {% for order in orders %}
 <a class="line order" href="{% url 'orders:order_detail' order.pk %}">
   <div><strong>{{ order.seller.shop_name }}</strong><small>{{ order.order_number }} · {{ order.created_at|date:"j M Y, g:i A" }}</small></div>
@@ -9,4 +10,5 @@
   <span class="status">{{ order.get_status_display }}</span><svg><use href="#arrow"/></svg>
 </a>
 {% empty %}<p class="empty">No orders yet. <a href="{% url 'products:product_list' %}">Browse products</a></p>{% endfor %}
+</div>
 {% endblock %}

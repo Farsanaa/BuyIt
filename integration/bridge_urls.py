@@ -1,4 +1,7 @@
 import json
+from io import BytesIO
+from django.http import FileResponse
+from django.template.loader import render_to_string
 
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse
@@ -35,7 +38,10 @@ def explore_styles(request):
 def landing(request):
     if request.user.is_authenticated:
         return home(request)
-    return serve(request, 'index.html', document_root=EXPLORE / 'public')
+    page = (EXPLORE / 'public/index.html').read_bytes()
+    dots = render_to_string('loading.html').encode('utf-8')
+    return FileResponse(BytesIO(page.replace(b'<body>', b'<body>' + dots, 1)),
+                        content_type='text/html; charset=utf-8')
 
 @csrf_exempt
 @require_POST

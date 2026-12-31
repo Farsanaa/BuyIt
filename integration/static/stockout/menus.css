@@ -55,7 +55,7 @@ body .submenu a:is(:hover,:focus-visible,[aria-current]),body .stock-header deta
   html body select:not([multiple],[size]) option:enabled:is(:hover,:focus-visible)::after {transform:scaleX(1)}
   @media(prefers-reduced-motion:no-preference) {
     html body select:not([multiple],[size]):open::picker(select){animation:menu-show .2s ease-out}
-    @keyframes menu-show {from{opacity:0;translate:0 -4px}}
+    @keyframes menu-show {from{opacity:0;translate:0 -4px;scale:.95}}
   }
   @media(pointer:coarse){html body select:not([multiple],[size]) option:not([hidden]){min-height:46px}}
 }

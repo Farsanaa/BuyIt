@@ -81,7 +81,7 @@
       <time datetime="{{ c.date|date:'c' }}">{{ c.date|date:"j M, g:i a" }}</time>
       <p>{{ c.body|linebreaksbr }}</p>
       {% include 'campus/replies.html' %}
-      {% if c.author == user.pk %}<form method="post" action="{% url 'delete_comment' product.pk c.id %}" data-confirm="Delete your comment?">{% csrf_token %}<button>Delete</button></form>{% endif %}
+      {% if c.author == user.pk %}<form method="post" action="{% url 'delete_comment' product.pk c.id %}" data-confirm="Delete your comment?" data-note="Your comment will be removed from this product." data-accept="Delete comment" data-keep="Keep comment">{% csrf_token %}<button>Delete</button></form>{% endif %}
     </div>
     {% empty %}<p class="muted">Be the first to comment.</p>{% endfor %}
   </div>

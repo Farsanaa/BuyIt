@@ -13,7 +13,7 @@
     </a>
     {% if managing %}
       <div class="actions"><a class="btn secondary" href="{% url 'products:edit_product' product.pk %}">Edit</a>
-        <form method="post" action="{% url 'products:delete_product' product.pk %}" data-confirm="Delete this listing?">{% csrf_token %}<button class="danger">Delete</button></form>
+        <form method="post" action="{% url 'products:delete_product' product.pk %}" data-confirm="Delete this listing?" data-note="This listing will be removed from your shop." data-accept="Delete listing" data-keep="Keep listing">{% csrf_token %}<button class="danger">Delete</button></form>
       </div>
     {% elif product.status == 'available' and product.stock %}
       {% include 'campus/save.html' %}

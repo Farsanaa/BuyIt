@@ -116,7 +116,7 @@ def payment(request,order_id):
             return redirect('login')
         error = place(order,request.POST.get('payment_method'))
         if not error:
-            messages.success(request,'Order placed. Your receipt and delivery QR are ready.')
+            messages.success(request,'Order confirmed. Your receipt and delivery QR are ready.', extra_tags='order-confirmed')
             return detail(order)
     return render(request,'payments/payment.html',dict(order=order,error=error,paying=True))
 

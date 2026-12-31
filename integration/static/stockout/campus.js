@@ -69,6 +69,7 @@ document.addEventListener('click', async event => {
       if (!response.ok) throw new Error()
       const {saved} = await response.json()
       button.setAttribute('aria-pressed', String(saved))
+      feedback.classList.add('success')
       feedback.textContent = saved ? 'Saved for this session.' : 'Removed from saved items.'
       for (const other of document.querySelectorAll('.save')) {
         if (other.dataset.save === button.dataset.save) other.setAttribute('aria-pressed', String(saved))
@@ -78,6 +79,7 @@ document.addEventListener('click', async event => {
         if (searchPanel.hidden) location.reload()
       }
     } catch {
+      feedback.classList.remove('success')
       feedback.textContent = 'Could not save this change. Refresh and try again.'
     } finally {
       button.disabled = false
@@ -165,6 +167,9 @@ window.addEventListener('scroll',()=>{if(!sellMenu.hidden)showSell(false)},{pass
 for (const icon of document.querySelectorAll('header [data-section]')) {
   const line = document.createElement('i')
   line.className = 'nav-line'
+  const surface = document.createElement('i')
+  surface.className = 'nav-surface'
+  icon.append(surface)
   icon.append(line)
 }
 let opened
@@ -230,12 +235,6 @@ document.addEventListener('keydown', event => {
 window.addEventListener('resize', () => {
   if (opened) positionMenu(opened, opened.nextElementSibling)
 })
-for (const form of document.querySelectorAll('[data-confirm]')) {
-  const eventName = form.matches('button') ? 'click' : 'submit'
-  form.addEventListener(eventName, event => {
-    if (!confirm(form.dataset.confirm)) event.preventDefault()
-  })
-}
 for (const thumb of document.querySelectorAll('.thumbs button')) {
   thumb.addEventListener('click', () => {
     document.querySelector('#feature').src = thumb.querySelector('img').src
@@ -266,24 +265,25 @@ const contentObserver = new IntersectionObserver(entries=>{
     contentObserver.unobserve(el)
     if(calmMotion.matches || !el.isConnected) continue
     if (el.closest('.welcome')) continue
-    const hero = el.id==='marketplace'
-    const inCart = !!el.closest('#bag')
-    const start = hero ? 'translateY(42px) scale(.92)' :
-      inCart ? 'translateY(9px)' : 'translateY(18px)'
-    el.animate([{opacity:0,transform:start},{opacity:1,transform:'none'}],{
-      duration:hero?980:inCart?380:560,delay:hero?40:Math.min(5,order++)*55,
-      easing:hero?'cubic-bezier(.16,.84,.22,1)':'cubic-bezier(.18,.75,.23,1)',fill:'backwards'
+    const compact = el.closest('dialog') || el.matches('.thread-link,.line,.comment-entry,.work-rows a')
+    el.animate([{opacity:0,translate:compact?'0 7px':'0 14px'},{opacity:1,translate:'0 0'}],{
+      duration:compact?260:420,delay:Math.min(7,order++)*30,
+      easing:'cubic-bezier(.2,.75,.22,1)',fill:'backwards'
     })
   }
 },{threshold:0})
 function watchContent(root){
   if(calmMotion.matches) return
   root.querySelectorAll([
-    '#marketplace','.pickup','.heading','.deal-title','.back','.pages',
+    '.pickup','.heading','.deal-title','.back','.pages',
     '.grid>article','.finds>article','.shop-stage','.line','.cart-line','.bag-total',
     'main>.split>div','main>.split>section','main>.split>form',
     'main>.banner','main>.panel','main>.narrow','main>.empty','main>form','main>h1','main>h2',
-    '.storefront','.shop-setup','.shop-heading','.site-foot'
+    '.storefront','.shop-setup','.shop-heading','.site-foot',
+    '.folio-grid>a','.work-post','.work-rows a','.comment-entry','.thread-link',
+    '.checkout-heading','.checkout-body section','.member-heading','.maker-info','.member-details',
+    '.analytics .metrics>div','.analysis-pair>section','.report-head','.work-report','.proof',
+    '.settings-side','.settings-form','.shop-discussion','.groups','.shop-fields','.chat-head'
   ].join(','))
     .forEach(el=>{if(!el.closest('.welcome')) contentObserver.observe(el)})
 }
@@ -296,11 +296,12 @@ if (greetingCard) {
     clearTimeout(timer)
     if (!visible || document.hidden || calmMotion.matches || slides.length<2) return
     timer = setTimeout(()=>{
-      const next = (index+1)%slides.length
-      if (slides[next].naturalWidth) {
+      let target = (index+1)%slides.length
+      while (target!==index && !slides[target].naturalWidth) target = (target+1)%slides.length
+      if (target!==index) {
         slides[index].className='exiting'
-        slides[next].className='showing entering'
-        index=next
+        slides[target].className='showing entering'
+        index=target
       }
       cycle()
     },4200)
@@ -308,11 +309,14 @@ if (greetingCard) {
   greetingCard.addEventListener('animationend',event=>{
     if (event.target.matches('.reel img')) event.target.classList.remove('exiting','entering')
   })
-  new IntersectionObserver(([entry])=>{
-    visible=entry.isIntersecting
-    if (visible) greetingCard.classList.add('gliding')
+  // Start once the card is actually on screen, not at a one-pixel intersection.
+  const revealCard = new IntersectionObserver(entries=>{
+    const entry = entries[entries.length-1]
+    visible = entry.isIntersecting && entry.intersectionRatio >= .12
     cycle()
-  },{threshold:.15}).observe(greetingCard)
+  },{threshold:[0,.12]})
+  revealCard.observe(greetingCard)
+  window.addEventListener('pageshow',cycle)
   document.addEventListener('visibilitychange',cycle)
   calmMotion.addEventListener('change',cycle)
 }
@@ -437,6 +441,72 @@ results.addEventListener('click', event => {
   window.scrollTo(0,0)
 })
 
+// Keep the current page and scroll position while browsing order history.
+const orderSheet = document.querySelector('#order-sheet')
+const ordersLink = document.querySelector('[data-section="orders"]')
+const orderBody = orderSheet.querySelector('.order-body')
+let orderRequest, orderClose
+async function loadOrders() {
+  orderRequest?.abort()
+  const request = orderRequest = new AbortController()
+  loadingDots(orderBody)
+  orderBody.setAttribute('aria-busy','true')
+  try {
+    const doc = await readPage(ordersLink.href, {signal:request.signal})
+    const rows = doc.querySelector('[data-order-list]')
+    if (!rows) throw Error()
+    if (request.signal.aborted) return
+    orderBody.replaceChildren(rows)
+    watchContent(rows)
+    orderBody.scrollTop = 0
+  } catch {
+    if (request.signal.aborted) return
+    const note = document.createElement('p')
+    note.className = 'empty'
+    note.textContent = 'Couldn’t load your orders.'
+    const retry = document.createElement('button')
+    retry.textContent = 'Try again'
+    retry.onclick = loadOrders
+    note.append(retry)
+    orderBody.replaceChildren(note)
+  } finally {
+    if (request === orderRequest) orderBody.removeAttribute('aria-busy')
+  }
+}
+function closeOrders() {
+  orderRequest?.abort()
+  orderSheet.classList.remove('visible')
+  clearTimeout(orderClose)
+  orderClose = setTimeout(()=>orderSheet.close(),matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 208)
+}
+orderSheet.querySelector('button').onclick = closeOrders
+orderSheet.oncancel = event=>{event.preventDefault();closeOrders()}
+orderSheet.onclick = event=>{
+  if (event.target !== orderSheet) return
+  const r = orderSheet.getBoundingClientRect()
+  if (event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom) closeOrders()
+}
+document.addEventListener('click', event=>{
+  const link = event.target.closest('a[href]')
+  if (!link || link.href !== ordersLink.href || link.target || event.defaultPrevented ||
+      event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  showAccount(false)
+  showUpdates(false)
+  showSell(false)
+  clearTimeout(orderClose)
+  const bounds = link.getBoundingClientRect()
+  orderSheet.style.setProperty('--from-x', (bounds.left+bounds.width/2-innerWidth/2)*.14+'px')
+  orderSheet.style.setProperty('--from-y', (bounds.top+bounds.height/2-innerHeight/2)*.14+'px')
+  loadOrders()
+  orderSheet.showModal()
+  orderSheet.getBoundingClientRect()
+  orderSheet.classList.add('visible')
+})
+window.addEventListener('pageshow',event=>{
+  if (event.persisted && orderSheet.open) loadOrders()
+})
+
 const bag = document.querySelector('#bag')
 const cart = document.querySelector('[data-section=cart]')
 const body = bag.querySelector('.bag-content')
@@ -445,7 +515,7 @@ let busy = false, closing
 function dismissBag() {
   bag.classList.remove('visible')
   clearTimeout(closing)
-  closing = setTimeout(() => bag.close(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320)
+  closing = setTimeout(() => bag.close(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 256)
 }
 closeCart.addEventListener('click', dismissBag)
 bag.addEventListener('cancel', event => {event.preventDefault(); dismissBag()})
@@ -495,11 +565,17 @@ async function refreshBag(form) {
     }
     const message = doc.querySelector('.message:not(.success)')
     if (message) {
-      if (inline) document.querySelector('#feedback').textContent = message.textContent
+      if (inline) {
+        document.querySelector('#feedback').classList.remove('success')
+        document.querySelector('#feedback').textContent = message.textContent
+      }
       else basket.querySelector('.bag-list').prepend(message)
     }
   } catch (error) {
-    if (inline) document.querySelector('#feedback').textContent = error.message
+    if (inline) {
+      document.querySelector('#feedback').classList.remove('success')
+      document.querySelector('#feedback').textContent = error.message
+    }
     else {
       body.textContent = error.message+' '
       const link = document.createElement('a')
@@ -551,6 +627,7 @@ if (priceSort) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let paused = reduced.matches, visible = false, timer
   function move(direction) {
+    if (rail.children.length < 2) return
     const end = rail.scrollWidth-rail.clientWidth
     const step = rail.children[1].offsetLeft-rail.children[0].offsetLeft
     let left = rail.scrollLeft+direction*step
@@ -568,6 +645,21 @@ if (priceSort) {
       timer = setTimeout(()=>{move(1);scheduleDeals()},5000)
     }
   }
+  // Give a touch drag a little resistance only at the two ends of the rail.
+  let touchX
+  rail.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX},{passive:true})
+  rail.addEventListener('touchmove',e=>{
+    if (reduced.matches || e.touches.length!==1 || touchX==null) return
+    const dx=e.touches[0].clientX-touchX
+    const edge = dx>0 ? rail.scrollLeft<=0 : rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-1
+    rail.style.translate=edge ? Math.tanh(dx/120)*10+'px 0' : ''
+  },{passive:true})
+  for(const name of ['touchend','touchcancel']) rail.addEventListener(name,()=>{
+    touchX=null
+    const from=rail.style.translate
+    rail.style.translate=''
+    if(from && !reduced.matches) rail.animate([{translate:from},{translate:'0 0'}],{duration:180,easing:'ease-out'})
+  })
   prev.onclick = ()=>move(-1)
   next.onclick = ()=>move(1)
   play.onclick = ()=>{paused=!paused;scheduleDeals()}
@@ -613,19 +705,11 @@ if (shops.length > 1) {
   schedule()
 }
 function loadingDots(container) {
-  const dots = loader.cloneNode(true)
-  dots.removeAttribute('id')
+  const dots = document.createElement('div')
+  dots.setAttribute('role','status')
+  dots.setAttribute('aria-label','Loading')
+  for (let i=0;i<3;i++) dots.append(document.createElement('i'))
   dots.className = 'loading-dots'
   dots.hidden = false
   container.replaceChildren(dots)
 }
-window.addEventListener('click', event => {
-  const link = event.target.closest('a[href]')
-  if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
-      event.shiftKey || event.altKey || link.target || link.hasAttribute('download') ||
-      link.origin !== location.origin || (link.hash && link.pathname === location.pathname && link.search === location.search)) return
-  startLoading()
-})
-window.addEventListener('submit', event => {
-  if (!event.defaultPrevented) startLoading()
-})

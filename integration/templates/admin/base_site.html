@@ -7,8 +7,10 @@
   <link rel="stylesheet" href="{% static 'stockout/admin.css' %}">
   <link rel="stylesheet" href="{% static 'stockout/header.css' %}?v=home">
   <link rel="stylesheet" href="{% static 'stockout/menus.css' %}">
+  <link rel="stylesheet" href="{% static 'stockout/notices.css' %}">
 {% endblock %}
 {% block header %}
+{% include 'loading.html' %}
 {% if has_permission and not form.username %}
   {% include "admin/stock_header.html" %}
 {% else %}

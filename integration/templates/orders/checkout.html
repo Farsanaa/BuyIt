@@ -7,7 +7,7 @@
   <div class="checkout-top">
     <div class="checkout-nav">
       <a href="{% if paying %}{% url 'orders:checkout' order.pk %}{% else %}{% url 'orders:order_detail' order.pk %}{% endif %}" aria-label="Back" title="Back"><span class="return-arrow" aria-hidden="true">&#8592;</span></a>
-      <form method="post" action="{% url 'orders:cancel_order' order.pk %}" data-confirm="Cancel checkout for {{ order.order_number }}?">{% csrf_token %}<button>Cancel</button></form>
+      <form method="post" action="{% url 'orders:cancel_order' order.pk %}" data-confirm="Cancel this order?" data-note="Order {{ order.order_number }} will be cancelled. You can’t undo this action." data-accept="Cancel order" data-keep="Keep order" data-icon="box">{% csrf_token %}<button>Cancel</button></form>
     </div>
     <div class="checkout-heading">
       <h1>{% if paying %}Choose how to pay{% else %}Complete your order{% endif %}</h1>

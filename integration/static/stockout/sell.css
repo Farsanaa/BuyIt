@@ -59,6 +59,8 @@
   margin:0;min-width:0;display:block;padding:32px 24px;
   border:0;border-right:1px solid var(--line);border-radius:21px 0 0 21px;background:var(--paper)
 }
+.shop-heading .shop-mark {overflow:hidden;grid-template:100% / 100%}
+.shop-heading .shop-mark img {display:block;width:100%;height:100%;min-height:0;min-width:0;object-fit:cover}
 .shop-heading .identity {flex-direction:column;align-items:flex-start;gap:14px;padding:0 8px 22px}
 .shop-heading .identity>div:last-child {display:flex;flex-direction:column-reverse;gap:6px}
 .shop-heading .identity h1 {font-size:22px}

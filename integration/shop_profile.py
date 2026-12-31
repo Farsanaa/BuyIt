@@ -6,6 +6,8 @@ import tempfile
 
 from PIL import Image, ImageOps
 from django.conf import settings
+from django.core.cache import cache
+from django.core.files.storage import default_storage
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -73,7 +75,30 @@ def academic_step(request):
     return student_academic(request)
 
 
+def shop_prefix(shop):
+    return f'shops/{shop.pk}-{shop.user_id}/'
+
+
 def artwork(shop):
+    if settings.SHARED_MEDIA:
+        from botocore.exceptions import BotoCoreError, ClientError
+        prefix = shop_prefix(shop)
+        cached = cache.get(prefix)
+        if cached is not None:
+            return cached
+        try:
+            result = default_storage.connection.meta.client.list_objects_v2(
+                Bucket=settings.AWS_STORAGE_BUCKET_NAME, Prefix=prefix)
+        except (BotoCoreError, ClientError):
+            return {}
+        urls = {}
+        for item in result.get('Contents', []):
+            name = item['Key']
+            if name in (prefix+'avatar.jpg', prefix+'cover.jpg'):
+                version = item['ETag'].strip('"')
+                urls[Path(name).stem] = default_storage.url(name) + '?v=' + version
+        cache.set(prefix, urls, 30)
+        return urls
     urls = {}
     for key in ('avatar','cover'):
         name = f'shops/{shop.pk}-{shop.user_id}/{key}.jpg'
@@ -100,6 +125,12 @@ def prepare_photo(upload, key):
 
 
 def store_photo(shop,key,content):
+    if settings.SHARED_MEDIA:
+        prefix = shop_prefix(shop)
+        default_storage.bucket.put_object(Key=prefix+key+'.jpg', Body=content,
+                                          ContentType='image/jpeg', CacheControl='no-cache')
+        cache.delete(prefix)
+        return
     folder = Path(settings.MEDIA_ROOT) / 'shops' / f'{shop.pk}-{shop.user_id}'
     folder.mkdir(parents=True,exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=folder,delete=False) as tmp:
