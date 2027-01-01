@@ -16,7 +16,12 @@
   </div>
   <section class="detail">
     <h1>{{ product.name }}</h1>
-    <a class="maker-link" href="{% url 'sellers:seller_profile' product.seller.pk %}">{{ product.seller.shop_name }} ↗</a>
+    <div class="listing-store">
+      <span>{{ product.seller.shop_name }}</span>
+      {% if product.seller.is_active and product.seller.user.is_active %}
+      <a class="btn secondary maker-link" href="{% url 'sellers:seller_profile' product.seller.pk %}">View seller profile <span aria-hidden="true">&#8599;</span></a>
+      {% endif %}
+    </div>
     <div class="price-row"><strong>₹{{ product.price|floatformat:"-2" }}</strong></div>
     {% if product.status == 'available' and product.stock %}
     {% if product.stock < 5 %}<p class="low-stock">Only {{ product.stock }} left</p>{% endif %}

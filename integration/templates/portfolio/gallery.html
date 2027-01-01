@@ -21,6 +21,11 @@
     {% if user.pk == shop.user_id %}<a class="btn lime" href="{% url 'add_work' %}">+ Add a work</a>{% endif %}
   </div>
   {% for work in works %}
+  {% if user.pk == shop.user_id %}
+  <form id="delete-work-{{ work.pk }}" method="post" action="{% url 'delete_work' work.pk %}"
+        data-confirm="Delete this work?" data-note="This permanently removes the photos, likes and comments for {{ work.name }}."
+        data-keep="Cancel" data-accept="Delete work">{% csrf_token %}</form>
+  {% endif %}
   <article class="work-post">
     <div>
       <div class="work-photo"><img src="{{ work.photos.all.0.image.url }}" alt="{{ work.name }}" loading="lazy"></div>
@@ -31,7 +36,10 @@
       {% endif %}
     </div>
     <div class="work-copy">
-      <small>{{ work.created|date:"j M Y" }}</small>
+      <div class="work-meta">
+        <small>{{ work.created|date:"j M Y" }}</small>
+        {% if user.pk == shop.user_id %}<button class="delete-work" form="delete-work-{{ work.pk }}">Delete work</button>{% endif %}
+      </div>
       <h2>{{ work.name }}</h2><p>{{ work.description|linebreaksbr }}</p>
       <div class="work-buttons">
         <form method="post" action="{% url 'react_work' work.pk %}">

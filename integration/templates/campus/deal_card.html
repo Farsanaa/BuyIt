@@ -1,0 +1,15 @@
+{% load stock_nav %}
+      <article>
+        <a href="{% url 'products:product_detail' product.pk %}">
+          <div class="photo">
+            <svg aria-hidden="true"><use href="#shop"/></svg>
+            {% with photo=product.images.all|cover_photo %}{% if photo.image %}<img loading="lazy" src="{{ photo.image.url }}" alt="">{% endif %}{% endwith %}
+            <div class="deal-info">
+              <strong>{{ product.name }}</strong>
+              <small>{{ product.seller.shop_name }}</small>
+              <div>₹{{ product.price|floatformat:"-2" }} <small>{% if product.rating %}★ {{ product.rating|floatformat:1 }}{% else %}Not rated{% endif %}</small></div>
+            </div>
+          </div>
+        </a>
+        {% include 'campus/save.html' %}
+      </article>

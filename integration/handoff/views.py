@@ -171,7 +171,11 @@ def scan(request,pk):
                                buyer_id=order.buyer_id)
     if order.status not in ACTIVE or record.collected:
         return JsonResponse({'error':'Order already closed.'},status=409)
-    if not constant_time_compare(record.code(),request.POST.get('code','')):
+    code = request.POST.get('code', '')
+    if code.startswith('STOCKOUT:'):
+        if not constant_time_compare(record.legacy_code(), code):
+            return JsonResponse({'error':'Older QR code. Ask the buyer to reopen this order on the updated app and show the new QR.'}, status=400)
+    elif not constant_time_compare(record.code(), code):
         return JsonResponse({'error':'This code does not match the selected order.'},status=400)
     if request.POST.get('received')!='yes':
         return JsonResponse({'error':'Confirm that payment was received first.'},status=400)

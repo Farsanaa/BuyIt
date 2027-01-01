@@ -9,14 +9,18 @@
     <input type="search" id="query" name="q" aria-label="Search campus" placeholder="Search products and services">
     <button aria-label="Search"><svg><use href="#search"/></svg></button>
   </form>
-  <div class="reel" aria-hidden="true">
-    <img src="/3.webp" class="showing" alt="">
-    <img src="/2.webp" alt="">
-    <img src="/1.webp" alt="">
-    <img src="/4.webp" alt="">
-    <img src="/5.webp" alt="">
+  <div class="reel" role="group" aria-label="Campus product carousel">
+    <div class="reel-images" aria-hidden="true">
+      <img src="/3.webp" class="showing" alt="">
+      <img src="/2.webp" class="next" alt="">
+      <img src="/1.webp" class="previous" alt="">
+    </div>
+    <div class="reel-dots" hidden>
+      <button type="button" aria-label="Show product 1" aria-pressed="true"></button>
+      <button type="button" aria-label="Show product 2" aria-pressed="false"></button>
+      <button type="button" aria-label="Show product 3" aria-pressed="false"></button>
+    </div>
   </div>
-  <span aria-hidden="true" class="spark">✦</span><span aria-hidden="true" class="spark last">✧</span>
 </section>
 {% if pickup %}
 <a class="pickup" href="{% url 'orders:order_detail' pickup.pk %}">
@@ -47,8 +51,7 @@
   <div class="heading">
     <h2 id="budget-heading">Under ₹200</h2>
     {% if deals|length > 1 %}<div class="slide-controls">
-      <button id="sort-deals" aria-label="Sort by highest price first">Price ↑</button>
-      <button id="play-deals" aria-label="Pause deals">Ⅱ</button>
+      <button id="sort-deals" aria-label="Sort by highest price first">Lowest first</button>
       <button id="prev-deal" aria-label="Previous deal"><svg><use href="#arrow"/></svg></button>
       <button id="next-deal" aria-label="Next deal"><svg><use href="#arrow"/></svg></button>
     </div>{% endif %}
@@ -56,26 +59,21 @@
   {% if deals %}
     <div class="finds" role="region" aria-roledescription="carousel" aria-label="Products under ₹200">
     {% for product in deals %}
-      <article>
-        <a href="{% url 'products:product_detail' product.pk %}">
-          <div class="photo">
-            <svg aria-hidden="true"><use href="#shop"/></svg>
-            {% with photo=product.images.all|cover_photo %}{% if photo.image %}<img loading="lazy" src="{{ photo.image.url }}" alt="">{% endif %}{% endwith %}
-            <div class="deal-info">
-              <strong>{{ product.name }}</strong>
-              <small>{{ product.seller.shop_name }}</small>
-              <div>₹{{ product.price|floatformat:"-2" }} <small>{% if product.rating %}★ {{ product.rating|floatformat:1 }}{% else %}Not rated{% endif %}</small></div>
-            </div>
-          </div>
-        </a>
-        {% include 'campus/save.html' %}
-      </article>
+      {% include 'campus/deal_card.html' %}
     {% endfor %}
     </div>
   {% else %}
     <p class="muted">No items under ₹200 are available right now.</p>
   {% endif %}
 </section>
+{% if arrivals %}
+<section id="arrivals" class="recommendations" aria-labelledby="arrivals-heading">
+  <div class="heading"><h2 id="arrivals-heading">New arrivals</h2></div>
+  <div class="finds" role="region" aria-roledescription="carousel" aria-label="New arrivals">
+    {% for product in arrivals %}{% include 'campus/deal_card.html' %}{% endfor %}
+  </div>
+</section>
+{% endif %}
 <section id="spotlight" aria-labelledby="spotlight-heading">
   <div class="heading">
     <h2 id="spotlight-heading">Shop spotlight</h2>

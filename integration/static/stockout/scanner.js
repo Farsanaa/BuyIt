@@ -27,10 +27,16 @@ for (const section of document.querySelectorAll('.scan-area')) {
   form.elements.received.onchange = controls
   form.onsubmit = e=>e.preventDefault()
   function decode(source,w,h){
-    const scale = Math.min(1,1200/Math.max(w,h))
+    if (!w || !h) return
+    const side = Math.min(w,h)
+    return readRegion(source,(w-side)/2,(h-side)/2,side,side,1000)
+      || readRegion(source,0,0,w,h,source===video ? 1280 : 2048)
+  }
+  function readRegion(source,x,y,w,h,limit){
+    const scale = Math.min(1,limit/Math.max(w,h))
     canvas.width = w*scale
     canvas.height = h*scale
-    context.drawImage(source,0,0,canvas.width,canvas.height)
+    context.drawImage(source,x,y,w,h,0,0,canvas.width,canvas.height)
     const pixels = context.getImageData(0,0,canvas.width,canvas.height)
     return jsQR(pixels.data,pixels.width,pixels.height,{inversionAttempts:'dontInvert'})?.data
   }
@@ -43,9 +49,17 @@ for (const section of document.querySelectorAll('.scan-area')) {
     body.set('code',code)
     try{
       const response=await fetch(form.action,{method:'POST',body})
-      const result=await response.json()
-      if(result.ok){location.reload();return}
-      status.textContent=result.error
+      const result=await response.json().catch(()=>null)
+      if(response.redirected || response.status===403){
+        status.textContent='Sign in again and reopen the order.'
+      }else if(response.status===404){
+        status.textContent='Order or pending payment unavailable. Check the seller account and order number.'
+      }else if(!result){
+        status.textContent='Could not verify delivery. Check the order status before retrying.'
+      }else{
+        if(response.ok && result.ok){location.reload();return}
+        status.textContent=result.error
+      }
     }catch{ status.textContent='Delivery not verified. Check the order before trying again.' }
     sending=false
     controls()
@@ -55,32 +69,42 @@ for (const section of document.querySelectorAll('.scan-area')) {
     const id=session
     status.textContent='Allow camera access to scan.'
     try{
-      const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}})
+      const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}})
       if(session!==id){stream.getTracks().forEach(t=>t.stop());return}
       video.srcObject=stream
       video.hidden=false
       await video.play()
+      if(session!==id) return
       status.textContent='Center the buyer’s code in the frame.'
       function read(){
         if(session!==id) return
-        const code=video.readyState>=2 && decode(video,video.videoWidth,video.videoHeight)
+        let code
+        try {
+          if(video.readyState>=2) code=decode(video,video.videoWidth,video.videoHeight)
+        } catch {
+          stop()
+          status.textContent='Camera frame unreadable. Reopen the camera or choose a QR image.'
+          return
+        }
         if(code) confirmCode(code)
         else timer=setTimeout(read,180)
       }
       read()
-    } catch {stop();status.textContent='Camera unavailable. Allow camera access or choose a QR image.'}
+    } catch {if(session!==id) return;stop();status.textContent='Camera unavailable. Allow camera access or choose a QR image.'}
   }
   file.onchange=async()=>{
     const image=file.files[0]
     file.value=''
     if(!image) return
     stop()
+    const id=session
     try{
       const bitmap=await createImageBitmap(image)
+      if(session!==id){bitmap.close();return}
       const code=decode(bitmap,bitmap.width,bitmap.height)
       bitmap.close()
       if(code) await confirmCode(code)
       else status.textContent='No QR found. Choose a clearer image.'
-    }catch{status.textContent='Unable to read that image.'}
+    }catch{if(session===id) status.textContent='Unable to read that image.'}
   }
 }

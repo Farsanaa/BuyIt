@@ -141,8 +141,13 @@ def homepage_sections(page):
     deals = available.filter(price__lt=200).select_related('seller').prefetch_related(
         'images').order_by(Case(When(pk__in=seen, then=1), default=0), 'price', 'pk')[:16]
     from ratings import averages
-    scores = averages([p.pk for p in deals])
-    for item in deals:
+    arrivals = list(available.select_related('seller').prefetch_related('images').order_by('-created_at','-pk')[:3])
+    # Place the newest product in the middle, then rotate to the second newest.
+    if len(arrivals) == 3:
+        arrivals.insert(0, arrivals.pop())
+    items = [*deals, *arrivals]
+    scores = averages(list({p.pk for p in items}))
+    for item in items:
         item.rating = scores.get(item.pk)
     # Pick just one available listing per shop to illustrate its storefront.
     latest = available.filter(seller_id=OuterRef('pk')).order_by('-created_at', '-pk')
@@ -153,7 +158,7 @@ def homepage_sections(page):
     features = available.filter(pk__in=Subquery(shops)).select_related(
         'seller', 'seller__user').prefetch_related('images').order_by(
             Case(When(seller_id=pin, then=0), default=1), '-pk')
-    return {'deals': sorted(deals, key=lambda p: p.price), 'features': list(features)}
+    return {'arrivals': arrivals, 'deals': sorted(deals, key=lambda p: p.price), 'features': list(features)}
 
 
 def named(label):

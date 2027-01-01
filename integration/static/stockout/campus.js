@@ -276,7 +276,7 @@ function watchContent(root){
   if(calmMotion.matches) return
   root.querySelectorAll([
     '.pickup','.heading','.deal-title','.back','.pages',
-    '.grid>article','.finds>article','.shop-stage','.line','.cart-line','.bag-total',
+    '.grid>article','.shop-stage','.line','.cart-line','.bag-total',
     'main>.split>div','main>.split>section','main>.split>form',
     'main>.banner','main>.panel','main>.narrow','main>.empty','main>form','main>h1','main>h2',
     '.storefront','.shop-setup','.shop-heading','.site-foot',
@@ -291,28 +291,52 @@ watchContent(document.body)
 const greetingCard = document.querySelector('#marketplace')
 if (greetingCard) {
   const slides = [...greetingCard.querySelectorAll('.reel img')]
+  let opened = false
+  function openGreeting(){
+    if (opened) return
+    opened = true
+    if (calmMotion.matches || !greetingCard.animate) return
+    // Keep the resting layout visible if the entrance is interrupted.
+    const enter = (element,transform,duration,delay=0,opacity=.35) => {
+      element.animate([
+        {transform,opacity},
+        {transform:'none',opacity:1}
+      ],{duration,delay,easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'})
+    }
+    enter(greetingCard,'translateY(12px) scale(.985)',480,0,.85)
+    enter(greetingCard.querySelector('h1'),'translateY(14px)',420)
+    enter(greetingCard.querySelector('p'),'translateY(10px)',410,45)
+    enter(greetingCard.querySelector('form'),'translateY(9px)',400,90,.6)
+    enter(greetingCard.querySelector('.reel'),'translateX(8%) rotate(3deg)',560,35)
+  }
+  const controls = greetingCard.querySelector('.reel-dots')
+  const dots = [...controls.querySelectorAll('button')]
   let index = 0, timer, visible = false
+  function selectProduct(target){
+    index = target
+    slides.forEach((slide,i)=>{
+      const position = (i-index+slides.length)%slides.length
+      slide.className = ['showing','next','previous'][position]
+      dots[i].setAttribute('aria-pressed',String(i===index))
+    })
+    cycle()
+  }
   function cycle(){
     clearTimeout(timer)
-    if (!visible || document.hidden || calmMotion.matches || slides.length<2) return
+    if (!visible || document.hidden || calmMotion.matches) return
     timer = setTimeout(()=>{
       let target = (index+1)%slides.length
       while (target!==index && !slides[target].naturalWidth) target = (target+1)%slides.length
-      if (target!==index) {
-        slides[index].className='exiting'
-        slides[target].className='showing entering'
-        index=target
-      }
-      cycle()
+      selectProduct(target)
     },4200)
   }
-  greetingCard.addEventListener('animationend',event=>{
-    if (event.target.matches('.reel img')) event.target.classList.remove('exiting','entering')
-  })
+  dots.forEach((dot,i)=>dot.addEventListener('click',()=>selectProduct(i)))
+  controls.hidden = false
   // Start once the card is actually on screen, not at a one-pixel intersection.
   const revealCard = new IntersectionObserver(entries=>{
     const entry = entries[entries.length-1]
     visible = entry.isIntersecting && entry.intersectionRatio >= .12
+    if (visible) openGreeting()
     cycle()
   },{threshold:[0,.12]})
   revealCard.observe(greetingCard)
@@ -609,66 +633,105 @@ document.addEventListener('click', event => {
 document.addEventListener('change', event => {
   if (event.target.matches('.quantity input')) event.target.form.requestSubmit()
 })
-const priceSort = document.querySelector('#sort-deals')
-priceSort?.addEventListener('click', () => {
-  const grid = document.querySelector('#budget .finds')
-  grid.replaceChildren(...Array.from(grid.children).reverse())
-  grid.scrollLeft = 0
-  const descending = priceSort.textContent.includes('↑')
-  priceSort.textContent = descending ? 'Price ↓' : 'Price ↑'
-  priceSort.setAttribute('aria-label', descending ? 'Sort by lowest price first' : 'Sort by highest price first')
-})
-if (priceSort) {
-  const rail = document.querySelector('.finds')
-  const section = document.querySelector('#budget')
-  const play = document.querySelector('#play-deals')
+const deals = document.querySelector('#budget .finds')
+if (deals && deals.children.length>1) {
+  const sort = document.querySelector('#sort-deals')
   const prev = document.querySelector('#prev-deal')
   const next = document.querySelector('#next-deal')
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  let paused = reduced.matches, visible = false, timer
-  function move(direction) {
-    if (rail.children.length < 2) return
-    const end = rail.scrollWidth-rail.clientWidth
-    const step = rail.children[1].offsetLeft-rail.children[0].offsetLeft
-    let left = rail.scrollLeft+direction*step
-    if (direction>0 && rail.scrollLeft>=end-1) left=0
-    if (direction<0 && rail.scrollLeft<=1) left=end
-    rail.scrollTo({left,behavior:reduced.matches?'instant':'smooth'})
+  let descending=false, timer, visible=false
+  function move(direction){
+    const end=deals.scrollWidth-deals.clientWidth
+    const step=deals.children[1].offsetLeft-deals.children[0].offsetLeft
+    let left=deals.scrollLeft+direction*step
+    if(direction>0 && deals.scrollLeft>=end-1) left=0
+    if(direction<0 && deals.scrollLeft<=1) left=end
+    deals.scrollTo({left,behavior:calmMotion.matches?'instant':'smooth'})
   }
-  function scheduleDeals() {
+  function schedule(){
     clearTimeout(timer)
-    const fits = rail.scrollWidth<=rail.clientWidth+1
-    play.hidden = prev.hidden = next.hidden = fits
-    play.textContent = paused ? '▶' : 'Ⅱ'
-    play.setAttribute('aria-label',paused?'Play deals':'Pause deals')
-    if (!fits && visible && !paused && !document.hidden && !section.matches(':hover,:focus-within')) {
-      timer = setTimeout(()=>{move(1);scheduleDeals()},5000)
+    const fits=deals.scrollWidth<=deals.clientWidth+1
+    prev.hidden=next.hidden=fits
+    if(!fits && visible && !document.hidden && !calmMotion.matches && !deals.matches(':focus-within,:hover')){
+      timer=setTimeout(()=>{move(1);schedule()},5000)
     }
   }
-  // Give a touch drag a little resistance only at the two ends of the rail.
-  let touchX
-  rail.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX},{passive:true})
-  rail.addEventListener('touchmove',e=>{
-    if (reduced.matches || e.touches.length!==1 || touchX==null) return
-    const dx=e.touches[0].clientX-touchX
-    const edge = dx>0 ? rail.scrollLeft<=0 : rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-1
-    rail.style.translate=edge ? Math.tanh(dx/120)*10+'px 0' : ''
-  },{passive:true})
-  for(const name of ['touchend','touchcancel']) rail.addEventListener(name,()=>{
-    touchX=null
-    const from=rail.style.translate
-    rail.style.translate=''
-    if(from && !reduced.matches) rail.animate([{translate:from},{translate:'0 0'}],{duration:180,easing:'ease-out'})
+  sort.onclick=()=>{
+    descending=!descending
+    deals.replaceChildren(...Array.from(deals.children).reverse())
+    deals.scrollLeft=0
+    sort.textContent=descending?'Highest first':'Lowest first'
+    sort.setAttribute('aria-label',descending?'Sort by lowest price first':'Sort by highest price first')
+    schedule()
+  }
+  prev.onclick=()=>{move(-1);schedule()}
+  next.onclick=()=>{move(1);schedule()}
+  new ResizeObserver(schedule).observe(deals)
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(deals)
+  for(const event of ['pointerenter','pointerleave','focusin','focusout','scrollend'])
+    deals.addEventListener(event,()=>requestAnimationFrame(schedule))
+  document.addEventListener('visibilitychange',schedule)
+  calmMotion.addEventListener('change',schedule)
+}
+const rail = document.querySelector('#arrivals .finds')
+if (rail && rail.children.length > 1) {
+  const cards = [...rail.children]
+  const count = cards.length
+  let current = count > 2 ? 1 : 0
+  let timer, startX, visible = false, paused = calmMotion.matches, descending = false
+  function layout(direction = 0) {
+    cards.forEach((card,i)=>{
+      const offset = (i-current+count)%count
+      const slot = offset===0 ? 0 : offset===1 ? 1 : offset===count-1 ? -1 : null
+      const previous = card.dataset.slot
+      card.inert = slot===null
+      card.dataset.slot = slot===null ? 'off' : slot
+      // Wrapped cards enter from the outside instead of crossing the centre.
+      if (count>2 && direction && slot===direction && previous!==String(slot) && !calmMotion.matches && card.animate) {
+        card.animate([{opacity:0,transform:'translateX('+direction*128+'%) scale(.82)'},
+          {opacity:.55,transform:'translateX('+direction*98+'%) scale(.89)'}],
+          {duration:580,easing:'cubic-bezier(.25,.7,.25,1)'})
+      }
+    })
+  }
+  function scheduleArrivals(){
+    clearTimeout(timer)
+    if (visible && !paused && !document.hidden && startX==null && !rail.matches(':focus-within')) {
+      timer=setTimeout(()=>move(1),4000)
+    }
+  }
+  function move(direction){
+    current=(current+direction+count)%count
+    layout(direction)
+    scheduleArrivals()
+  }
+  rail.addEventListener('keydown',event=>{
+    if (!['ArrowLeft','ArrowRight'].includes(event.key)) return
+    event.preventDefault()
+    move(event.key==='ArrowRight'?1:-1)
+    cards[current].querySelector('a').focus({preventScroll:true})
   })
-  prev.onclick = ()=>move(-1)
-  next.onclick = ()=>move(1)
-  play.onclick = ()=>{paused=!paused;scheduleDeals()}
-  reduced.onchange = ()=>{paused=reduced.matches;scheduleDeals()}
-  new ResizeObserver(scheduleDeals).observe(rail)
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;scheduleDeals()}).observe(rail)
-  for (const event of ['pointerenter','pointerleave','focusin','focusout','scrollend'])
-    section.addEventListener(event,()=>requestAnimationFrame(scheduleDeals),true)
-  document.addEventListener('visibilitychange',scheduleDeals)
+  rail.addEventListener('touchstart',e=>{
+    startX=e.touches.length===1?e.touches[0].clientX:null
+    scheduleArrivals()
+  },{passive:true})
+  rail.addEventListener('touchend',e=>{
+    const dx=startX==null?0:e.changedTouches[0].clientX-startX
+    startX=null
+    if(Math.abs(dx)>36) move(dx<0?1:-1)
+    else scheduleArrivals()
+  },{passive:true})
+  rail.addEventListener('touchcancel',()=>{startX=null;scheduleArrivals()})
+  rail.addEventListener('focusin',scheduleArrivals)
+  rail.addEventListener('focusout',()=>requestAnimationFrame(scheduleArrivals))
+  calmMotion.addEventListener('change',()=>{paused=calmMotion.matches;scheduleArrivals()})
+  document.addEventListener('visibilitychange',scheduleArrivals)
+  layout()
+  rail.classList.add('rotating')
+  requestAnimationFrame(()=>requestAnimationFrame(()=>rail.classList.add('deals-ready')))
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting && entry.intersectionRatio>=.15
+    scheduleArrivals()
+  },{threshold:[0,.15]}).observe(rail)
 }
 const shops = document.querySelectorAll('.featured-shop')
 if (shops.length > 1) {

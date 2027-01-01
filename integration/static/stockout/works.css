@@ -30,7 +30,14 @@ header .sell[aria-expanded=true]:not([aria-current]) span {visibility:hidden}
 #sell-menu a:is(:hover,:focus-visible) span::after {transform:scaleX(1)}
 #bell.new-work::after {content:"";position:absolute;right:9px;top:8px;background:var(--lime);width:8px;height:8px;border:1px solid white;border-radius:50%}
 .works-link {display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700}
-.works-link:hover {text-decoration:underline;text-underline-offset:4px}
+.work-gallery .works-link:hover {text-decoration:underline;text-underline-offset:4px}
+.maker-info .btn.works-link {margin-top:10px}
+.listing-store,.work-meta {display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:10px;color:#656860;overflow-wrap:anywhere}
+.listing-store .btn.maker-link {display:inline-flex;align-items:center;gap:8px;margin:0;padding:0 16px;min-height:44px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}
+.listing-store .btn.maker-link:hover,.maker-info .works-link:hover {background:#f2f8ea}
+.work-meta {justify-content:space-between;margin:0}
+.work-meta .delete-work {min-height:44px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:#ac3026;font:inherit;font-size:14px;cursor:pointer}
+.work-meta .delete-work:hover,.work-meta .delete-work:focus-visible {background:#fff1ef}
 .work-gallery {max-width:990px;margin:22px auto}
 .work-title,.work-buttons,.work-buttons :is(a,button),.work-reply,.work-strip {display:flex;align-items:center;gap:10px}
 .work-title {justify-content:space-between;flex-wrap:wrap;margin:12px 0 28px}

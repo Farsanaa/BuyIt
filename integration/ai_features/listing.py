@@ -122,17 +122,20 @@ def analyse(request):
         image = photo(request.FILES.get('image'))
     except ValueError:
         return JsonResponse({'error':'Choose a JPG, PNG or WebP up to 5 MB and 16 megapixels.'}, status=400)
+    work = request.POST.get("purpose") == "work"
     options, roots = {}, {}
-    for root, children in category_tree().values():
+    for root, children in (() if work else category_tree().values()):
         for cat in [root, *children]:
             options[cat.pk] = cat.name
             roots[cat.pk] = root.pk
     try:
-        data = service.suggest(request.user.pk, options, image=image, refresh=request.POST.get('refresh')=='1')
+        data = service.suggest(request.user.pk, options, image=image, refresh=request.POST.get('refresh')=='1', work=work)
     except service.Limited:
         return JsonResponse({'error':'Generation limit reached. Try again in a minute.'}, status=429)
     except service.Unavailable:
         return JsonResponse({'error':'No suggestions available. Try again later or enter details manually.'}, status=503)
+    if work:
+        return JsonResponse(data)
     key = data['category']
     return JsonResponse({**data, 'root':roots[key],
         'price':comparable_prices(key, data['name'], data['tags']) or 'Not enough similar listings to suggest a price.'})

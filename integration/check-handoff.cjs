@@ -1,5 +1,6 @@
 const {chromium}=require('../trial1/node_modules/playwright')
 const assert=require('node:assert/strict')
+const shots=process.env.TEST_SHOTS || __dirname
 const origin='http://127.0.0.1:'+process.env.PORT
 ;(async()=>{
  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL || undefined})
@@ -23,10 +24,10 @@ const origin='http://127.0.0.1:'+process.env.PORT
   await buyer.selectOption('[name=course]','BCA')
   await buyer.selectOption('[name=semester]','3rd sem')
   await buyer.fill('[name=room_number]','C-204')
-  await buyer.screenshot({path:__dirname+'/checkout-preview.jpg',quality:90})
+  await buyer.screenshot({path:shots+'/checkout-preview.jpg',quality:90})
   await buyer.click('.checkout-next')
   await buyer.waitForURL('**/payments/payment/2/')
-  await buyer.screenshot({path:__dirname+'/payment-preview.jpg',quality:90})
+  await buyer.screenshot({path:shots+'/payment-preview.jpg',quality:90})
   await buyer.click('.checkout-nav a')
   assert.equal(await buyer.inputValue('[name=room_number]'),'C-204')
   await buyer.click('.checkout-next')
@@ -80,7 +81,7 @@ const origin='http://127.0.0.1:'+process.env.PORT
   await seller.click('#placed-2 .start-scan')
   await seller.check('dialog[open] [name=received]')
   const file=seller.locator('dialog[open] input[type=file]')
-  await seller.screenshot({path:__dirname+'/scanner-preview.jpg',quality:90})
+  await seller.screenshot({path:shots+'/scanner-preview.jpg',quality:90})
   await file.setInputFiles({name:'wrong.png',mimeType:'image/png',buffer:await wrong.body()})
   await seller.waitForSelector('dialog[open] [role=status]:has-text("does not match")')
   await seller.evaluate(async png=>{
@@ -88,11 +89,14 @@ const origin='http://127.0.0.1:'+process.env.PORT
     frame.src = 'data:image/png;base64,'+png
     await frame.decode()
     const canvas = document.createElement('canvas')
-    canvas.width=frame.width
-    canvas.height=frame.height
+    canvas.width=1280
+    canvas.height=720
+    const ctx=canvas.getContext('2d')
+    ctx.fillStyle='white'
+    ctx.fillRect(0,0,1280,720)
     navigator.mediaDevices.getUserMedia = async()=>{
       const stream = canvas.captureStream(8)
-      setInterval(()=>canvas.getContext('2d').drawImage(frame,0,0),125)
+      setInterval(()=>ctx.drawImage(frame,520,240,240,240),125)
       return stream
     }
   },(await qr.body()).toString('base64'))
@@ -115,7 +119,7 @@ const origin='http://127.0.0.1:'+process.env.PORT
   await buyer.locator('.checkout-item').scrollIntoViewIfNeeded()
   await buyer.waitForTimeout(250)
   assert(await buyer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
-  await buyer.screenshot({path:__dirname+'/mobile-checkout.jpg',fullPage:true})
+  await buyer.screenshot({path:shots+'/mobile-checkout.jpg',fullPage:true})
   await buyer.click('.checkout-nav button')
   await buyer.waitForSelector('#decision[open]')
   assert(await buyer.locator('#decision').evaluate(el=>el.scrollWidth<=el.clientWidth && el.clientWidth<innerWidth))

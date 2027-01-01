@@ -16,7 +16,7 @@
         thumbs.append(img)
       })
     }
-    const submit = upload.form.querySelector('button')
+    const submit = upload.form.querySelector('.sell-primary')
     upload.form.onsubmit = () => {submit.disabled=true}
     window.addEventListener('pageshow',()=>{submit.disabled=false})
   }

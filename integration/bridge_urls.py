@@ -132,6 +132,7 @@ from marketplace.urls import urlpatterns as buyit_urls
 urlpatterns = [
     path('works/add/',portfolio.create,name='add_work'),
     path('works/<int:pk>/react/',portfolio.react,name='react_work'),
+    path('works/<int:pk>/delete/',portfolio.delete_work,name='delete_work'),
     path('sellers/<int:seller_id>/works/',portfolio.gallery,name='seller_works'),
     path('sellers/<int:seller_id>/works/<int:pk>/',portfolio.gallery,name='view_work'),
     path('recommendations/settings/', recommendations.preferences, name='pick_preferences'),

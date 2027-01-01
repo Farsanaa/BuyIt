@@ -13,6 +13,11 @@
       <input type="file" id="work-photos" name="photos" multiple required accept="image/jpeg,image/png,image/webp">
       <small>1–5 photos · JPG, PNG or WebP · 5 MB each</small>
       <div class="thumbs" id="work-thumbs"></div>
+      <div class="draft-tools">
+        <button type="button" class="btn secondary" id="generate-listing" data-url="{% url 'analyse_photo' %}">&#10022; Generate with AI</button>
+        <small>Draft a name and description with Gemini. Only the first photo is sent to Google when you click. Avoid photos with personal details.</small>
+        <output id="draft-status" role="status"></output>
+      </div>
       {{ form.non_field_errors }}
     </aside>
     <div class="listing-details">
@@ -22,5 +27,6 @@
     <div class="actions sell-actions"><button class="btn sell-primary">Publish work</button><a href="{% url 'seller_works' shop.pk %}">Cancel</a></div>
   </form>
 </section>
-<script defer src="{% static 'stockout/portfolio.js' %}"></script>
+<script defer src="{% static 'stockout/portfolio.js' %}?v=work-ai"></script>
+<script defer src="{% static 'stockout/listing.js' %}?v=4"></script>
 {% endblock %}

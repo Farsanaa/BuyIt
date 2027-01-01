@@ -121,6 +121,21 @@ def react(request, pk):
     return redirect(work_url(work))
 
 
+@login_required(login_url='login')
+@require_POST
+@transaction.atomic
+def delete_work(request, pk):
+    if not check_current_user_eligibility(request):
+        return HttpResponseForbidden()
+    work = get_object_or_404(available().select_for_update(), pk=pk, seller__user=request.user)
+    seller_id = work.seller_id
+    images = [photo.image for photo in work.photos.all() if photo.image]
+    work.delete()
+    for image in images:
+        transaction.on_commit(lambda image=image: image.delete(save=False), robust=True)
+    return redirect('seller_works', seller_id)
+
+
 def alerts(uid):
     events = Interaction.objects.filter(work__seller__user_id=uid,work__seller__is_active=True,
         author__is_active=True).exclude(author_id=uid).select_related('author','work').order_by('-id')[:8]

@@ -4,7 +4,7 @@
 {% block content %}
 <link rel="stylesheet" href="{% static 'stockout/analytics.css' %}?v=scan">
 <script defer src="{% static 'stockout/jsQR.js' %}"></script>
-<script defer src="{% static 'stockout/scanner.js' %}"></script>
+<script defer src="{% static 'stockout/scanner.js' %}?v=2"></script>
 <section class="analytics">
   <div class="report-head">
     <div><a href="{% url 'sellers:my_products' %}">{{ shop.shop_name }} ↗</a><h1>Seller dashboard</h1></div>

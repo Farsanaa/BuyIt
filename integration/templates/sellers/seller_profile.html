@@ -13,7 +13,6 @@
       {% if academic %}<p class="maker-academics">{{ academic.department }}{% if academic.level %} · {{ academic.level }}{% endif %}{% if academic.course %} · {{ academic.course }}{% endif %}{% if academic.semester %} · {{ academic.semester }}{% endif %}</p>{% endif %}
       {% if seller.description %}<p>{{ seller.description|linebreaksbr }}</p>{% endif %}
       {% if seller.phone %}<a class="maker-phone" href="tel:{{ seller.phone }}">{{ seller.phone }}</a>{% endif %}
-      <a class="works-link" href="{% url 'seller_works' seller.pk %}">View works &#8599;</a>
       <div class="maker-stats">
         <div><b>★ {{ shop_score|floatformat:1|default:"—" }}</b>Rating</div>
         <div><b>{{ shop_choices|length }}</b>Products</div>
@@ -32,6 +31,9 @@
       </dialog>
       {% endif %}
       {% endif %}
+      <a class="btn secondary works-link" href="{% url 'seller_works' seller.pk %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 12h18M12 3v18"/></svg> View my works
+      </a>
     </section>
     <section class="shop-discussion" aria-label="Product comments">
       <h2>Product comments</h2>

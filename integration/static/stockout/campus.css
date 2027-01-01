@@ -29,21 +29,23 @@ header,.bar,nav,nav>a,#profile,.orders,.sell,.hero form,.pickup,.heading,.headin
 #account :is(a,button):is(:hover,:focus-visible) span::after{transform:scaleX(1)}
 .hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(32px,4.6vw,68px) 6%;border-radius:20px;background:radial-gradient(ellipse at 15% 4%,#e8ff88,transparent 56%),linear-gradient(112deg,var(--lime),#8bee44)}
 h1,h2,p{margin:0}
-.hero h1{font-size:clamp(36px,5vw,70px);letter-spacing:-.065em;line-height:1.1;max-width:60%;overflow-wrap:anywhere;font-weight:800}
-.hero p{margin:14px 0 30px;font-size:clamp(14px,1.35vw,19px);max-width:58%;font-weight:600}
-.hero form{background:white;border-radius:40px;width:min(58%,535px);padding:7px 7px 7px 22px;gap:10px}
+.hero h1{font-size:clamp(36px,5vw,70px);letter-spacing:-.065em;line-height:1.1;max-width:53%;overflow-wrap:anywhere;font-weight:800}
+.hero p{margin:14px 0 30px;font-size:clamp(14px,1.35vw,19px);max-width:53%;font-weight:600}
+.hero form{background:white;border-radius:40px;width:min(52%,535px);padding:7px 7px 7px 22px;gap:10px}
 .hero form:focus-within{background:#f7fff0}
 .hero input{outline:0;min-width:0;flex:1;color:var(--ink);font-size:16px}
 .hero button{background:var(--ink);color:white;border-radius:50%;width:46px;height:46px}
-.reel{position:absolute;inset:0 0 0 59%;overflow:hidden;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 13%,#000 94%,transparent)}
-.reel img{position:absolute;top:5%;left:0;width:100%;height:90%;object-fit:contain;visibility:hidden}
-.reel img.showing{visibility:visible}
-@media(prefers-reduced-motion:no-preference){
- .reel img.exiting{visibility:visible;animation:reel-out .95s cubic-bezier(.45,0,.25,1) both}
- .reel img.entering{animation:reel-in 1.05s cubic-bezier(.22,.7,.2,1) both}
-}
-@keyframes reel-out{50%{transform:translate(51%,-4%) rotate(4deg)}to{transform:translateX(102%) rotate(8deg);opacity:0}}
-@keyframes reel-in{from{transform:translateX(-102%) rotate(-8deg);opacity:0}50%{transform:translate(-51%,-4%) rotate(-4deg)}}
+.hero .reel{position:absolute;inset:5% 2% 2% auto;width:45%;display:flex;flex-direction:column}
+.reel-images{position:relative;flex:1;min-height:0}
+.reel-images img{position:absolute;left:17%;width:66%;height:100%;object-fit:contain;filter:drop-shadow(0 9px 8px #3040141c);opacity:.88;z-index:1}
+.reel-images .showing{transform:scale(1.05);opacity:1;z-index:3}
+.reel-images .next{transform:translate(39%,5%) rotate(13deg) scale(.72)}
+.reel-images .previous{transform:translate(-39%,5%) rotate(-13deg) scale(.72)}
+.reel-dots{display:flex;justify-content:center;position:relative;z-index:4}
+.hero .reel-dots button{width:36px;height:38px;background:transparent}
+.reel-dots button::before{content:"";width:7px;height:7px;background:#15171155;border-radius:12px}
+.reel-dots button[aria-pressed=true]::before{width:21px;background:var(--ink)}
+@media(pointer:coarse){.hero .reel-dots button{width:44px;height:44px}}
 .cursor-dot{display:none}
 @media (min-width: 768px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
  .cursor-dot{
@@ -59,8 +61,6 @@ h1,h2,p{margin:0}
   .cursor-dot{background:white;mix-blend-mode:difference}
  }
 }
-.spark{position:absolute;right:35%;top:14%;font-size:clamp(26px,4vw,51px);transform:rotate(-16deg)}
-.last{right:5%;top:61%;font-size:clamp(20px,3vw,39px)}
 .pickup,.message{margin-top:20px;gap:16px;border:1px solid var(--line);border-radius:16px;padding:15px 22px;font-weight:700}
 .message{margin:0 0 14px}
 .pickup svg:first-child{border-radius:50%;background:#e7fac4;padding:11px;width:44px;height:44px}
@@ -92,7 +92,11 @@ h2{font-size:clamp(25px,2.6vw,38px);letter-spacing:-.055em;line-height:1.2;font-
  .hero{padding:26px 5% 18px;border-radius:16px}.hero h1{font-size:clamp(25px,7vw,36px)}
  .hero p{font-size:13px;margin-bottom:25px}.hero form{width:100%;padding:5px 5px 5px 15px}
  .hero button{width:40px;height:40px}.hero input{font-size:16px}.hero input::placeholder{font-size:13px}
- .reel{bottom:32%}.spark{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero .reel{inset:8px 0 90px auto;width:45%}
+ .hero h1,.hero p{max-width:54%}
+ .hero{min-height:226px;display:flex;flex-direction:column;justify-content:center}
+ .hero form{margin-top:auto}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .tab,.heading a{font-size:13px}.groups{gap:0 12px;margin:9px 0 15px}
  .pickup{gap:10px;padding:11px;font-size:13px}#picks{margin-top:24px}
 
@@ -531,14 +535,28 @@ main>.basket{max-width:760px;margin:auto}
  .shop-sign{max-width:340px;margin:auto}
  .shop-heading .shop-mark{width:56px;height:56px}
 }
-#picks,#budget{margin-bottom:clamp(32px,4vw,56px)}
+#picks,#budget,#arrivals{margin-bottom:clamp(32px,4vw,56px)}
 .recommendations .grid{min-height:0}
 #budget{color:inherit;padding:8px 0 0}
-#budget .heading{margin-bottom:18px}
+#budget .heading,#arrivals .heading{margin-bottom:18px}
 #sort-deals{color:var(--ink);font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:#fff}
 #sort-deals:hover{background:#f3f6ee}
-.finds{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-.finds article{flex:0 0 calc(28% - 14px);scroll-snap-align:start;font-size:14px;font-weight:650;letter-spacing:-.02em}
+.finds{display:flex;gap:18px;overflow-x:auto}
+.finds article{flex:0 0 34%;font-size:14px;font-weight:650;letter-spacing:-.02em}
+.finds article:only-child{margin:auto}
+.finds.rotating{display:grid;grid-template-columns:34%;justify-content:center;overflow:clip;touch-action:pan-y pinch-zoom}
+.finds.rotating article{grid-area:1/1;opacity:.55;transform:translateX(98%) scale(.89)}
+.finds.rotating [data-slot="-1"]{transform:translateX(-98%) scale(.89)}
+.finds.rotating [data-slot="0"]{opacity:1;transform:none;z-index:1}
+.finds.rotating [data-slot="off"]{visibility:hidden;opacity:0;pointer-events:none}
+.finds.rotating article:focus-within{opacity:1}
+.finds.rotating:has(article:nth-child(2):last-child){grid-template-columns: min(46%,420px)}
+.finds.rotating:has(article:nth-child(2):last-child) article{transform:translateX(51%) scale(.89)}
+.finds.rotating:has(article:nth-child(2):last-child) article[data-slot="0"]{transform:translateX(-51%)}
+@media(prefers-reduced-motion:no-preference){
+ .finds.rotating.deals-ready article{transition:transform .58s cubic-bezier(.25,.7,.25,1),opacity .45s ease}
+ .finds.rotating.deals-ready [data-slot="off"]{transition:opacity .25s,visibility 0s .25s;transform:translateX(-98%) scale(.89)}
+}
 .finds a{display:flex;flex-direction:column}
 .finds .photo{order:0;width:100%;max-width:none;height:auto;margin:0;box-shadow:none}
 .deal-info{position:absolute;inset:auto 0 0;padding:28% 6% 6%;color:white;background:linear-gradient(transparent,#000a 53%,#000e)}
@@ -548,6 +566,13 @@ main>.basket{max-width:760px;margin:auto}
 .finds a:focus-visible{outline-offset:-4px;border-radius:18px}
 #sort-deals{width:auto;white-space:nowrap}
 #prev-deal svg{rotate:180deg}
+#budget .finds{scroll-snap-type:x mandatory;scrollbar-width:none}
+#budget .finds article{flex-basis:calc(28% - 14px);scroll-snap-align:start;margin:0}
+@media(max-width:850px){#budget .finds article{flex-basis:38%}}
+@media(max-width:620px){
+ #budget .finds{gap:12px}
+ #budget .finds article{flex-basis:max(190px,58%)}
+}
 #budget,#spotlight{scroll-margin-top:126px}
 .slide-controls,.shop-dots{display:flex;align-items:center;gap:7px}
 .slide-controls button{width:38px;height:38px;background:#f4f5f1;border-radius:50%;font-size:12px;font-weight:bold}
@@ -572,11 +597,13 @@ main>.basket{max-width:760px;margin:auto}
 .shop-dots button[aria-current=true]{width:38px}
 .shop-dots button[aria-current=true]:before{background:var(--lime)}
 @media(max-width:850px){
- .finds article{flex-basis:38%}
+ .finds.rotating{grid-template-columns:37%}
 }
 @media(max-width:620px){
- .finds{gap:12px}
- .finds article{flex-basis:max(190px,58%)}
+ .finds.rotating{grid-template-columns:59%}
+ .finds article:only-child{flex-basis:65%}
+ #budget .heading h2{font-size:clamp(19px,5vw,24px)}
+ #budget #sort-deals{padding:0 9px;font-size:11px}
  #budget .heading{flex-wrap:wrap;gap:10px}
  #budget .slide-controls button{height:32px;min-width:32px}
  .slide-controls{gap:4px}
@@ -600,11 +627,8 @@ main>.basket{max-width:760px;margin:auto}
 .loading-dots i:nth-child(2){animation-delay:.11s}
 .loading-dots i:nth-child(3){animation-delay:.22s}
 @keyframes dot-hop{0%,55%,100%{transform:translateY(0)}27%{transform:translateY(-6px)}}
-#marketplace{isolation:isolate}
-#marketplace::before{
- inset:-12%;background:url("lime-silk.svg?v=2") center/100% 100% no-repeat;
- animation:none
-}
+#marketplace{background:linear-gradient(115deg,#e8ff9e,#b2f639 62%,#94ea44)}
+#marketplace::before{content:none;animation:none}
 @media(prefers-reduced-motion:reduce){
  #bag::backdrop,header [data-section] .nav-surface{transition:none}
  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}

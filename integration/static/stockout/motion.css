@@ -6,8 +6,8 @@
 .payment-label .draw-check{width:26px;height:26px}
 @media(prefers-reduced-motion:no-preference){
   :root{--arrive:cubic-bezier(.18,.76,.23,1);--move:cubic-bezier(.45,0,.3,1)}
-  #marketplace .reel img.exiting{animation-duration:.72s;animation-timing-function:var(--move)}
-  #marketplace .reel img.entering{animation-duration:.9s;animation-timing-function:var(--move)}
+  .reel-images img{transition:transform .72s var(--move),opacity .55s ease,z-index .72s var(--move)}
+  .reel-dots button::before{transition:width .32s var(--move),background-color .25s ease}
   .draw-check{animation:check-pulse .42s .78s ease-in-out}
   .draw-check path{stroke-dasharray:1;animation:check-stroke .48s .36s ease-out backwards}
   @keyframes check-stroke{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}

@@ -22,6 +22,17 @@ with tempfile.TemporaryDirectory(dir=run.HERE) as tmp, ExitStack() as cleanup:
     settings.GEMINI_API_KEY = ''
     settings.DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': tmp + '/test.sqlite3'}}
     run.django.setup()
+    from django.test import override_settings
+    from handoff.models import Handoff
+    sample_qr = Handoff(order_id=1, buyer_id=2, seller_user_id=3)
+    with override_settings(SECRET_KEY='test-buyer'):
+        code, old = sample_qr.code(), sample_qr.legacy_code()
+    with override_settings(SECRET_KEY='test-seller'):
+        assert old != sample_qr.legacy_code()
+        assert code == sample_qr.code() and sample_qr.nonce.hex not in code
+        sample_qr.order_id = 2
+        assert sample_qr.code() != code
+    print('Cross-server QR and order binding passed')
     from django.db import connections
     cleanup.callback(connections.close_all)
     call_command('migrate', interactive=False, verbosity=0)
@@ -294,6 +305,9 @@ with tempfile.TemporaryDirectory(dir=run.HERE) as tmp, ExitStack() as cleanup:
     from unittest.mock import patch
     settings.GEMINI_API_KEY = 'mock-only'
     def mock_generate(prompt, image, schema):
+        if schema.__name__ == 'WorkDraft':
+            assert image and 'portfolio' in prompt
+            return json.dumps(dict(name='Daisy tote', description='A tote with a white daisy.'))
         if image:
             return json.dumps(dict(name='Pink bouquet', description='A pink bouquet.', tags=['flowers'],
                                    category=Category.objects.get(name='Crafts').pk))
